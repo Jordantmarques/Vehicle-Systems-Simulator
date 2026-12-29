@@ -13,6 +13,14 @@ Act as lead and explicitly delegate to the project agents for the active task. U
 5. Request delivery_reviewer on every changed deliverable at its current revision. Record results, route findings to owners and recheck fixes. Only close items that passed. The lead records verdicts verbatim and does not grant independent approval.
 6. Update project records, evidence links and the next action. Give the user the shortest reproducible demonstration. Explicitly identify work that was blocked or unverified.
 
+## User design approval
+
+The user must approve every noticeable design decision before dependent work continues. The lead presents it (mockup, screenshot, layout or short options with a recommendation), waits for an explicit answer and records it in project/DECISIONS.md as "User approved" or "User rejected" with the date. A reviewer PASS does not replace user approval.
+
+- Needs approval: visual identity (palette, type, materials, lighting), screen layouts and navigation, interaction and control schemes, camera behavior, the look of the car, engine and other 3D assets, anything a user sees for the first time, a change that alters an approved design, the main technology stack (engine, renderer, language) and new vehicles or milestones added to the roadmap.
+- No approval needed: bug fixes, internal code structure, tests, small adjustments inside an approved design (spacing, wording, a value tweak), documentation and research.
+- While waiting, workers may continue only on work the pending decision cannot change. If unsure whether something is noticeable, ask.
+
 ## Workers
 
 Read the task, relevant sections of the brief and your assigned profile. Do not delegate. Respect the current file ownership map. Return the task ID, actual result, changed paths or findings, checks run, remaining uncertainty and recipient of the handoff. Report conflicts to the lead.

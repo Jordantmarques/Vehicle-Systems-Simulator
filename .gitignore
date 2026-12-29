@@ -1,0 +1,23 @@
+# Build outputs and packaged executables
+build/
+**/build/
+bin/
+obj/
+out/
+dist/
+*.exe
+*.msi
+*.zip
+
+# Local settings, caches and editor files
+.vs/
+.vscode/
+.idea/
+*.user
+.claude/settings.local.json
+local.properties
+
+# Secrets
+.env
+*.pfx
+secrets.*

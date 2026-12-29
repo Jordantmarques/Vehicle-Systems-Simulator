@@ -1,0 +1,166 @@
+{
+  "record_type": "reference_only",
+  "id": "bnr34_vspec2_2000",
+  "vehicle": "Nissan Skyline GT-R V·spec II",
+  "year": 2000,
+  "variant": "BNR34 road car",
+  "sources": {
+    "N1": "https://www.nissan-global.com/EN/HERITAGE_COLLECTION/280_skyline_gt-r_v-spec_ii.html",
+    "N2": "https://www.nissan.co.jp/HERITAGE/DETAIL/280.html"
+  },
+  "parameters": [
+    {
+      "id": "engine",
+      "value": "RB26DETT",
+      "unit": null,
+      "source": "N1",
+      "status": "sourced"
+    },
+    {
+      "id": "cylinders",
+      "value": 6,
+      "unit": "count",
+      "source": "N1",
+      "status": "sourced"
+    },
+    {
+      "id": "layout",
+      "value": "inline",
+      "unit": null,
+      "source": "N1",
+      "status": "sourced"
+    },
+    {
+      "id": "valves_per_cylinder",
+      "value": 4,
+      "unit": "count",
+      "source": "N1",
+      "status": "sourced"
+    },
+    {
+      "id": "cam_layout",
+      "value": "DOHC",
+      "unit": null,
+      "source": "N1",
+      "status": "sourced"
+    },
+    {
+      "id": "turbochargers",
+      "value": 2,
+      "unit": "count",
+      "source": "N2",
+      "status": "sourced"
+    },
+    {
+      "id": "intercooled",
+      "value": true,
+      "unit": null,
+      "source": "N2",
+      "status": "sourced"
+    },
+    {
+      "id": "displacement",
+      "value": 2568,
+      "unit": "cm³",
+      "source": "N1",
+      "status": "sourced"
+    },
+    {
+      "id": "curb_mass",
+      "value": 1560,
+      "unit": "kg",
+      "source": "N1",
+      "status": "sourced"
+    },
+    {
+      "id": "wheelbase",
+      "value": 2665,
+      "unit": "mm",
+      "source": "N1",
+      "status": "sourced"
+    },
+    {
+      "id": "length",
+      "value": 4600,
+      "unit": "mm",
+      "source": "N1",
+      "status": "sourced"
+    },
+    {
+      "id": "width",
+      "value": 1780,
+      "unit": "mm",
+      "source": "N1",
+      "status": "sourced"
+    },
+    {
+      "id": "height",
+      "value": 1360,
+      "unit": "mm",
+      "source": "N1",
+      "status": "sourced"
+    },
+    {
+      "id": "track_front",
+      "value": 1480,
+      "unit": "mm",
+      "source": "N1",
+      "status": "sourced"
+    },
+    {
+      "id": "track_rear",
+      "value": 1490,
+      "unit": "mm",
+      "source": "N1",
+      "status": "sourced"
+    },
+    {
+      "id": "tires",
+      "value": "245/40ZR18",
+      "unit": null,
+      "source": "N1",
+      "status": "sourced"
+    },
+    {
+      "id": "brakes_front",
+      "value": "ventilated disc",
+      "unit": null,
+      "source": "N1",
+      "status": "sourced"
+    },
+    {
+      "id": "brakes_rear",
+      "value": "ventilated disc",
+      "unit": null,
+      "source": "N1",
+      "status": "sourced"
+    },
+    {
+      "id": "rated_peak_torque",
+      "value": 392,
+      "unit": "N·m",
+      "at_rpm": 4400,
+      "source": "N1",
+      "status": "sourced"
+    },
+    {
+      "id": "rated_peak_power",
+      "value": 206,
+      "unit": "kW",
+      "at_rpm": 6800,
+      "source": "N1",
+      "status": "sourced"
+    }
+  ],
+  "research_gaps": [
+    "internal dimensions and mass properties",
+    "firing order and valve events",
+    "torque surface and air path",
+    "turbo maps and controls",
+    "gear and final drive ratios",
+    "AWD control and driveline losses",
+    "hydraulic dimensions and ABS calibration",
+    "grip and thermal data",
+    "reference test traces and operating conditions"
+  ]
+}

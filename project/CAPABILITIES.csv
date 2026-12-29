@@ -1,0 +1,9 @@
+vehicle_id,category,system,status,review,revision,evidence_or_reference,limitation
+bnr34_vspec2_2000,ICE,engine,planned,pending,,data/BNR34.reference.json,Only public reference points
+bnr34_vspec2_2000,ICE,friction_brakes,planned,pending,,data/BNR34.reference.json,Hydraulic response unknown
+bnr34_vspec2_2000,ICE,driveline,planned,pending,,,Verify exact trim
+bnr34_vspec2_2000,ICE,regenerative_braking,not applicable,pending,,,Conventional road car
+nevera_candidate,BEV,independent_motors,planned,pending,,project/FLEET.md,Select year and trim
+eray_candidate,HEV,electric_front_axle,planned,pending,,project/FLEET.md,Verify vehicle package
+sf90_candidate,PHEV,hybrid_modes,planned,pending,,project/FLEET.md,Select year and trim
+rx8_candidate,ICE,rotary_engine,planned,pending,,project/FLEET.md,Select year and trim

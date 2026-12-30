@@ -1,0 +1,10 @@
+{"angle_deg":1.0,"angle_frac":0.017453292519943295,"angle_rev":0,"cyl":4,"frac":0.18518082249276707,"kind":"EVO","seq":0,"tick":0}
+{"angle_deg":59.99999999999999,"angle_frac":1.0471975511965976,"angle_rev":0,"cyl":3,"frac":0.11084934956603061,"kind":"BDC","seq":1,"tick":11}
+{"angle_deg":59.99999999999999,"angle_frac":1.0471975511965976,"angle_rev":0,"cyl":4,"frac":0.11084934956603061,"kind":"BDC","seq":2,"tick":11}
+{"angle_deg":100.0,"angle_frac":1.7453292519943295,"angle_rev":0,"cyl":5,"frac":0.518082249276666,"kind":"spark","seq":3,"tick":18}
+{"angle_deg":117.0,"angle_frac":2.0420352248333655,"angle_rev":0,"cyl":3,"frac":0.666156231653693,"kind":"IVC","seq":4,"tick":21}
+{"angle_deg":117.0,"angle_frac":2.0420352248333655,"angle_rev":0,"cyl":2,"frac":0.666156231653693,"kind":"EVC","seq":5,"tick":21}
+{"angle_deg":117.0,"angle_frac":2.0420352248333655,"angle_rev":0,"cyl":2,"frac":0.666156231653693,"kind":"IVO","seq":6,"tick":21}
+{"angle_deg":119.99999999999999,"angle_frac":2.0943951023931953,"angle_rev":0,"cyl":5,"frac":0.22169869913199972,"kind":"TDC","seq":7,"tick":22}
+{"angle_deg":119.99999999999999,"angle_frac":2.0943951023931953,"angle_rev":0,"cyl":2,"frac":0.22169869913199972,"kind":"TDC","seq":8,"tick":22}
+{"angle_deg":121.0,"angle_frac":2.111848394913139,"angle_rev":0,"cyl":1,"frac":0.40687952162477137,"kind":"EVO","seq":9,"tick":22}

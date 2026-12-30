@@ -1,0 +1,1 @@
+{ "package": "../packages/prescribed", "initial_state": "prescribed", "ticks": 50, "inputs": [ { "tick": 10, "channel": "in.accelerator_analog", "value": -0.0 } ] }

@@ -1,0 +1,5 @@
+# Keep LF in the repository and in checkouts so SHA-256 manifests verify on any machine
+* text=auto eol=lf
+*.png binary
+*.glb binary
+*.blend binary

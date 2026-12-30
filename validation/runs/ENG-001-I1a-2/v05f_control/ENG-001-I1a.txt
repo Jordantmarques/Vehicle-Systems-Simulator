@@ -1,0 +1,14 @@
+command: pwsh -NoProfile -File validation/scripts/I1a/run_v05f_control.ps1 ENG-001-I1a
+V05_phi0_A : multi-event groups 18, with unequal tick/fraction 12, problems 47
+V05_phi0_B : multi-event groups 18, with unequal tick/fraction 12, problems 47
+V05_phi0_C : multi-event groups 18, with unequal tick/fraction 12, problems 47
+V05_phi37.5_A : multi-event groups 18, with unequal tick/fraction 12, problems 47
+V05_phi37.5_B : multi-event groups 18, with unequal tick/fraction 12, problems 47
+V05_phi37.5_C : multi-event groups 18, with unequal tick/fraction 12, problems 47
+V05_phi359.9_A : multi-event groups 18, with unequal tick/fraction 12, problems 47
+V05_phi359.9_B : multi-event groups 18, with unequal tick/fraction 12, problems 47
+V05_phi359.9_C : multi-event groups 18, with unequal tick/fraction 12, problems 47
+V05_phi719.99_A : multi-event groups 18, with unequal tick/fraction 12, problems 47
+V05_phi719.99_B : multi-event groups 18, with unequal tick/fraction 12, problems 47
+V05_phi719.99_C : multi-event groups 18, with unequal tick/fraction 12, problems 47
+TOTAL ENG-001-I1a : multi-event groups 216, with unequal tick/fraction 144, problems 564 (event model: data\BNR34.engine.params.json)

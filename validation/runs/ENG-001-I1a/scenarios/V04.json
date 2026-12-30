@@ -1,0 +1,105 @@
+{
+  "inputs": [
+    {
+      "tick": 0,
+      "channel": "in.accelerator_analog",
+      "value": 0.0
+    },
+    {
+      "tick": 500,
+      "channel": "in.accelerator_analog",
+      "value": 1.0
+    },
+    {
+      "tick": 600,
+      "channel": "in.accelerator_analog",
+      "value": 0.0
+    },
+    {
+      "tick": 2000,
+      "channel": "in.accelerator_analog",
+      "value": 0.3
+    },
+    {
+      "tick": 4000,
+      "channel": "in.accelerator_analog",
+      "value": 0.0
+    }
+  ],
+  "dt": 0.001,
+  "initial_state": "prescribed",
+  "package": "C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/core/tests/packages/prescribed",
+  "ops": [
+    {
+      "tick": 2500,
+      "op": "advance_to"
+    },
+    {
+      "op": "pause"
+    },
+    {
+      "count": 10000,
+      "op": "reads"
+    },
+    {
+      "value": 0.25,
+      "op": "rate"
+    },
+    {
+      "value": 0.1,
+      "op": "rate"
+    },
+    {
+      "value": 0.01,
+      "op": "rate"
+    },
+    {
+      "value": 0.001,
+      "op": "rate"
+    },
+    {
+      "value": 1,
+      "op": "rate"
+    },
+    {
+      "tick": 9000,
+      "channel": "in.accelerator_analog",
+      "op": "submit",
+      "value": 0.5
+    },
+    {
+      "repeat": 1,
+      "op": "step_angle",
+      "deg": 1,
+      "log": "each"
+    },
+    {
+      "op": "snapshot"
+    },
+    {
+      "tick": "next",
+      "channel": "in.accelerator_analog",
+      "op": "submit",
+      "value": 0.8
+    },
+    {
+      "repeat": 1,
+      "op": "step_angle",
+      "deg": 6.93496402610981,
+      "log": "each"
+    },
+    {
+      "op": "snapshot"
+    },
+    {
+      "op": "resume"
+    },
+    {
+      "ticks": 1,
+      "op": "advance"
+    },
+    {
+      "op": "snapshot"
+    }
+  ]
+}

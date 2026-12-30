@@ -1,0 +1,13 @@
+{
+  "format": "vss.state",
+  "format_version": "0.1.0",
+  "id": "prescribed",
+  "description": "FX-PRESCRIBED: tick 0, theta = 0 (cylinder 1 firing TDC), omega = 94.25 rad/s (steady at p = 0), pedal sources 0, unlatched and armed.",
+  "hash_layout": 1,
+  "tick": 0,
+  "theta": { "rev": 0, "frac": 0.0 },
+  "omega": 94.25,
+  "ignition": "run",
+  "pedals": { "key_raw": false, "key_down": false, "ramp": 0.0, "deferred_release": 0, "analog_applied": 0.0, "analog_carry": 0.0, "analog_latched": false, "key_latched": false },
+  "rng_state": 0
+}

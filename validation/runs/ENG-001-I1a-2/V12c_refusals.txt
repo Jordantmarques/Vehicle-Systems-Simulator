@@ -1,0 +1,8 @@
+OFF build describe (exit 2):
+vss_cli: package refused:   component 'engine': test-only type 'ice.prescribed_speed@0' is refused: this build has VSS_TEST_COMPONENTS=OFF
+
+OFF build --n-sub 1 (exit 2):
+vss_cli: package refused:   component 'engine': test-only type 'ice.prescribed_speed@0' is refused: this build has VSS_TEST_COMPONENTS=OFF
+
+ON build, package copied to C:\Users\jorda\OneDrive\Documentos\Claude Projects\Vehicle Systems Simulator\validation\runs\ENG-001-I1a-2\pkg_outside (exit 2):
+vss_cli: package refused:   component 'engine': test-only type 'ice.prescribed_speed@0' is refused: package C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/validation/runs/ENG-001-I1a-2/pkg_outside is not under C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/core/tests

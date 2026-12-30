@@ -1,0 +1,370 @@
+# ENG-001-E | RB26DETT engine: physics specification (reduced order)
+
+- Owner: vehicle_engineer (session vss-design). **Revision 5 (2026-12-30.5)**, supersedes rev 4, which passed recheck R3c. Rev 5 rules on the I1b defaults of contract C2.15 §7, adds the stall rule for the idle PI and corrects the λ_max figure. Rev 5 is not yet re-reviewed.
+- Vehicle pin: 2000 Nissan Skyline GT-R V·spec II, BNR34 road car, Japanese market, RB26DETT.
+- Parameter record: `data/BNR34.engine.params.json` rev 2026-12-29.3. Every value's status, sources, source quality and uncertainty live there. This document gives the equations.
+- Calculators (independent of the implementation):
+  - `engineering/calc/ENG-001_steady_state.ps1`, output in `ENG-001_steady_state.out.txt`; reproduce with `pwsh -File engineering/calc/ENG-001_steady_state.ps1 -Tune`.
+  - `engineering/calc/ENG-001_dyno_pi.ps1` (rev 4: dyno PI sizing, anti-windup and setpoint steps), output in `ENG-001_dyno_pi.out.txt`, which holds four runs (default, `-J 0.10`, `-J 0.30`, `-NoAW`; the setpoint-step section always runs with anti-windup on).
+
+## 0. Changes in revision 5 (contract C2.15 defaults; lead approval of the stall rule)
+
+| Item | Ruling or change | Section |
+|---|---|---|
+| engine_on | **Confirmed**: true when ignition becomes start, stays true in run, false at off. A stall in run keeps it true. | §4.1a |
+| start → run | **Confirmed**: a driver input only. The starter gives T_start while ignition = start and N < 400 rpm. | §4.1a |
+| Dyno setpoint units | **Confirmed with a definition for fan mode**: the dyno component converts the setpoint to SI when it is applied, and the hash stores SI. In `fan` mode the setpoint is T_ref, the absorbed torque at N_ref = 4,400 rpm. It is stored as k_fan = T_ref/ω_ref². The default 392 N·m gives k_fan = 1.846390e-3 N·m·s². | §4.5 |
+| constant_torque ramp | **Confirmed**: it restarts only on mode entry and ramps to the current setpoint. A setpoint change mid-ramp scales the ramp; after the ramp it is a step. | §4.5, §5.3 |
+| η_v | **Confirmed**: linear in rpm between knots, constant outside [600, 8,000] rpm (as since rev 2). | §4.2 |
+| Stall rule (lead approved 2026-12-30) | The idle PI is inactive while N < 300 rpm, and I_idle is **reset to 0** on every such tick. The approval said "with ignition = run". **Rev 5 applies it in start as well**: without that, the PI winds I_idle to about half its range during the ≈ 0.2–0.3 s of cranking and flares on start. The hand-back is stated. | §4.4, §5.3 |
+| λ_max | Corrected to use η_v,max = 0.8743: 7,257.9 + 67.4 ≈ 7,325 s⁻¹ (was "+ 51 ≈ 7.31e3"). n_sub stays 8. | §5.1 |
+
+## 0b. Changes in revision 4 (recheck R3b low notes)
+
+| Finding | Change | Section |
+|---|---|---|
+| R3b E-low-1 | Lead ruling: **I is kept on a setpoint change** (bumpless transfer); I := 0 only on entry to `constant_speed`. The conditional integration and the [0, T_max] clamp still bound it. The calculator gains a setpoint-step section. At J = 0.20, keeping I cuts the up-step re-overshoot from 48–109 rpm to 4–22 rpm. Down-steps undershoot slightly more with I kept: up to 29 rpm at J = 0.30. | §4.5 |
+| R3b E-low-2 | f_fade uses max(N, 0), so friction is never negative when an RK4 stage evaluates at ω < 0. The calculator uses the same form. | §4.1 |
+
+## 0a. Changes in revision 3 (review R3 low notes, R3v N-5)
+
+| Finding | Change | Section |
+|---|---|---|
+| R3 E-a | `rev_limit_fuel_cut` status changed from "sourced" to "estimated (basis: MOT1 redline)". MOT1 states a redline, not a limiter setting. | params |
+| R3 E-b | The smooth box states p_m < p_amb as its own condition. | §5.3 |
+| R3 E-c | Plenum floor behaviour aligned with ADR-001 rev 3 §5.1: the tick is rejected, `sim.fault` is set and the run stops. "Logged as a fault" is withdrawn. | §4.2, §4.7 |
+| R3 E-d | The ω clamp applies at the end of **each integrator substep**, not at the tick end. θ is monotone at substep level, and W_clamp is summed per substep. Aligned with ADR-001 rev 3 §5.1. | §4.1, §7 D4 |
+| R3v N-5 | Dyno `constant_speed` PI fully specified: gains, units, sampling, integrator range and clamping (conditional-integration) anti-windup. Without anti-windup the 6,800 and 8,000 rpm WOT run-ups trip the 9,000 rpm guard (calculator). With it, the overshoot is ≤ 144 rpm over J ±50 %. | §4.5 |
+- Scope: engine alone, in neutral or on a dynamometer. No driveline, so vehicle speed is zero by construction.
+
+## 0. Changes in revision 2 (R1 findings H1, M1, M6, L1–L3; lead additions)
+
+| Finding | Change | Section |
+|---|---|---|
+| H1 | Plenum stiffness quantified (largest \|λ\| at idle, part load, WOT 4,400/6,800/8,000 rpm). Regularised flow function, reverse-flow rule, p_b lag mass non-conservation disclosed. **The rev-1 claim "fastest dynamic ≈ 22 ms" is withdrawn**: that figure was only the cylinder-pumping term and ignored the throttle term. | §4.2, §5, §6 |
+| M1 | Rev-1 residuals reported. η_v re-tuned to 0.8743 (4,400 rpm) and 0.742 (6,800 rpm); predicted residuals +0.005 % and +0.008 %. §7 C1/C2 aligned to ±1 % (gating, contract C2 Q4b). | §7, params |
+| M6 | Every source opened and read, or marked as not read. "Summary only" qualifier added. "Verified belief from lead" removed. Research log in §8. | §1, §8, params |
+| — | Research changed values: **BNR34 cam centrelines 117°/121°** (Tomei factory table, BNR34 row; rev 1 used BNR32 113°/125°); **idle 950 rpm** (rev 1: 900, estimated); spark base timing 20° BTDC; turbo split 1–3/4–6 **downgraded to estimated** (no read page states it); rev-1 "W1 says 232°/7.3 mm" conflict withdrawn (it came from a search summary; W1 agrees with Tomei). | §1, §3.4 |
+| L1 | m_cyc defined; one T_ind formula for all speeds. | §4.3 |
+| L2 | Energy balance includes T_start and the work discarded by the ω ≥ 0 clamp; quadrature defined. | §7 D4 |
+| L3 | I1 pumping form stated. | §4.1 |
+| Lead (C2.1) | Non-smooth points listed with their location in state space, plus a smooth box for V-09. | §5.3 |
+| — | Idle PI now active only within 500 rpm of target (rev 1 drove the bypass to zero on overrun). | §4.4 |
+| R2v (a)–(c) | (a) §7 C1/C2 are ±1 %. (b) IVO = EVC = 357° in spec and data/; 353° was the BNR32 value. (c) The η_i 30 kPa knot is listed and flagged as near idle. | §3.4, §5.3, §7 |
+
+## 1. Evidence status (summary of the parameter record)
+
+"Pubs" = distinct publishers whose read page states the value (independence of their underlying source not established).
+
+| Item | Value used | Status | Read sources | Pubs | Note |
+|---|---|---|---|---|---|
+| Displacement | 2,568 cm³ | sourced (OEM) | N1, N2 | 1 (Nissan) | exact |
+| Bore × stroke | 86.0 × 73.7 mm | sourced secondary | W1, GTU2, MOT1, MEK1, JDM1 (+WIS1 stroke) | 5 | Nissan pages do **not** state it |
+| Rod length | 121.5 mm | sourced secondary | WIS1 | **1** | second source refused (HTTP 403) |
+| Compression ratio | 8.5:1 | sourced secondary | GTU2, MOT1, HAL1, MEK1, JDM1 | 5 | display only |
+| Firing order | 1-5-3-6-2-4 | sourced secondary | HAL1, GTU2, MEK1 | 3 | |
+| Cylinder numbering | 1 at belt end | **estimated** | none | 0 | no read page states it |
+| Rotation | clockwise from front | **estimated** | none | 0 | |
+| Cam duration / lift | 240/236°, 8.58/8.28 mm | sourced secondary | TOM1 (all chassis incl. BNR34), W1, MEK1 (lift) | 2–3 | lift threshold unknown |
+| Cam centrelines (BNR34) | IN 117° ATDC, EX 121° BTDC | sourced secondary | TOM1 | **1** | BNR32: 113/125 |
+| Spark base timing | 20° BTDC at idle | sourced secondary | GTU1, GTU3 | 1 | other loads unknown |
+| Turbo type | T28-type, ball bearing (R34), ceramic turbine | sourced secondary | W1, MOT1, MEK1, JDM1 | 4 | **conflict**: W1 body and EL1 say T25 |
+| Turbo routing | parallel; front ← 1–3, rear ← 4–6 | parallel: secondary (W1); **split: estimated** | none for the split | 0 | rev-1 attribution came from a search summary |
+| Boost limit | 0.69 bar gauge | sourced secondary | W1, MOT1 | 2 | range 0.55–0.88 bar (MEK1 0.8–0.9 kg/cm²) |
+| Intercooler, 6 ITBs | front-mount; six throttles | intercooled: OEM (N2); ITBs: secondary | N2, W1, HAL1, JDM1 | — | routing and volumes estimated |
+| Idle target | 950 rpm | sourced secondary | GTU1, GTU3 | **1** | attributed to Nissan, no tolerance |
+| Rev limit | 8,000 rpm (fuel cut) | sourced secondary | MOT1 ("redline") | **1** | limiter assumed at redline; EL1 tuned car 7,500 |
+| 392 N·m @ 4,400; 206 kW @ 6,800 | — | sourced OEM | N1, N2 | 1 | **calibration only** |
+| Inertia, volumes, FMEP, η_i, AFR, turbo lag, idle PI | see record | estimated | HEY (generic) | — | factor-of-2 class |
+
+## 2. Conventions
+
+- Crank angle θ [rad], **unwrapped**, monotonic while turning forward. θ = 0 at cylinder 1 firing TDC at the scenario's reference instant. Positive in the direction of rotation.
+- ω = dθ/dt [rad/s] ≥ 0; N = ω·60/(2π) [rpm].
+- Torques [N·m] positive when they accelerate the crank. Losses and loads are positive magnitudes and are subtracted.
+- Pressures absolute [Pa] unless "gauge". Mass flow [kg/s], positive into the plenum.
+- Cycle angle of cylinder i: φᵢ = (θ − θ_TDCf,i) mod 4π. φ = 0 is firing TDC. Strokes: 0–180° power, 180–360° exhaust, 360–540° intake, 540–720° compression.
+
+## 3. Kinematics (exact for the stated geometry)
+
+### 3.1 Piston
+With r = 36.85 mm, l = 121.5 mm, λ_r = r/l = 0.3033 and local crank angle ψ = φᵢ mod 2π:
+- x(ψ) = r·cos ψ + √(l² − r²·sin² ψ); s(ψ) = r + l − x(ψ) ∈ [0, 73.7] mm.
+- ds/dt = r·ω·sin ψ·(1 + λ_r·cos ψ / √(1 − λ_r²·sin² ψ)); rod angle β = asin(λ_r·sin ψ).
+- Zero wrist-pin offset (unknown).
+
+### 3.2 Phasing
+Firing TDC offsets 1: 0°, 5: 120°, 3: 240°, 6: 360°, 2: 480°, 4: 600°. Throw pairs (1,6) 0°, (2,5) 120°, (3,4) 240° (mod 360°). All geometry is a pure function of θ, so it repeats exactly every 720°.
+
+### 3.3 Camshafts
+θ_cam = θ/2 for both cams. No variable cam timing (TOM1: NVCS none; JDM1: no factory VVT).
+
+### 3.4 Valve lift (BNR34 timing, provisional profile)
+- u = (φ − φ_o) mod 720°; if 0 ≤ u ≤ D: L = L_max · sin²(π·u/D), else 0.
+- Intake: φ_o = 357° (IVO 3° BTDC), D = 240°, IVC at 597° (57° ABDC), L_max = 8.58 mm.
+- Exhaust: φ_o = 121° (EVO 59° BBDC), D = 236°, EVC at 357° (3° BTDC), L_max = 8.28 mm.
+- **IVO = EVC = 357° is correct for the BNR34** (R2v b): 360° + 117° − 240°/2 = 357° and 360° − 121° + 236°/2 = 357°. Rev 1 had 353°, which came from the BNR32 centrelines (113°/125°). The spec and data/ now agree at 357°.
+- Overlap is 0° at advertised duration. The lift threshold behind "duration", the ramps and the lash (cold clearance IN 0.45, EX 0.38 mm per MEK1) are not modeled. UI label: "valve events: Tomei factory table, BNR34; profile provisional".
+- Events for the log: TDC, BDC, IVO, IVC, EVO, EVC, spark. Spark at φ = 700° (20° BTDC firing TDC, base timing). Advance at other loads is unknown; the marker uses 20° everywhere, labelled provisional.
+
+## 4. Dynamics (mean-value model)
+
+State: θ, ω, p_m (plenum after the throttles), p_b (boost after the intercooler, upstream of the throttles), I_idle (idle PI integrator), plus discrete limiter, fuel-cut and engine_on flags. Dyno and pedal states are listed in the architecture.
+
+### 4.1 Crank
+J·dω/dt = T_ind − T_fric − T_pump − T_load + T_start, dθ/dt = ω
+
+- J = 0.20 kg·m² (estimated ±50 %).
+- T_fric = f_fade(N)·FMEP(N)·V_d/(4π), with FMEP = c0 + c1·N_k + c2·N_k² and N_k = N/1000. f_fade(N) = min(1, max(N, 0)/30). It is 1 at and above 30 rpm, and **0 for N ≤ 0** (rev 4, R3b E-low-2): an RK4 stage may evaluate at ω < 0 before the substep-end clamp, and friction must not then add torque.
+- **T_pump (I1 form, L3)**: T_pump = max(0, p_amb − p_m)·V_d/(4π). This is the throttling loss only. There is no exhaust back-pressure term and no positive pumping work under boost; disclosed in §6.
+- T_start = 60 N·m while ignition = start and N < 400 rpm, else 0.
+- **ω clamp (rev 3, R3 E-d)**: at the end of **every integrator substep**, if the integrated ω_u < 0, set ω = 0 and hold θ for that substep (Δθ = 0, so θ never decreases, even inside a tick). Add ½J·ω_u² to W_clamp (§7 D4). Also, if a substep's integrated Δθ would be negative while ω_u ≥ 0 (possible only through negative stage values), Δθ = 0 for that substep. The integrator restarts from ω = 0 at the next substep, so a stalled engine with net torque ≤ 0 stays at ω = 0. The rule is the same whatever n_sub is (ADR-001 rev 3 §5.1).
+
+**4.1a Ignition, engine_on and the starter (rev 5, contract C2.15 defaults confirmed).** Ignition is a driver input: 0 off, 1 start, 2 run. The core never changes it.
+- engine_on becomes **true** when ignition becomes start. It stays true in run and becomes **false** when ignition = off. It is hashed as a discrete flag (ADR-001 §7.2 row 9).
+- A **stall** in run (ω reaches 0 with net torque ≤ 0, §4.1 clamp) keeps engine_on true, the way a car's key stays on. Fuel is not cut, but with ω = 0 there is no cylinder flow and so no torque. The engine restarts only through start.
+- **start → run** happens only by driver input. The starter gives T_start = 60 N·m while ignition = start and N < 400 rpm, so it cuts out above 400 rpm and cuts back in if N falls below 400 while still in start. Holding start therefore never drives the engine above 400 rpm by itself.
+- The idle PI's low-speed rule (§4.4) covers cranking and stalls.
+
+### 4.2 Air path
+Constants: R = 287 J/(kg·K), γ = 1.4, T_c = 313 K, V_m = 2.5 L, √(R·T_c) = 299.7 m/s.
+
+**Flow function, regularised.** For a pressure ratio r ∈ [0, 1] (downstream/upstream):
+- r ≤ r_c = 0.5283 (choked): Ψ = Ψ_c = √(γ·(2/(γ+1))^((γ+1)/(γ−1))) = 0.6847.
+- r_c < r < r_lin: Ψ = √( 2γ/(γ−1) · (r^(2/γ) − r^((γ+1)/γ)) ) (isentropic).
+- r_lin ≤ r ≤ 1, with r_lin = 0.98: Ψ = Ψ(r_lin)·(1 − r)/(1 − r_lin) = 0.19785·(1 − r)/0.02.
+- Ψ is continuous everywhere, and C¹ at the choke point (the isentropic slope is 0 there). At r_lin the slope jumps from −4.95 to −9.89 (a kink; listed in §5.3). Max |dΨ/dr| = 9.892.
+- Why: the isentropic Ψ has dΨ/dr → −∞ as r → 1, which makes the plenum ODE arbitrarily stiff. The linear band is a standard numerical regularisation, not measured physics. Its effect on steady WOT plenum pressure is −0.36 % (169.54 vs 170.15 kPa at 4,400 rpm), absorbed by the η_v calibration.
+
+**Throttle flow, both directions (reverse-flow rule).** With A_eff = α·A_max + A_idle:
+- p_m ≤ p_b (forward): ṁ_thr = A_eff · p_b/√(R·T_c) · Ψ(p_m/p_b).
+- p_m > p_b (reverse): ṁ_thr = −A_eff · p_m/√(R·T_c) · Ψ(p_b/p_m).
+- In the linear band both expressions reduce to ṁ_thr = A_eff·k·(p_b − p_m)/√(R·T_c), with k = 9.892, so ṁ_thr and its derivative are continuous through r = 1. Reverse flow uses T_c for both directions (temperature not tracked).
+
+**Cylinder flow.** m_cyc = η_v(N)·p_m·V_d/(R·T_c) [kg of air per 720° per engine]; ṁ_cyl = m_cyc·ω/(4π). η_v(N) is interpolated **linearly in rpm** between the table knots and held constant outside [600, 8,000] rpm (rev 5 confirms the C2.15 default).
+
+**Plenum.** dp_m/dt = (R·T_c/V_m)·(ṁ_thr − ṁ_cyl). Safety floor p_m ≥ 1 kPa (`plenum_pressure_floor`). It should not be reached: overrun p_m at 8,000 rpm with the base bypass is ≈ 3.4 kPa. If any right-hand-side evaluation sees p_m < floor, the model is outside its domain. Then, per ADR-001 rev 3 §5.1 (R3 E-c): the tick is rejected, the state stays at the end of the previous tick, `sim.fault` = `plenum_floor` is set, and the run stops. p_m is never silently clamped to the floor.
+
+**Boost (lumped turbos).** dp_b/dt = (p_b,ss − p_b)/τ_t
+- p_b,ss = p_amb + Δp_wg · min(1, (ṁ_cyl/ṁ_ref)²), Δp_wg = 0.69 bar, ṁ_ref = 0.122 kg/s.
+- τ_t = 1.5 − 1.1·min(1, ṁ_cyl/ṁ_ref) [s].
+- **Mass conservation (disclosed):** the p_b equation is a first-order lag, **not** a mass balance. The 3.5 L upstream volume (intercooler and piping) is not tracked. So:
+  - (a) Spool-up does not have to fill that volume. The real compressor must supply about V_up·Δp_wg/(R·T_c) = 2.7 g extra, about 17 ms of WOT flow at 4,400 rpm. The model omits it.
+  - (b) Air drawn by the throttle does not deplete p_b.
+  - (c) Reverse flow leaves the plenum and is not added upstream.
+  These are acceptable for ENG-001 because the lag time constants (0.4–1.5 s) are themselves estimates. They must not be used for mass-flow validation.
+- Each turbo carries ½ṁ_cyl. Turbo shaft speed is illustrative: n_t = 180,000 rpm · √(max(0, p_b − p_amb)/Δp_wg).
+
+### 4.3 Combustion torque (L1)
+- T_ind = η_i(p_m) · m_cyc · Q_LHV / (AFR(α) · 4π) × (1 − fuel_cut). This is one formula at all speeds; it does not divide by ω.
+- η_i = 0.30 + 0.06·clamp((p_m − 30 kPa)/(p_amb − 30 kPa), 0, 1).
+- AFR = 14.7 for α ≤ 0.7, 12.0 for α ≥ 1.0, linear between.
+- fuel_cut = 1 when engine_on is false, or the limiter is active (cut at N ≥ 8,000, restore at N ≤ 7,850; evaluated at tick boundaries).
+- No deceleration fuel cut (Nissan's strategy unknown): on overrun T_ind stays small but positive (§6).
+- Per-cylinder pulses are not in the solver. Spark events are still logged per cylinder.
+
+### 4.4 Idle control (generic PI, not Nissan's strategy)
+- Active when engine_on, α < 0.02, dyno mode = none and 300 rpm ≤ N < N_target + 500 rpm. Otherwise inactive, as follows.
+- **Low speed (rev 5, stall rule; lead approved 2026-12-30 for run, extended here to start)**: while N < 300 rpm with ignition = start or run, the PI is inactive. **I_idle := 0 on every such tick**, and A_idle = A0, the base steady bypass.
+  - Why reset rather than hold: at N < 300 the error is 650–950 rpm. Held or integrating, I_idle would carry wind-up from a stall or from cranking into the restart. At K_i = 4.0e-7 m²/(rpm·s), it would reach about half its range in the ≈ 0.2–0.3 s of cranking (estimate, not run). Reset is also stateless: it needs no extra hashed flag, and repeated crossings near 300 rpm only re-zero it.
+  - Why start as well: cranking runs with ignition = start, so limiting the rule to run (the approved wording) would leave the cranking wind-up in place.
+  - **Hand-back on restart**: start cranks the engine through 300 rpm. From the first tick with N ≥ 300, the PI is active with I_idle = 0, and A_idle = clamp(A0 + K_p·e, 0, A_idle,max). At 300 rpm, K_p·e = 2.0e-7 × 650 = 1.3e-4 m², so the bypass starts at A_idle,max (fully open) and closes as N approaches 950 rpm, while I_idle builds from 0. The starter still adds T_start below 400 rpm, and the driver moves ignition to run. The run-up and the settling onto 950 rpm are validation's `idle_warm` scenario (contract C2.15). The size of any idle flare is not computed here.
+- **Other inactive cases** (α ≥ 0.02, dyno mode ≠ none, N ≥ N_target + 500 rpm, engine_on false): I_idle frozen, A_idle = clamp(A0 + I_idle, 0, A_idle,max).
+- Active: e = N_target − N; I_idle ← clamp(I_idle + K_i·e·dt, −A0, A_idle,max − A0); A_idle = clamp(A0 + K_p·e + I_idle, 0, A_idle,max).
+- N_target = 950 rpm; A0 = 1.87e-5 m² (steady bypass at 950 rpm); A_idle,max = 1.2e-4 m²; updated once per tick, zero-order hold.
+
+### 4.5 Dynamometer load
+`none` (0) · `constant_torque` (T_set, ramped over 0.2 s, applied while ω > 0) · `constant_speed` (PI below) · `fan` (k_fan·ω², 392 N·m at 4,400 rpm by default). Absorb only: T_load ≥ 0, and T_load = 0 whenever ω = 0.
+
+**Setpoint meaning and units (rev 5, contract C2.15 defaults confirmed).** `in.dyno_setpoint` is converted to SI by the dyno component when it is applied, and the hash stores the SI value (ADR-001 §7.2 row 7):
+
+| Mode | Setpoint means | Stored (SI) |
+|---|---|---|
+| constant_torque | T_set [N·m] | T_set [N·m] |
+| constant_speed | N_set [rpm] | ω_set = 2π·N_set/60 [rad/s] |
+| fan | T_ref [N·m], the absorbed torque at the fixed reference speed N_ref = 4,400 rpm | k_fan = T_ref/ω_ref² [N·m·s²/rad²], ω_ref = 460.767 rad/s. The default T_ref = 392 N·m gives k_fan = 1.846390e-3. |
+
+- **constant_torque ramp**: the ramp restarts only on entry to constant_torque. It runs r = min(1, t_since_entry/0.2 s) and T_load = r·T_set, always using the **current** setpoint.
+  - A setpoint change during the ramp rescales it, with no restart.
+  - A change after the ramp is a step in T_load at that tick (§5.3 row 15).
+  - r is the hashed load-ramp progress (ADR-001 §7.2 row 10).
+
+**`constant_speed` PI (rev 3, R3v N-5).** A generic test-bench controller, not a model of a real dynamometer. It is sampled once per tick (ZOH) and reads ω from the end of the previous tick.
+- Error e_k = ω_k − ω_set [rad/s], with ω_set = 2π·N_set/60.
+- Unsaturated demand u_k = K_p·e_k + I_k. Output T_load,k = clamp(u_k, 0, T_max), held for the whole tick.
+- **Anti-windup (clamping, conditional integration).** If (u_k ≥ T_max and e_k > 0) or (u_k ≤ 0 and e_k < 0), then I_{k+1} = I_k. Otherwise I_{k+1} = clamp(I_k + K_i·e_k·dt, 0, T_max). So the integrator never leaves [0, T_max], and it does not integrate while the output is saturated in the direction of the error. During a run-up from below the setpoint, I stays at 0.
+- **Mode entry and setpoint changes (rev 4, R3b E-low-1)**:
+  - Switching to `constant_speed` from another mode sets I := 0.
+  - Changing N_set while already in `constant_speed` **keeps I**. This is a bumpless transfer: the load torque that held the old speed is the starting point for the new one.
+  - The anti-windup above still bounds I to [0, T_max], whatever the setpoint history.
+  - The integrator is carried and hashed state (ADR-001 §7.2 row 7).
+- Constants (core constants of `dyno.absorber@1`, recorded in the package version; not vehicle data):
+  - K_p = 21.6 N·m/(rad/s);
+  - K_i = 720 N·m/(rad/s·s);
+  - T_max = 600 N·m.
+  - They come from J·s² + K_p·s + K_i with ω_n = 60 rad/s, ζ = 0.90 at J = 0.20 kg·m². The discrete proportional pole is 1 − K_p·dt/J = 0.89, which is well inside the unit circle.
+- Check (`engineering/calc/ENG-001_dyno_pi.ps1`, constant WOT torque with no boost lag, which is the worst case for overshoot; FMEP friction; 8 RK4 substeps), from 950 rpm:
+
+  | Setpoint, T_e | J = 0.20 | J = 0.10 | J = 0.30 | No anti-windup, J = 0.20 |
+  |---|---|---|---|---|
+  | 4,400 rpm, 392 N·m | +109 rpm, settles in 0.27 s | +123 rpm, 0.16 s | +101 rpm, 0.37 s | +2,823 rpm |
+  | 6,800 rpm, 289 N·m | +65 rpm, 0.57 s | +73 rpm, 0.31 s | +60 rpm, 0.83 s | trips 9,000 rpm guard at 0.77 s |
+  | 8,000 rpm, 260 N·m | +48 rpm, 0.79 s | +54 rpm, 0.41 s | +45 rpm, 1.17 s | trips guard at 0.89 s |
+  | 4,400 rpm, 450 N·m | +128 rpm, 0.24 s | +144 rpm, 0.15 s | +118 rpm, 0.33 s | +2,796 rpm |
+
+  Settling means staying within ±20 rpm. The integrator stays in [0, 411] N·m in every run. So V-09 C's windup signature (T_load held at 0 past the setpoint) should not occur. The real model's boost lag lowers the arrival acceleration, so overshoot should be smaller still. This is not run on the real model.
+- Setpoint steps (rev 4, same calculator): the engine holds N1 for 3 s, then N_set steps to N2. "Past setpoint" is the largest excursion beyond N2 in the direction of travel. J = 0.20 kg·m², anti-windup on.
+
+  | Step, T_e | I before step | Keep I (rev 4) | I := 0 (rev 3, for comparison) |
+  |---|---|---|---|
+  | 4,400 → 6,800 rpm, 289 N·m | 236 N·m | +8.8 rpm, settles 0.23 s | +64.9 rpm, 0.28 s |
+  | 4,400 → 8,000 rpm, 260 N·m | 207 N·m | +4.1 rpm, 0.42 s | +48.3 rpm, 0.47 s |
+  | 3,000 → 4,400 rpm, 392 N·m | 354 N·m | +22.2 rpm, 0.12 s | +109.3 rpm, 0.15 s |
+  | 6,800 → 4,400 rpm, 289 N·m | 201 N·m | −18.9 rpm, 0.14 s | −3.7 rpm, 0.15 s |
+  | 8,000 → 4,400 rpm, 260 N·m | 150 N·m | −19.1 rpm, 0.19 s | −5.6 rpm, 0.20 s |
+
+  - Up-steps: keeping I removes most of the re-overshoot that R3b found.
+  - Down-steps: keeping I gives a slightly larger undershoot than resetting it, but it settles faster at J = 0.20.
+  - Over J ±50 % (the calculator's `-J 0.10` and `-J 0.30` runs, in the same output file):
+    - up-steps with I kept stay at or below +28.5 rpm, against +44.5 to +122.9 rpm with I reset;
+    - the worst down-step undershoot with I kept is −29.4 rpm (8,000 → 4,400 rpm, J = 0.30), against −21.3 rpm with I reset. Both settle within 0.33 s.
+  - I stays within [0, 354] N·m in every step run.
+  - The fixed-setpoint rows above are unchanged by the rev-4 f_fade form, because N > 30 rpm throughout.
+- Hook 12 `--freeze-dyno-pi` (contract C2.6) holds I and T_load at the loaded fixture's values.
+
+### 4.6 Initial states
+- `engine_off`: θ = 0, ω = 0, p_m = p_b = p_amb, I_idle = 0.
+- `idle_warm`: generated by the CLI from `engine_off` + start, run to steady state, stored and hashed (contract C2 Q1). Expected values: N ≈ 950 rpm, p_m ≈ 26.1 kPa, p_b ≈ 101.4 kPa.
+
+### 4.7 Limits
+θ unbounded and non-decreasing; 0 ≤ ω (> 9,000 rpm is a fault limit: `sim.fault` = `overspeed`, the run stops, same handling as the floor); p_m below the floor is a fault (§4.2); 1 kPa ≤ p_m ≤ p_amb + 1.2 bar (p_m > p_b is allowed: reverse flow); p_amb ≤ p_b ≤ p_amb + 1.2 bar; 0 ≤ α ≤ 1.
+
+## 5. Stiffness and smoothness (H1)
+
+### 5.1 Plenum eigenvalue
+The fast mode is the plenum. Its diagonal Jacobian term is
+
+λ = ∂(dp_m/dt)/∂p_m = −(√(R·T_c)·A_eff/V_m)·|dΨ/dr| − η_v(N)·V_d·N/(120·V_m)
+
+The first term is the throttle term (forward flow; in the linear band the reverse branch has the same slope). The second is the cylinder term. Coupling to ω and p_b is weak (they change over 0.1–1 s), so λ approximates the stiff eigenvalue. Values come from `engineering/calc/ENG-001_steady_state.ps1` at steady operating points (WOT points use the tuned η_v):
+
+| Point | N [rpm] | α | p_b [kPa] | p_m [kPa] | r = p_m/p_b | λ regularised [1/s] | τ = −1/λ | λ unregularised [1/s] |
+|---|---|---|---|---|---|---|---|---|
+| Idle (choked) | 950 | 0 | 101.4 | 26.1 | 0.258 | −5.9 | 168 ms | −5.9 |
+| Part load | 3,000 | 0.03 | 111.8 | 77.7 | 0.695 | −34.9 | 28.6 ms | −34.9 |
+| Part load | 3,000 | 0.10 | 126.9 | 121.6 | 0.958 | −260 | 3.85 ms | −260 |
+| Part load | 1,500 | 0.10 | 105.2 | 103.8 | 0.987 | −744 | 1.34 ms | −554 |
+| Part load | 3,000 | 0.30 | 130.0 | 128.7 | 0.990 | −2,179 | 0.46 ms | −2,175 |
+| WOT | 4,400 | 1 | 170.3 | 169.5 | 0.995 | −7,171 | 0.139 ms | −15,825 (τ 0.063 ms) |
+| WOT | 6,800 | 1 | 170.3 | 169.3 | 0.994 | −7,181 | 0.139 ms | −12,073 (τ 0.083 ms) |
+| WOT | 8,000 (7,999) | 1 | 170.3 | 169.3 | 0.994 | −7,183 | 0.139 ms | −11,539 (τ 0.087 ms) |
+
+- "Unregularised" is evaluated at its own steady point (r = 0.998–0.999 at WOT). The 6,800 rpm figure, −12,073 s⁻¹ (τ = 8.3e-5 s), reproduces the reviewer's 8.4e-5 s.
+- **Global bound (regularised)**: |λ| ≤ √(R·T_c)·(A_max + A_idle,max)/V_m · 9.892 + η_v,max·V_d·N_max/(120·V_m) ≈ 7,257.9 + 67.4 ≈ **7.33e3 s⁻¹** (7,325; rev 5: η_v,max = 0.8743 is the table maximum, as the implementation uses; rev 4 quoted + 51, which used η_v at N_max. That is the tighter value, because η_v·N peaks at N_max, but the η_v,max form is the declared conservative bound. The implementation's 7,325.4 differs only by rounding of the 9.892 slope), over every reachable state (N ≤ 9,000 rpm), in both flow directions. Unregularised, |λ| is unbounded as r → 1. A WOT throttle transient passes through r = 1, so regularisation is required, not optional.
+- At dt = 1 ms: |λ|·dt ≤ 7.33. Explicit RK4 is stable only for |λ|·dt ≤ 2.785 (dt ≤ 0.38 ms at the bound), so **classical RK4 at 1 ms is unstable at WOT**. The stable scheme is the architect's choice (ADR-001 rev 3 §5.1). Any scheme must stay stable and non-oscillatory for real λ ∈ [−7.31e3, 0] s⁻¹.
+- The cylinder-only term (rev 1's "22 ms") is the slowest part of this eigenvalue at WOT, not the fastest.
+- Other modes: turbo lag −1/τ_t ∈ [−2.5, −0.67] s⁻¹; crank ∂(T_net)/∂ω / J is of order −1 to −10 s⁻¹; idle PI is slow by design.
+
+### 5.2 Event resolution
+At 8,000 rpm the crank turns 48° per 1 ms tick. That is fine for the averaged model; events are located inside the tick by interpolation.
+
+### 5.3 Non-smooth points (C2.1), and a smooth box for V-09
+Each point lowers the observed convergence order of any one-step method when a trajectory crosses it.
+
+| # | Feature | Location in state/input space | Kind |
+|---|---|---|---|
+| 1 | η_v table knots | N = 600, 1,500, 2,500, 3,500, 4,400, 5,500, 6,800, 8,000 rpm; constant outside [600, 8,000] | slope jump (C⁰) |
+| 2 | AFR blend | α = 0.7 and α = 1.0 | slope jump |
+| 3 | η_i blend | p_m = 30 kPa and p_m = p_amb. **The 30 kPa knot sits just above idle** (rev 2 idle p_m ≈ 26.1 kPa; R2v measured ≈ 33 kPa against the rev-1 text), so every tap from idle crosses it | slope jump |
+| 4 | Boost saturation | ṁ_cyl = ṁ_ref = 0.122 kg/s (p_b,ss and τ_t) | slope jump |
+| 5 | Flow function choke | r = 0.5283 | C¹ (smooth enough) |
+| 6 | Flow regularisation | r = 0.98 (and 1/r = 0.98 in reverse) | slope jump |
+| 7 | Flow reversal | p_m = p_b | C¹ (linear band both sides) |
+| 8 | Pumping kink | p_m = p_amb | slope jump |
+| 9 | Friction fade | N = 30 rpm | slope jump |
+| 10 | ω clamp | ω = 0, at any substep end | state reset |
+| 11 | Rev limiter | N = 8,000 (cut) / 7,850 (restore) | discrete switch with hysteresis |
+| 12 | Idle PI activation | α = 0.02; N = 300 rpm (low-speed reset, rev 5); N = N_target + 500 = 1,450 rpm; dyno mode change; ignition | discrete switch |
+| 13 | Idle PI saturation | A_idle = 0 or A_idle,max; I_idle at its clamps | clamp |
+| 14 | Idle PI itself | every tick (ZOH) | discrete-time controller |
+| 15 | Dyno | constant_torque ramp ends (0.2 s); setpoint steps (any mode); constant_speed PI (ZOH), its output clamps 0/600 N·m and its integrator clamps and anti-windup switch (§4.5); T_load gated at ω = 0 | ramp end, ZOH, clamps |
+| 16 | Starter | N = 400 rpm; ignition = start | discrete switch |
+| 17 | Fuel cut | ignition off; limiter | discrete switch |
+| 18 | Pedal | key ramp end points 0 and 1; analog steps at tick boundaries | input discontinuities |
+| 19 | Plenum floor | p_m = 1 kPa | clamp (fault) |
+
+**Smooth box** (no listed point is crossed, so the right-hand side is smooth). Validation chooses the exact sub-case.
+- 2,500 < N < 3,500 rpm, 0.02 < α < 0.7, and α constant after t = 0.
+- 30 kPa < p_m < 0.98·p_b (forward flow in the unregularised part of Ψ).
+- **p_m < p_amb**, stated on its own (R3 E-b). It does not follow from the line above, because p_b can exceed p_amb under boost. It keeps the pumping term T_pump = (p_amb − p_m)·V_d/(4π) active and smooth, away from the kink at p_m = p_amb (point 8).
+- ṁ_cyl < 0.122 kg/s.
+- Dyno `constant_torque` with the setpoint already applied in the initial state (no ramp), or `fan` mode (smooth in ω).
+- Idle PI inactive (α > 0.02 already guarantees this), limiter far, ignition = run.
+
+Example to check: `fan` load with k_fan set for about 3,000 rpm at α = 0.05, started at that steady state, then α stepped to 0.06 at t = 0 (one input edge at t = 0 only). Validation must confirm the trajectory stays inside the box. Expected order: that of the integrator for slow states, limited by the plenum scheme's order.
+
+## 6. What this model cannot reproduce
+- Crank speed ripple, torsional vibration, firing-pulse sound, cylinder-to-cylinder differences.
+- Real turbo behaviour: no maps, surge, choke or wastegate dynamics; no front/rear differences; the turbo-to-cylinder split is unconfirmed.
+- **Mass storage upstream of the throttles** (p_b lag is not a mass balance, §4.2): transient airflow during spool and on throttle closing is approximate; reverse-flow mass is not returned upstream.
+- **Flow near p_m = p_b** follows the regularised linear law within 2 % of the pressure ratio, not isentropic flow.
+- **Pumping**: throttling loss only. There is no exhaust back-pressure or turbine work, so boosted pumping work is ignored (in the real engine it is usually a loss). The η_v calibration absorbs the error at the two anchors only.
+- **Overrun**: no deceleration fuel cut and no dashpot. Closed-throttle p_m at high rpm (≈ 3.4 kPa at 8,000 rpm) is lower than a real engine's, and T_ind on overrun stays small but positive.
+- Transient torque: no fuel film, ignition-timing or knock effects; turbo lag constants are guesses.
+- Torque curve between and beyond the two anchors (shape estimated).
+- Thermal state: fixed charge temperature; no coolant, oil or cold start.
+- Nissan ECU behaviour (idle, limiter, boost control): generic stand-ins only.
+- Valve lift profile, lash and the lift at which duration is quoted.
+
+## 7. Reference cases (for validation_engineer to adapt; not run)
+
+| ID | Kind | Setup | Expected | Tolerance |
+|---|---|---|---|---|
+| K1 | kinematic invariant | any θ; s, β, L_int, L_exh, θ_cam for all six cylinders at θ and θ + 720° | identical geometry; θ_cam +360° | ≤ 1e-9 m, ≤ 1e-9 rad |
+| K2 | kinematics | ψ = 0, 90°, 180° | s = 0; 42.573 mm; 73.700 mm | ≤ 1e-6 m |
+| K3 | phasing | sweep θ 0…720° | firing-TDC order 1,5,3,6,2,4 at 120° spacing; pairs (1,6), (2,5), (3,4) have equal s | exact order; ≤ 1e-9 m |
+| K4 | valve events (BNR34) | sweep cylinder 1 | IVO 357°, IVC 597°, EVO 121°, EVC 357° cycle angle; spark 700°; one opening per valve per 720° | < 0.01° |
+| C1 | calibration [CAL] | WOT, constant_speed 4,400 rpm, steady | T_brake = 392 N·m (engineer's prediction: +0.005 %) | **±1 %** (V-10, gating) |
+| C2 | calibration [CAL] | WOT, constant_speed 6,800 rpm, steady | T_brake = 289.288 N·m, P = 206 kW (prediction: +0.008 %) | **±1 %** |
+| C3 | consistency | any reported P | P = T·ω | exact to rounding |
+| D1 | neutral tap | idle_warm, 100 ms analog α = 1, no load | rpm rises, then returns to 950 ± 50 within 3 s; vehicle speed 0 | shape only |
+| D2 | neutral hold | idle_warm, α = 0.3 for 2 s | rpm plateaus below the limiter; returns on release | not validated |
+| D3 | limiter | α = 1 held, no load | rpm cycles between 7,850 and 8,000 with fuel-cut events | ±20 rpm of thresholds (+ one tick of rise, ≤ 50 rpm) |
+| D4 | energy balance (L2) | any run, from t₀ to t₁ | see below | \|residual\| ≤ 1e-3 · max(\|ΔKE\|, J·ω_max²/2 · 1e-3) |
+| D5 | stop | ignition off at 3,000 rpm | ω reaches 0 without going negative; θ stops; θ never decreases at substep level (rev 3) | ω ≥ 0 and Δθ ≥ 0 at every substep end |
+| D6 | stiffness (new) | WOT snap from idle_warm, α 0 → 1 in one tick, no load | no oscillation in p_m between ticks (p_m − p_b keeps one sign once r > 0.98 is reached, except at most one sign change); no NaN | 0 violations |
+
+**D4 energy balance (L2).** ½J·(ω(t₁)² − ω(t₀)²) = W_ind − W_fric − W_pump − W_load + W_start − W_clamp
+- W_x = Σ_ticks ∫ T_x·ω dt, evaluated with the **same quadrature the integrator uses for ω**. With a Runge–Kutta scheme of stages s and weights b_s, run as n_sub substeps of h = dt/n_sub: W_x,tick = Σ_substeps h·Σ_s b_s·T_x,s·ω_s. With a different scheme, use the scheme's own weights at the points where it evaluates the torques.
+- W_clamp = Σ ½J·ω_u² over every **substep** where the unclamped end-of-substep speed ω_u < 0 was set to 0 (rev 3, R3 E-d). It is the energy the clamp discards. The work terms of a clamped substep are still summed with the integrator's weights, so the balance closes up to quadrature error.
+- The residual is the integrator's quadrature error. It is O(dt²) per step for the ω product, not zero by construction. The tolerance above is [INT].
+
+Calibration cases (C1, C2) use the data the model was fitted to: they show the fit, not validity. No independent validation trace exists, so dynamic accuracy is **unsupported**.
+
+## 8. Research log (M6, user request 2026-12-29)
+
+Method: every source was opened. Pages were read through a web-fetch tool (text only). The Tomei table's raw HTML was downloaded and its rowspans decoded by hand. All accessed 2026-12-29.
+
+- **Read in full**:
+  - Nissan: N1 (EN) and N2 (JA) heritage pages.
+  - Enthusiast sites: GTR USA (GTU1 idle, GTU3 rough idle, GTU4 build log), Motrs (MOT1), Meksta (MEK1), JDMBUYSELL (JDM1, served as a saved copy).
+  - Vendors: Haltech (HAL1), Tomei (TOM1), Wiseco listing (WIS1).
+  - Trade press: EngineLabs (EL1).
+- **Partly read**: Wikipedia "Nissan RB engine" (W1), first 42 % of the page, references list not reached. GTR USA engine guide (GTU2), first 80 %.
+- **Not readable (HTTP 403)**: Motor-Fan (NA1), Real Street Performance (NA2), SAU forum valve-timing thread (NA3). All rev-1 citations to them are withdrawn.
+- **Videos**: four YouTube teardown/rebuild pages (YT1–YT4). Only the titles were accessible; no description, channel, date or transcript came through, and video imagery cannot be watched. No value relies on a video. GTU4 is the text companion of YT2.
+- **Not found in any read source**: cylinder numbering end, rotation direction, turbo-to-cylinder split, idle tolerance, limiter strategy, rod length from a second publisher, cam lift threshold.
+- **Weaknesses**: the five secondary sources for bore, stroke and compression agree, but they may share an origin. Meksta claims Nissan R32 FSM figures, which could not be checked. GTR USA's 950 rpm idle is one author. The R34 centrelines come from one catalogue.
+
+## 9. Open questions for the lead
+1. Resolved by contract C2.5: idle 950 rpm and the BNR34 cam row stand (Q3, Q6).
+2. Resolved: the turbo split 1–3/4–6 is accepted as provisional (estimated) and labelled.
+3. Still open, not blocking: a second source for rod length and the cylinder-1 end (a Nissan service manual page or a reputable teardown with text). It will be looked for during research time.
+4. New: should the dyno PI constants (§4.5) become package parameters, so that a future heavier engine can retune them? For ENG-001 they are core constants of `dyno.absorber@1`.
+
+## 10. Handoff
+- systems_architect (A5): the ω clamp at each substep (§4.1), the floor and overspeed fault handling (§4.2, §4.7) and the dyno PI state (§4.5) are aligned with ADR-001 rev 5. Rev 5 adds no hashed field: the stall rule is stateless, and the fan setpoint is stored as k_fan in the existing setpoint slot. Rev 4 changes no hashed field: I is still one binary64; only its reset rule changed.
+- implementation_engineer (vss-build, I1b): rev 5 changes `ecu.basic_ice@1`: idle PI inactive at N < 300 rpm in start or run, with I_idle := 0 each such tick (§4.4). It also fixes the fan setpoint as T_ref at 4,400 rpm, stored as k_fan (§4.5), and confirms the other C2.15 defaults. Rev 4 still applies: setpoint changes keep I, and f_fade uses max(N, 0) in every RK4 stage.
+- validation_engineer: §4.5 now specifies the dyno PI and its anti-windup, for V-09 C (R3v N-5). The smooth box now states p_m < p_amb separately. D4 sums W_clamp per substep. D5 checks θ at substep level.
+- implementation_engineer (I1b, after review): §4 is complete as written; data/ is read-only.
+- delivery_reviewer (vss-review): review rev 5 (C2.15 defaults, stall rule, λ_max correction).

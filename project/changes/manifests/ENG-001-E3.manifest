@@ -1,0 +1,6 @@
+1701f76ebb619aa4ef64f814c00df7d81a54d6506e8185652ee9a46db78ce73c  data/BNR34.engine.params.json  25811
+2e0bffd0dcea1992cb0632f4bc53ae5ed717048ed454e683221000211453fde0  engineering/ENG-001_engine_spec.md  30457
+7ea6c32076d5376559c26bd2dde349ae70b743957db2d58c0c8c27e5311d0d2c  engineering/calc/ENG-001_dyno_pi.out.txt  3365
+4e8468dce52f26e7027ae652a736671011e751c039d6ae88fe321897a50341d9  engineering/calc/ENG-001_dyno_pi.ps1  2932
+578d0563162aea95e857b89757ba81940884ee285dc5cf7a89bfdbcdbb267282  engineering/calc/ENG-001_steady_state.out.txt  2958
+b850619e4ebaeb49bd2a80bdad8a820aba0c3fd01ed75177f070e23436029d7a  engineering/calc/ENG-001_steady_state.ps1  5804

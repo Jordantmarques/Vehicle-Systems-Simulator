@@ -1,0 +1,2 @@
+vss_cli describe --package core/tests/packages/dup_writer (exit 2):
+vss_cli: package refused:   signal 'engine.omega' has two writers: 'component engine (ice.prescribed_speed@0)' and 'component engine_b (ice.prescribed_speed@0)'

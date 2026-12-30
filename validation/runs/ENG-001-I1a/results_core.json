@@ -1,0 +1,192 @@
+[
+  {
+    "case": "V-12",
+    "sub": "a (V12a_default, n_sub=8)",
+    "expected": "every tick |dw| <= 6.94e-3 rad/s and |dtheta| <= 1.0e-3 rad vs exact per-tick solution; p equals IN-TAP-HOLD",
+    "observed": "max |dw|=1.734E-012 at tick 9927; max |dtheta|=3.490E-010 rad at tick 9999; p mismatches 0",
+    "tolerance": "6.94e-3 rad/s; 1.0e-3 rad",
+    "result": "PASS",
+    "evidence": "out/V12a_default",
+    "note": ""
+  },
+  {
+    "case": "V-12",
+    "sub": "a (V12a_nsub1, n_sub=1)",
+    "expected": "every tick |dw| <= 6.94e-3 rad/s and |dtheta| <= 1.0e-3 rad vs exact per-tick solution; p equals IN-TAP-HOLD",
+    "observed": "max |dw|=9.514E-010 at tick 599; max |dtheta|=3.492E-010 rad at tick 9999; p mismatches 0",
+    "tolerance": "6.94e-3 rad/s; 1.0e-3 rad",
+    "result": "PASS",
+    "evidence": "out/V12a_nsub1",
+    "note": ""
+  },
+  {
+    "case": "V-12",
+    "sub": "a (p=0)",
+    "expected": "omega exactly 94.25 rad/s on every tick with no input",
+    "observed": "ticks with omega != 94.25: 0 of 10000",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/V12a_p0",
+    "note": ""
+  },
+  {
+    "case": "V-12",
+    "sub": "c",
+    "expected": "(i) OFF build refuses ice.prescribed_speed@0; (ii) package outside core/tests refused; clear messages",
+    "observed": "(i) exit 2: vss_cli: package refused:   component 'engine': test-only type 'ice.prescribed_speed@0' is refused: this build has VSS_TEST_COMPONENTS=OFF; (ii) exit 2: vss_cli: package refused:   component 'engine': test-only type 'ice.prescribed_speed@0' is refused: package C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/validation/runs/ENG-001-I1a/pkg_outside is not under C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/core/tests",
+    "tolerance": "refusal",
+    "result": "PASS",
+    "evidence": "V12c_refusals.txt",
+    "note": "OFF build also refuses --n-sub (exit 2)"
+  },
+  {
+    "case": "V-12",
+    "sub": "d",
+    "expected": "hash_layout=1 in every hash line, run record, recording header, describe; field groups in contract §1 order (layout-1 subset)",
+    "observed": "hashes.csv rows not layout 1: 0; run=1 header=1 describe=1; groups: tick,theta,omega,ignition,pedals,events,rng",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/V07_headless, describe",
+    "note": "coverage: tools/hashcov.json (68/68 fields)"
+  },
+  {
+    "case": "V-04",
+    "sub": "d(ii)",
+    "expected": "perturbing each layout-1 hashed field changes H (hook 11)",
+    "observed": "after 0 ticks: 68/68 changed, 68 distinct; after 1000 ticks: 68/68 changed, 68 distinct; after 650 ticks: 68/68 changed, 68 distinct",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "tools/hashcov.json (validation/scripts/I1a/hashcov.cpp)",
+    "note": ""
+  },
+  {
+    "case": "V-04",
+    "sub": "a",
+    "expected": "10,000 snapshot()/state_hash() reads while paused: tick, H, snapshot, event log unchanged",
+    "observed": "reads op unchanged=True; tick 2500->2500; H 812565f92b5340fe->812565f92b5340fe",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/V04",
+    "note": "Snapshot bytes are compared through snapshot().hash by the CLI reads op; no snapshot serialisation is exposed. No tick ran, so no event can be added."
+  },
+  {
+    "case": "V-04",
+    "sub": "b",
+    "expected": "rate 1/4,1/10,1/100,1/1000,1 while paused: H and tick unchanged",
+    "observed": "all 5 accepted and unchanged: True",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/V04",
+    "note": ""
+  },
+  {
+    "case": "V-04",
+    "sub": "c",
+    "expected": "zero-tick step after 1 x 1 deg: status ok, 0 ticks, H/tick unchanged, theta* changed; queued 0.8 applies at first tick after baseline",
+    "observed": "steps of 1 deg needed: 1; zero-tick step status=ok ticks=0; H 6fc330571c6687e6->6fc330571c6687e6; theta* 20202.1468792819->20209.081843308 deg; p(tick 2501)=0.8 (previous tick 0.3)",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/V04_pass1, out/V04",
+    "note": ""
+  },
+  {
+    "case": "V-04",
+    "sub": "d(i)",
+    "expected": "one advance(1) changes H",
+    "observed": "H 6fc330571c6687e6->ec700c6c6a00df04, tick 2501->2502",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/V04",
+    "note": ""
+  },
+  {
+    "case": "V-04",
+    "sub": "d(iii)",
+    "expected": "pause, rate, theta* (zero-tick step) and a queued future command leave H unchanged",
+    "observed": "pause H same: True; queued tick-9000 command H same: True; rates: True; theta* change: True",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/V04",
+    "note": ""
+  },
+  {
+    "case": "V-08",
+    "sub": "a",
+    "expected": "ticks = floor(rate*10 s/dt) +/- 1; contiguous; H(k) a bitwise prefix of the rate-1 headless run",
+    "observed": "rate 1 -> ticks 10000 (exp 10000), contiguous True, H prefix True; rate 0.25 -> ticks 2500 (exp 2500), contiguous True, H prefix True; rate 0.1 -> ticks 1000 (exp 1000), contiguous True, H prefix True; rate 0.01 -> ticks 100 (exp 100), contiguous True, H prefix True; rate 0.001 -> ticks 10 (exp 10), contiguous True, H prefix True",
+    "tolerance": "+/- 1 tick; exact",
+    "result": "PASS",
+    "evidence": "out/V08a_rate*",
+    "note": ""
+  },
+  {
+    "case": "V-08",
+    "sub": "b",
+    "expected": "rate 1/1000 at 60 Hz: one tick per 60 frames +/- 1",
+    "observed": "frames 1500, ticks 24, frames per tick: min 59 max 61; outside 59..61: 0",
+    "tolerance": "+/- 1 frame",
+    "result": "PASS",
+    "evidence": "out/V08b",
+    "note": "Interpolation between ticks is not observable headless (no display-theta output in the CLI frames op); that half of b is not checked here."
+  },
+  {
+    "case": "V-08",
+    "sub": "c",
+    "expected": "one 1.0 s frame: <= 250 ticks, behind_realtime raised, tick size unchanged",
+    "observed": "frames 1, ticks 250, behind_realtime_seen True, dt constant True",
+    "tolerance": "as stated",
+    "result": "PASS",
+    "evidence": "out/V08c",
+    "note": ""
+  },
+  {
+    "case": "V-07",
+    "sub": "a1",
+    "expected": "H(k) identical to the headless run at every tick, synthetic-clock frames 30/60/144/1000 Hz and jittered 5-50 ms, rates 1 and 0.1 (I1a render-rate stand-in)",
+    "observed": "V07_30 -> 10033 ticks (compared 10000), first H diff -1; V07_60 -> 10000 ticks (compared 10000), first H diff -1; V07_144 -> 10000 ticks (compared 10000), first H diff -1; V07_uncapped1000 -> 10000 ticks (compared 10000), first H diff -1; V07_jitter -> 10030 ticks (compared 10000), first H diff -1; V07_60_rate0.1 -> 1000 ticks (compared 1000), first H diff -1; V07_jitter_rate0.1 -> 1003 ticks (compared 1003), first H diff -1",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/V07_*",
+    "note": ""
+  },
+  {
+    "case": "V-07",
+    "sub": "a2",
+    "expected": "replay of the recording reproduces H(k) at every tick",
+    "observed": "replay exit 0, hashes checked 100, mismatches 0 (recording stores H every 100 ticks only)",
+    "tolerance": "exact",
+    "result": "BLOCKED",
+    "evidence": "out/V07_replay/replay.json",
+    "note": "Missing CLI hook: replay cannot emit per-tick H, events or theta, and cannot replay through synthetic-clock frames (review R6 M3). The 100-tick check passed and is recorded for information."
+  },
+  {
+    "case": "V-07",
+    "sub": "b",
+    "expected": "event logs identical in entries, crossing angles and order (frame-rate variants vs headless)",
+    "observed": "V07_30 -> 5853 events, first diff -1, count ok True; V07_60 -> 5853 events, first diff -1, count ok True; V07_144 -> 5853 events, first diff -1, count ok True; V07_uncapped1000 -> 5853 events, first diff -1, count ok True; V07_jitter -> 5853 events, first diff -1, count ok True; V07_60_rate0.1 -> 633 events, first diff -1, count ok True; V07_jitter_rate0.1 -> 633 events, first diff -1, count ok True",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/V07_*",
+    "note": "Recorded-replay event log not checkable (same missing hook as a2)."
+  },
+  {
+    "case": "V-07",
+    "sub": "c",
+    "expected": "unwrapped theta identical; cycle phase only jumps 720 -> 0",
+    "observed": "V07_30 -> first theta diff -1; V07_60 -> first theta diff -1; V07_144 -> first theta diff -1; V07_uncapped1000 -> first theta diff -1; V07_jitter -> first theta diff -1; V07_60_rate0.1 -> first theta diff -1; V07_jitter_rate0.1 -> first theta diff -1; headless wraps 108, phase violations 0",
+    "tolerance": "exact; 1e-9 deg",
+    "result": "PASS",
+    "evidence": "out/V07_*",
+    "note": "Recorded-replay theta not checkable (same missing hook as a2)."
+  },
+  {
+    "case": "V-07",
+    "sub": "d",
+    "expected": "header holds build id, package id/version/hash, dt, initial state id/hash, seed, hash_layout; mismatch in package hash, major version or hash_layout refused naming both values",
+    "observed": "missing header fields: 0; refusals: package_hash exit 3 names both True; package_version exit 3 names both True; hash_layout exit 3 names both True",
+    "tolerance": "present; refusal",
+    "result": "PASS",
+    "evidence": "out/V07_headless/recording.jsonl, out/V07_replay/refusals.json",
+    "note": ""
+  }
+]

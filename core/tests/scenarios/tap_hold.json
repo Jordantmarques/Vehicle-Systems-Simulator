@@ -1,0 +1,13 @@
+{
+  "package": "../packages/prescribed",
+  "initial_state": "prescribed",
+  "dt": 0.001,
+  "duration_s": 10,
+  "inputs": [
+    { "t": 0.0, "channel": "in.accelerator_analog", "value": 0.0 },
+    { "t": 0.5, "channel": "in.accelerator_analog", "value": 1.0 },
+    { "t": 0.6, "channel": "in.accelerator_analog", "value": 0.0 },
+    { "t": 2.0, "channel": "in.accelerator_analog", "value": 0.3 },
+    { "t": 4.0, "channel": "in.accelerator_analog", "value": 0.0 }
+  ]
+}

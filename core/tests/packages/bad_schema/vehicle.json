@@ -1,0 +1,13 @@
+{
+  "format": "vss.vehicle",
+  "format_version": "0.3.0",
+  "id": "Bad-ID",
+  "version": "1",
+  "display_name": "",
+  "units": "imperial",
+  "parameters": "x.json",
+  "capabilities": [],
+  "components": [ { "id": "pedals", "type": "controls.pedals" } ],
+  "initial_states": {},
+  "extra_field": true
+}

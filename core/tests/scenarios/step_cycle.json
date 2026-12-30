@@ -1,0 +1,18 @@
+{
+  "package": "../packages/prescribed",
+  "initial_state": "prescribed",
+  "ops": [
+    { "op": "advance_to", "t": 0.25 },
+    { "op": "pause" },
+    { "op": "reads", "count": 10000 },
+    { "op": "step_angle", "deg": 10, "repeat": 72, "log": "last" },
+    { "op": "kin" },
+    { "op": "resume" },
+    { "op": "frames", "hz": 60, "seconds": 2, "rate": 0.1 },
+    { "op": "advance_until_angle", "delta_deg": 720 },
+    { "op": "pause" },
+    { "op": "advance_until_angle", "delta_deg": 90 },
+    { "op": "advance", "ticks": 5 },
+    { "op": "snapshot" }
+  ]
+}

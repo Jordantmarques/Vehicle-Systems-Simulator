@@ -1,5 +1,5 @@
 vehicle_id,category,system,status,review,revision,evidence_or_reference,limitation
-bnr34_vspec2_2000,ICE,engine,planned,pending,,data/BNR34.reference.json,Only public reference points
+bnr34_vspec2_2000,ICE,engine,in progress,I1a passed (R6b; VR1a-2 + R7vb),0.1.0,project/changes/ENG-001.md; validation/runs/ENG-001-I1a-2/RESULTS.md,Headless core only (prescribed test speed); engine model I1b in progress; secondary sources only
 bnr34_vspec2_2000,ICE,friction_brakes,planned,pending,,data/BNR34.reference.json,Hydraulic response unknown
 bnr34_vspec2_2000,ICE,driveline,planned,pending,,,Verify exact trim
 bnr34_vspec2_2000,ICE,regenerative_braking,not applicable,pending,,,Conventional road car

@@ -1,0 +1,13 @@
+{
+  "package": "C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/core/tests/packages/prescribed",
+  "dt": 0.001,
+  "initial_state": "prescribed",
+  "ops": [
+    {
+      "hz": 1,
+      "op": "frames",
+      "seconds": 1,
+      "rate": 1
+    }
+  ]
+}

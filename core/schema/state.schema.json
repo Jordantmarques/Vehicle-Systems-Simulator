@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "vss.state/0.1.0",
+  "title": "Initial state or snapshot (hash layout 1, I1a fields)",
+  "type": "object",
+  "required": ["format", "format_version", "id", "hash_layout", "tick", "theta", "omega"],
+  "properties": {
+    "format": { "const": "vss.state" },
+    "format_version": { "type": "string", "pattern": "^0\\.1\\.[0-9]+$" },
+    "id": { "type": "string", "minLength": 1 },
+    "description": { "type": "string" },
+    "hash_layout": { "const": 1 },
+    "tick": { "type": "integer", "minimum": 0 },
+    "theta": {
+      "type": "object",
+      "required": ["rev", "frac"],
+      "properties": {
+        "rev": { "type": "integer" },
+        "frac": { "type": "number", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "omega": { "type": "number", "minimum": 0 },
+    "ignition": { "enum": ["off", "start", "run"] },
+    "pedals": {
+      "type": "object",
+      "properties": {
+        "key_raw": { "type": "boolean" },
+        "key_down": { "type": "boolean" },
+        "ramp": { "type": "number", "minimum": 0, "maximum": 1 },
+        "deferred_release": { "type": "integer", "minimum": 0, "maximum": 2 },
+        "analog_applied": { "type": "number", "minimum": 0, "maximum": 1 },
+        "analog_carry": { "type": "number", "minimum": 0, "maximum": 1 },
+        "analog_latched": { "type": "boolean" },
+        "key_latched": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "rng_state": { "type": "integer", "minimum": 0 }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,51 @@
+{
+  "N_of_t": "round(t / dt)",
+  "command_line": "C:\\Users\\jorda\\OneDrive\\Documentos\\Claude Projects\\Vehicle Systems Simulator\\build\\vr1a2\\cli\\vss_cli.exe run --scenario C:\\Users\\jorda\\OneDrive\\Documentos\\Claude Projects\\Vehicle Systems Simulator\\validation\\runs\\ENG-001-I1a-2\\scenarios\\V08a_rate0.001.json --out C:\\Users\\jorda\\OneDrive\\Documentos\\Claude Projects\\Vehicle Systems Simulator\\validation\\runs\\ENG-001-I1a-2\\out\\V08a_rate0.001 --hash-every 1",
+  "core_build_id": "vss_core 0.1.0 (MSVC 194435230, Release, test_components=ON, hash_layout 1)",
+  "core_version": "0.1.0",
+  "dt": 0.001,
+  "event_ring": {
+    "capacity": 1000000,
+    "dropped": 0,
+    "retained": 1
+  },
+  "events_logged": 1,
+  "events_lost_before_write": 0,
+  "events_written": 1,
+  "final_hash": "c07bbb591867db88",
+  "hash_every": 1,
+  "hash_layout": 1,
+  "initial_state_hash": "4ab7f3d91bbc24e8",
+  "initial_state_id": "prescribed",
+  "n_sub": 8,
+  "n_sub_source": "load",
+  "package": {
+    "components": [
+      {
+        "id": "pedals",
+        "type": "controls.pedals@1"
+      },
+      {
+        "id": "engine",
+        "type": "ice.prescribed_speed@0"
+      }
+    ],
+    "dir": "C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/core/tests/packages/prescribed",
+    "hash": "e306907f4ea93edd57d8a4af21a1d4ece8a6c3fea411c8583c98f484b65d6c7b",
+    "id": "test_prescribed",
+    "initial_states": [
+      "prescribed",
+      "prescribed_stopped"
+    ],
+    "parameters": "C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/data/BNR34.engine.params.json",
+    "parameters_revision": "2026-12-29.3",
+    "version": "0.1.0"
+  },
+  "record_hash_every": 100,
+  "scenario": "C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/validation/runs/ENG-001-I1a-2/scenarios/V08a_rate0.001.json",
+  "seed": 0,
+  "test_components": "ON",
+  "test_switches": {},
+  "ticks_completed": 10,
+  "wall_time_s": 0.0003958
+}

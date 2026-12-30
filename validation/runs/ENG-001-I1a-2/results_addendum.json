@@ -1,0 +1,32 @@
+[
+  {
+    "case": "V-03",
+    "sub": "h5 (d2.6)",
+    "expected": "key held; key_w false then release_all at k_r: p=0 over [k_r, 3.2 s); key-down at 3.2 s is an edge: p(3200)=r_up",
+    "observed": "p(1499)=1; p==0 over [1500,3200): True ; p(3200)=0.006666666666666667",
+    "tolerance": "exact; r_up 1e-12",
+    "result": "PASS",
+    "evidence": "out/V03h5",
+    "note": ""
+  },
+  {
+    "case": "V-03",
+    "sub": "h6 (d2.6)",
+    "expected": "focus_lost then key_w false at k_r (adapter pattern), key-down at 3.2 s with no focus_regained: p=0 over [k_r, 3.2 s), p(3200)=r_up; p and H identical to release_all in place of focus_lost",
+    "observed": "p(1499)=1; p==0 over [1500,3200): True; p(3200)=0.006666666666666667; p vs ref: identical; H vs ref: identical",
+    "tolerance": "exact; r_up 1e-12",
+    "result": "PASS",
+    "evidence": "out/V03h6, out/V03h6_ref",
+    "note": ""
+  },
+  {
+    "case": "V-03",
+    "sub": "h5 control",
+    "expected": "negative control for h5: without the key_w false, the 3.2 s key_w true is not an edge (raw already true), so p stays 0",
+    "observed": "p==0 over [1500,4000): True; p(3200)=0",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/V03h5_control",
+    "note": "Shows h5 detects whether the raw key-up was tracked through the release."
+  }
+]

@@ -1,0 +1,6 @@
+{
+  "package": "C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/core/tests/packages/prescribed",
+  "ticks": 10000,
+  "initial_state": "prescribed",
+  "dt": 0.001
+}

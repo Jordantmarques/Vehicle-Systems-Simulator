@@ -21,3 +21,11 @@ local.properties
 .env
 *.pfx
 secrets.*
+
+# Downloaded third-party model sources (kept local; credits in art/CREDITS.md)
+art/source/
+
+# Validation evidence: keep the gating run outputs (referenced by RUN.manifest); preliminary run outputs stay local
+!validation/runs/ENG-001-I1a-2/out/
+# Pre-cleanup renders of the third-party model (may show trademarks); superseded by ENG-001_r34_clean_*.png
+art/review/ENG-001_r34_blendswap_*.png

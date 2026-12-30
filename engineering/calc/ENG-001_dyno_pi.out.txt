@@ -1,0 +1,84 @@
+### pwsh -File engineering/calc/ENG-001_dyno_pi.ps1 
+Dyno PI: Kp = 21.6 N·m/(rad/s), Ki = 720 N·m/(rad/s·s), Tmax = 600 N·m, anti-windup = True
+Linear closed loop (J s² + Kp s + Ki): ωn = 60.0 rad/s, ζ = 0.900; discrete P pole 1 − Kp·dt/J = 0.892
+  4400 rpm  Te   392 N·m  overshoot   109.3 rpm  settled(±20 rpm, stays) 0.266 s  N(5 s)  4400.00  I range [0.0, 339.4] N·m
+  6800 rpm  Te 289.3 N·m  overshoot    64.9 rpm  settled(±20 rpm, stays) 0.568 s  N(5 s)  6800.00  I range [0.0, 201.7] N·m
+  8000 rpm  Te   260 N·m  overshoot    48.4 rpm  settled(±20 rpm, stays) 0.791 s  N(5 s)  8000.00  I range [0.0, 150.5] N·m
+  4400 rpm  Te   450 N·m  overshoot   128.0 rpm  settled(±20 rpm, stays) 0.240 s  N(5 s)  4400.00  I range [0.0, 397.5] N·m
+  3000 rpm  Te   250 N·m  overshoot    68.4 rpm  settled(±20 rpm, stays) 0.250 s  N(5 s)  3000.00  I range [0.0, 212.1] N·m
+
+Setpoint steps after 3 s at N1 (anti-windup on):
+ 4400 ->  6800 rpm  Te 289.3 N·m  keep   I before step  236.2  past-setpoint    8.8 rpm  settled 0.233 s  I range after [0.0, 236.2]
+ 4400 ->  6800 rpm  Te 289.3 N·m  reset  I before step  236.2  past-setpoint   64.9 rpm  settled 0.282 s  I range after [0.0, 201.7]
+ 6800 ->  4400 rpm  Te 289.3 N·m  keep   I before step  201.4  past-setpoint   18.9 rpm  settled 0.138 s  I range after [0.0, 294.9]
+ 6800 ->  4400 rpm  Te 289.3 N·m  reset  I before step  201.4  past-setpoint    3.7 rpm  settled 0.149 s  I range after [0.0, 247.6]
+ 4400 ->  8000 rpm  Te   260 N·m  keep   I before step  206.9  past-setpoint    4.1 rpm  settled 0.424 s  I range after [0.0, 206.9]
+ 4400 ->  8000 rpm  Te   260 N·m  reset  I before step  206.9  past-setpoint   48.3 rpm  settled 0.468 s  I range after [0.0, 150.5]
+ 8000 ->  4400 rpm  Te   260 N·m  keep   I before step  150.3  past-setpoint   19.1 rpm  settled 0.186 s  I range after [0.0, 266.2]
+ 8000 ->  4400 rpm  Te   260 N·m  reset  I before step  150.3  past-setpoint    5.6 rpm  settled 0.195 s  I range after [0.0, 224.2]
+ 3000 ->  4400 rpm  Te   392 N·m  keep   I before step  353.8  past-setpoint   22.2 rpm  settled 0.118 s  I range after [0.0, 353.8]
+ 3000 ->  4400 rpm  Te   392 N·m  reset  I before step  353.8  past-setpoint  109.3 rpm  settled 0.147 s  I range after [0.0, 339.4]
+
+### pwsh -File engineering/calc/ENG-001_dyno_pi.ps1 -J 0.10
+Dyno PI: Kp = 21.6 N·m/(rad/s), Ki = 720 N·m/(rad/s·s), Tmax = 600 N·m, anti-windup = True
+Linear closed loop (J s² + Kp s + Ki): ωn = 84.9 rad/s, ζ = 1.273; discrete P pole 1 − Kp·dt/J = 0.784
+  4400 rpm  Te   392 N·m  overshoot   123.0 rpm  settled(±20 rpm, stays) 0.162 s  N(5 s)  4400.00  I range [0.0, 338.9] N·m
+  6800 rpm  Te 289.3 N·m  overshoot    72.9 rpm  settled(±20 rpm, stays) 0.305 s  N(5 s)  6800.00  I range [0.0, 201.4] N·m
+  8000 rpm  Te   260 N·m  overshoot    54.4 rpm  settled(±20 rpm, stays) 0.413 s  N(5 s)  8000.00  I range [0.0, 150.3] N·m
+  4400 rpm  Te   450 N·m  overshoot   143.9 rpm  settled(±20 rpm, stays) 0.151 s  N(5 s)  4400.00  I range [0.0, 396.9] N·m
+  3000 rpm  Te   250 N·m  overshoot    76.9 rpm  settled(±20 rpm, stays) 0.146 s  N(5 s)  3000.00  I range [0.0, 211.8] N·m
+
+Setpoint steps after 3 s at N1 (anti-windup on):
+ 4400 ->  6800 rpm  Te 289.3 N·m  keep   I before step  236.2  past-setpoint    0.4 rpm  settled 0.118 s  I range after [0.0, 236.2]
+ 4400 ->  6800 rpm  Te 289.3 N·m  reset  I before step  236.2  past-setpoint   72.9 rpm  settled 0.162 s  I range after [0.0, 201.4]
+ 6800 ->  4400 rpm  Te 289.3 N·m  keep   I before step  201.4  past-setpoint    5.4 rpm  settled 0.071 s  I range after [0.0, 251.2]
+ 6800 ->  4400 rpm  Te 289.3 N·m  reset  I before step  201.4  past-setpoint    0.0 rpm  settled 0.096 s  I range after [0.0, 236.2]
+ 4400 ->  8000 rpm  Te   260 N·m  keep   I before step  206.9  past-setpoint    0.0 rpm  settled 0.214 s  I range after [0.0, 206.9]
+ 4400 ->  8000 rpm  Te   260 N·m  reset  I before step  206.9  past-setpoint   54.4 rpm  settled 0.251 s  I range after [0.0, 150.3]
+ 8000 ->  4400 rpm  Te   260 N·m  keep   I before step  150.3  past-setpoint    4.6 rpm  settled 0.095 s  I range after [0.0, 219.6]
+ 8000 ->  4400 rpm  Te   260 N·m  reset  I before step  150.3  past-setpoint    0.0 rpm  settled 0.117 s  I range after [0.0, 206.9]
+ 3000 ->  4400 rpm  Te   392 N·m  keep   I before step  353.8  past-setpoint   10.2 rpm  settled 0.046 s  I range after [0.0, 353.8]
+ 3000 ->  4400 rpm  Te   392 N·m  reset  I before step  353.8  past-setpoint  122.9 rpm  settled 0.102 s  I range after [0.0, 338.9]
+
+### pwsh -File engineering/calc/ENG-001_dyno_pi.ps1 -J 0.30
+Dyno PI: Kp = 21.6 N·m/(rad/s), Ki = 720 N·m/(rad/s·s), Tmax = 600 N·m, anti-windup = True
+Linear closed loop (J s² + Kp s + Ki): ωn = 49.0 rad/s, ζ = 0.735; discrete P pole 1 − Kp·dt/J = 0.928
+  4400 rpm  Te   392 N·m  overshoot   100.6 rpm  settled(±20 rpm, stays) 0.374 s  N(5 s)  4400.00  I range [0.0, 351.1] N·m
+  6800 rpm  Te 289.3 N·m  overshoot    59.7 rpm  settled(±20 rpm, stays) 0.833 s  N(5 s)  6800.00  I range [0.0, 208.5] N·m
+  8000 rpm  Te   260 N·m  overshoot    44.5 rpm  settled(±20 rpm, stays) 1.170 s  N(5 s)  8000.00  I range [0.0, 155.5] N·m
+  4400 rpm  Te   450 N·m  overshoot   117.8 rpm  settled(±20 rpm, stays) 0.333 s  N(5 s)  4400.00  I range [0.0, 411.1] N·m
+  3000 rpm  Te   250 N·m  overshoot    62.9 rpm  settled(±20 rpm, stays) 0.354 s  N(5 s)  3000.00  I range [0.0, 219.5] N·m
+
+Setpoint steps after 3 s at N1 (anti-windup on):
+ 4400 ->  6800 rpm  Te 289.3 N·m  keep   I before step  236.2  past-setpoint   14.9 rpm  settled 0.346 s  I range after [0.0, 236.2]
+ 4400 ->  6800 rpm  Te 289.3 N·m  reset  I before step  236.2  past-setpoint   59.7 rpm  settled 0.404 s  I range after [0.0, 208.5]
+ 6800 ->  4400 rpm  Te 289.3 N·m  keep   I before step  201.4  past-setpoint   28.5 rpm  settled 0.251 s  I range after [0.0, 332.1]
+ 6800 ->  4400 rpm  Te 289.3 N·m  reset  I before step  201.4  past-setpoint   19.7 rpm  settled 0.209 s  I range after [0.0, 302.6]
+ 4400 ->  8000 rpm  Te   260 N·m  keep   I before step  206.9  past-setpoint    9.5 rpm  settled 0.633 s  I range after [0.0, 206.9]
+ 4400 ->  8000 rpm  Te   260 N·m  reset  I before step  206.9  past-setpoint   44.5 rpm  settled 0.685 s  I range after [0.0, 155.5]
+ 8000 ->  4400 rpm  Te   260 N·m  keep   I before step  150.3  past-setpoint   29.4 rpm  settled 0.324 s  I range after [0.0, 306.1]
+ 8000 ->  4400 rpm  Te   260 N·m  reset  I before step  150.3  past-setpoint   21.3 rpm  settled 0.317 s  I range after [0.0, 278.7]
+ 3000 ->  4400 rpm  Te   392 N·m  keep   I before step  353.8  past-setpoint   28.5 rpm  settled 0.178 s  I range after [0.0, 353.8]
+ 3000 ->  4400 rpm  Te   392 N·m  reset  I before step  353.8  past-setpoint  100.6 rpm  settled 0.195 s  I range after [0.0, 351.1]
+
+### pwsh -File engineering/calc/ENG-001_dyno_pi.ps1 -NoAW
+Dyno PI: Kp = 21.6 N·m/(rad/s), Ki = 720 N·m/(rad/s·s), Tmax = 600 N·m, anti-windup = False
+Linear closed loop (J s² + Kp s + Ki): ωn = 60.0 rad/s, ζ = 0.900; discrete P pole 1 − Kp·dt/J = 0.892
+  4400 rpm  Te   392 N·m  overshoot  2822.9 rpm  settled(±20 rpm, stays) 1.085 s  N(5 s)  4400.00  I range [-26203.2, 16180.6] N·m
+  6800 rpm  Te 289.3 N·m  GUARD 9000 rpm tripped at t = 0.771 s
+  8000 rpm  Te   260 N·m  GUARD 9000 rpm tripped at t = 0.894 s
+  4400 rpm  Te   450 N·m  overshoot  2796.3 rpm  settled(±20 rpm, stays) 1.140 s  N(5 s)  4400.00  I range [-22588.4, 21315.5] N·m
+  3000 rpm  Te   250 N·m  overshoot  1698.2 rpm  settled(±20 rpm, stays) 0.604 s  N(5 s)  3000.00  I range [-15013.4, 2394.5] N·m
+
+Setpoint steps after 3 s at N1 (anti-windup on):
+ 4400 ->  6800 rpm  Te 289.3 N·m  keep   I before step  236.2  past-setpoint    8.8 rpm  settled 0.233 s  I range after [0.0, 236.2]
+ 4400 ->  6800 rpm  Te 289.3 N·m  reset  I before step  236.2  past-setpoint   64.9 rpm  settled 0.282 s  I range after [0.0, 201.7]
+ 6800 ->  4400 rpm  Te 289.3 N·m  keep   I before step  201.4  past-setpoint   18.9 rpm  settled 0.138 s  I range after [0.0, 294.9]
+ 6800 ->  4400 rpm  Te 289.3 N·m  reset  I before step  201.4  past-setpoint    3.7 rpm  settled 0.149 s  I range after [0.0, 247.6]
+ 4400 ->  8000 rpm  Te   260 N·m  keep   I before step  206.9  past-setpoint    4.1 rpm  settled 0.424 s  I range after [0.0, 206.9]
+ 4400 ->  8000 rpm  Te   260 N·m  reset  I before step  206.9  past-setpoint   48.3 rpm  settled 0.468 s  I range after [0.0, 150.5]
+ 8000 ->  4400 rpm  Te   260 N·m  keep   I before step  150.3  past-setpoint   19.1 rpm  settled 0.186 s  I range after [0.0, 266.2]
+ 8000 ->  4400 rpm  Te   260 N·m  reset  I before step  150.3  past-setpoint    5.6 rpm  settled 0.195 s  I range after [0.0, 224.2]
+ 3000 ->  4400 rpm  Te   392 N·m  keep   I before step  353.8  past-setpoint   22.2 rpm  settled 0.118 s  I range after [0.0, 353.8]
+ 3000 ->  4400 rpm  Te   392 N·m  reset  I before step  353.8  past-setpoint  109.3 rpm  settled 0.147 s  I range after [0.0, 339.4]
+

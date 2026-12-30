@@ -1,0 +1,1684 @@
+{
+ "removed_objects": [
+  "Camera",
+  "Cube",
+  "Cube.001",
+  "DoorWindow.SEam",
+  "Empty",
+  "Empty.Lights",
+  "FueltankCircle",
+  "GTR_Logo",
+  "GTR_Logo.001",
+  "Grille.Shrinkwrap",
+  "GrilleLower.shrinkwrap",
+  "Lamp",
+  "NissanBadge",
+  "Plane",
+  "Plane.001",
+  "Plane.002",
+  "Plane.003",
+  "Plane.007",
+  "Plane.012",
+  "Plane.013",
+  "Plane.014",
+  "Rear.Window.Seam",
+  "RearLights.shrinkwrap",
+  "SKYLINE",
+  "SkylineCurve",
+  "Sphere",
+  "TunnelV2_4",
+  "Windscreen.Seam",
+  "wIPERgUIDE",
+  "wIPERgUIDE.001"
+ ],
+ "badges_removed": [
+  "NissanBadge",
+  "GTR_Logo",
+  "GTR_Logo.001",
+  "SKYLINE"
+ ],
+ "voxel_remeshed": {
+  "wIPERbLADE.rUBBER": 0.01,
+  "wIPERbLADE.rUBBER.001": 0.01
+ },
+ "tris_after_apply_subsurf_cap2": 1281352,
+ "source_units": {
+  "length": 9.49497127532959,
+  "width": 3.7993619441986084,
+  "height": 2.6886231899261475,
+  "z_ground": -1.2993024587631226,
+  "y_front_axle": -2.7653729915618896,
+  "y_rear_axle": 2.723985433578491,
+  "z_axle": -0.5914106369018555,
+  "wheel_origins": {
+   "FL": [
+    1.4982117414474487,
+    -2.766319513320923,
+    -0.5914106369018555
+   ],
+   "FR": [
+    -1.478947639465332,
+    -2.7644264698028564,
+    -0.5914106369018555
+   ],
+   "RL": [
+    1.4982117414474487,
+    2.723985433578491,
+    -0.5914106369018555
+   ],
+   "RR": [
+    -1.478947639465332,
+    2.723985433578491,
+    -0.5914106369018555
+   ]
+  },
+  "lateral_offset": 0.00963205099105835
+ },
+ "scale": {
+  "uniform": 0.4844669737919059,
+  "body_x": 0.4684997181481881,
+  "body_y": 0.4844669737919059,
+  "body_z": 0.5058351073871967,
+  "body_x_rel": 0.9670416013732729,
+  "body_z_rel": 1.0441064814553678
+ },
+ "wheel_source": {
+  "tyre_centre_from_origin": 0.016784116625785828,
+  "outer_from_tyre_centre": 0.3567773848772049,
+  "inner_from_tyre_centre": 0.3395612984895706,
+  "tyre_width": 0.6791225969791412
+ },
+ "wheel_fit": {
+  "FL": {
+   "w": 0.770134724270193,
+   "fender_x": 0.8771153688430786,
+   "half_track": 0.74,
+   "y": 1.3325,
+   "side": -1
+  },
+  "FR": {
+   "w": 0.770134724270193,
+   "fender_x": 0.8771156072616577,
+   "half_track": 0.74,
+   "y": 1.3325,
+   "side": 1
+  },
+  "RL": {
+   "w": 0.8098996655627135,
+   "fender_x": 0.8889887928962708,
+   "half_track": 0.745,
+   "y": -1.3325,
+   "side": -1
+  },
+  "RR": {
+   "w": 0.8098996655627135,
+   "fender_x": 0.8889886140823364,
+   "half_track": 0.745,
+   "y": -1.3325,
+   "side": 1
+  }
+ },
+ "pivots": {
+  "door_L": [
+   -0.8529862761497498,
+   0.7472748756408691,
+   0.595393180847168
+  ],
+  "door_R": [
+   0.8529863953590393,
+   0.7472747564315796,
+   0.595393180847168
+  ],
+  "hood": [
+   0.0,
+   0.7585737109184265,
+   0.9407007694244385
+  ],
+  "trunk": [
+   0.0,
+   -1.5273076295852661,
+   1.055525302886963
+  ]
+ },
+ "interior": {
+  "floor_z": 0.35336052179336547,
+  "door_bottom": 0.3033605217933655,
+  "glass_bounds": [
+   [
+    -0.7530381679534912,
+    -1.7231367826461792,
+    0.9039118885993958
+   ],
+   [
+    0.7530382871627808,
+    0.9729484915733337,
+    1.311063528060913
+   ]
+  ]
+ },
+ "unmapped_source_materials": [],
+ "tris_before_decimation": {
+  "body": 344644,
+  "grille": 36368,
+  "glass": 19136,
+  "lights_front": 61408,
+  "lights_rear": 5760,
+  "hood": 29056,
+  "trunk": 17968,
+  "wing": 24896,
+  "wheel_FL": 85536,
+  "wheel_RL": 85536,
+  "wheel_RR": 85536,
+  "wheel_FR": 85536,
+  "tyre_FL": 10800,
+  "tyre_RL": 10800,
+  "tyre_RR": 10800,
+  "tyre_FR": 10800,
+  "disc_FL": 75792,
+  "disc_RL": 75792,
+  "disc_RR": 75792,
+  "disc_FR": 75792,
+  "caliper_FL": 2816,
+  "caliper_RL": 2816,
+  "caliper_RR": 2816,
+  "caliper_FR": 2816,
+  "door_L": 20332,
+  "door_R": 20216,
+  "door_glass_L": 896,
+  "door_glass_R": 896,
+  "interior": 168
+ },
+ "goals": {
+  "LOD0": {
+   "body": 108495,
+   "grille": 7155,
+   "glass": 19136,
+   "lights_front": 12082,
+   "lights_rear": 1133,
+   "hood": 9147,
+   "trunk": 5656,
+   "wing": 6857,
+   "wheel_FL": 10097,
+   "wheel_RL": 10097,
+   "wheel_RR": 10097,
+   "wheel_FR": 10097,
+   "tyre_FL": 2124,
+   "tyre_RL": 2124,
+   "tyre_RR": 2124,
+   "tyre_FR": 2124,
+   "disc_FL": 3728,
+   "disc_RL": 3728,
+   "disc_RR": 3728,
+   "disc_FR": 3728,
+   "caliper_FL": 600,
+   "caliper_RL": 600,
+   "caliper_RR": 600,
+   "caliper_FR": 600,
+   "door_L": 6400,
+   "door_R": 6364,
+   "door_glass_L": 600,
+   "door_glass_R": 600,
+   "interior": 168
+  },
+  "LOD1": {
+   "body": 27762,
+   "grille": 1830,
+   "glass": 963,
+   "lights_front": 3091,
+   "lights_rear": 289,
+   "hood": 2340,
+   "trunk": 1447,
+   "wing": 1754,
+   "wheel_FL": 2583,
+   "wheel_RL": 2583,
+   "wheel_RR": 2583,
+   "wheel_FR": 2583,
+   "tyre_FL": 543,
+   "tyre_RL": 543,
+   "tyre_RR": 543,
+   "tyre_FR": 543,
+   "disc_FL": 953,
+   "disc_RL": 953,
+   "disc_RR": 953,
+   "disc_FR": 953,
+   "caliper_FL": 141,
+   "caliper_RL": 141,
+   "caliper_RR": 141,
+   "caliper_FR": 141,
+   "door_L": 1637,
+   "door_R": 1628,
+   "door_glass_L": 120,
+   "door_glass_R": 120,
+   "interior": 120
+  },
+  "LOD2": {
+   "body": 6948,
+   "grille": 458,
+   "glass": 241,
+   "lights_front": 773,
+   "lights_rear": 72,
+   "hood": 585,
+   "trunk": 362,
+   "wing": 439,
+   "wheel_FL": 646,
+   "wheel_RL": 646,
+   "wheel_RR": 646,
+   "wheel_FR": 646,
+   "tyre_FL": 136,
+   "tyre_RL": 136,
+   "tyre_RR": 136,
+   "tyre_FR": 136,
+   "disc_FL": 238,
+   "disc_RL": 238,
+   "disc_RR": 238,
+   "disc_FR": 238,
+   "caliper_FL": 35,
+   "caliper_RL": 35,
+   "caliper_RR": 35,
+   "caliper_FR": 35,
+   "door_L": 409,
+   "door_R": 407,
+   "door_glass_L": 24,
+   "door_glass_R": 24,
+   "interior": 24
+  }
+ },
+ "triangles": {
+  "LOD0": {
+   "body": 108495,
+   "grille": 11603,
+   "glass": 19136,
+   "lights_front": 12082,
+   "lights_rear": 1132,
+   "hood": 9144,
+   "trunk": 5656,
+   "wing": 6854,
+   "wheel_FL": 10096,
+   "wheel_RL": 10097,
+   "wheel_RR": 10096,
+   "wheel_FR": 10096,
+   "tyre_FL": 2124,
+   "tyre_RL": 2124,
+   "tyre_RR": 2124,
+   "tyre_FR": 2124,
+   "disc_FL": 3728,
+   "disc_RL": 3728,
+   "disc_RR": 3727,
+   "disc_FR": 3728,
+   "caliper_FL": 600,
+   "caliper_RL": 600,
+   "caliper_RR": 600,
+   "caliper_FR": 600,
+   "door_L": 6399,
+   "door_R": 6364,
+   "door_glass_L": 600,
+   "door_glass_R": 600,
+   "interior": 168,
+   "_total": 254425
+  },
+  "LOD1": {
+   "body": 27762,
+   "grille": 1828,
+   "glass": 962,
+   "lights_front": 3089,
+   "lights_rear": 286,
+   "hood": 2338,
+   "trunk": 1444,
+   "wing": 1752,
+   "wheel_FL": 2582,
+   "wheel_RL": 2583,
+   "wheel_RR": 2582,
+   "wheel_FR": 2582,
+   "tyre_FL": 543,
+   "tyre_RL": 543,
+   "tyre_RR": 543,
+   "tyre_FR": 543,
+   "disc_FL": 953,
+   "disc_RL": 952,
+   "disc_RR": 953,
+   "disc_FR": 953,
+   "caliper_FL": 140,
+   "caliper_RL": 140,
+   "caliper_RR": 140,
+   "caliper_FR": 140,
+   "door_L": 1636,
+   "door_R": 1627,
+   "door_glass_L": 120,
+   "door_glass_R": 120,
+   "interior": 120,
+   "_total": 59956
+  },
+  "LOD2": {
+   "body": 6947,
+   "grille": 456,
+   "glass": 240,
+   "lights_front": 772,
+   "lights_rear": 72,
+   "hood": 582,
+   "trunk": 360,
+   "wing": 436,
+   "wheel_FL": 645,
+   "wheel_RL": 645,
+   "wheel_RR": 646,
+   "wheel_FR": 646,
+   "tyre_FL": 136,
+   "tyre_RL": 136,
+   "tyre_RR": 135,
+   "tyre_FR": 136,
+   "disc_FL": 238,
+   "disc_RL": 238,
+   "disc_RR": 238,
+   "disc_FR": 238,
+   "caliper_FL": 34,
+   "caliper_RL": 34,
+   "caliper_RR": 34,
+   "caliper_FR": 34,
+   "door_L": 409,
+   "door_R": 407,
+   "door_glass_L": 24,
+   "door_glass_R": 24,
+   "interior": 28,
+   "_total": 14970
+  }
+ },
+ "final": {
+  "length": 4.6000001430511475,
+  "y_front": 2.2728819847106934,
+  "y_rear": -2.327118158340454,
+  "width_body_excl_mirrors": 1.7800043821334839,
+  "width_incl_mirrors": 1.91934072971344,
+  "height": 1.3600764274597168,
+  "z_min": -8.976459503173828e-05,
+  "z_max": 1.359986662864685,
+  "x_centre": 5.960464477539063e-08,
+  "wheelbase": 2.6649999618530273,
+  "track_front": 1.4800031781196594,
+  "track_rear": 1.4900012016296387,
+  "wheel_lateral_offset_front": 8.344650268554688e-07,
+  "wheel_lateral_offset_rear": -1.1026859283447266e-06,
+  "tyre_diameter": 0.6857371032238007,
+  "tyre_width": 0.253437340259552,
+  "wheel_centres": {
+   "FL": [
+    -0.7337377667427063,
+    1.3324999809265137,
+    0.3429500460624695
+   ],
+   "FR": [
+    0.7337377667427063,
+    1.3324999809265137,
+    0.3429500460624695
+   ],
+   "RL": [
+    -0.7384144067764282,
+    -1.3324999809265137,
+    0.3429500460624695
+   ],
+   "RR": [
+    0.7384144067764282,
+    -1.3324999809265137,
+    0.3429500460624695
+   ]
+  },
+  "front_overhang": 0.9403820037841797,
+  "rear_overhang": 0.9946181774139404
+ },
+ "images_left": [],
+ "materials": [
+  "brake_disc",
+  "caliper_red",
+  "chrome",
+  "exhaust_metal",
+  "glass",
+  "headlight_inner",
+  "indicator_amber",
+  "interior_standin",
+  "lens_clear",
+  "mirror_glass",
+  "paint_blue_metallic",
+  "rim",
+  "rim_cap",
+  "rubber_trim",
+  "rubber_tyre",
+  "taillight_red",
+  "trim_black"
+ ],
+ "objects": [
+  {
+   "name": "bnr34",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "type": "EMPTY",
+   "materials": []
+  },
+  {
+   "name": "bnr34_LOD1",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "type": "EMPTY",
+   "materials": []
+  },
+  {
+   "name": "bnr34_LOD2",
+   "parent": null,
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "type": "EMPTY",
+   "materials": []
+  },
+  {
+   "name": "body",
+   "parent": "bnr34",
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "type": "MESH",
+   "materials": [
+    "paint_blue_metallic",
+    "trim_black",
+    "exhaust_metal",
+    "rubber_trim"
+   ]
+  },
+  {
+   "name": "body_LOD1",
+   "parent": "bnr34_LOD1",
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "type": "MESH",
+   "materials": [
+    "paint_blue_metallic",
+    "trim_black",
+    "exhaust_metal",
+    "rubber_trim"
+   ]
+  },
+  {
+   "name": "body_LOD2",
+   "parent": "bnr34_LOD2",
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "type": "MESH",
+   "materials": [
+    "paint_blue_metallic",
+    "trim_black",
+    "exhaust_metal",
+    "rubber_trim"
+   ]
+  },
+  {
+   "name": "caliper_FL",
+   "parent": "bnr34",
+   "origin": [
+    -0.7337377667427063,
+    1.3324999809265137,
+    0.3429500460624695
+   ],
+   "type": "MESH",
+   "materials": [
+    "caliper_red"
+   ]
+  },
+  {
+   "name": "caliper_FL_LOD1",
+   "parent": "bnr34_LOD1",
+   "origin": [
+    -0.7337377667427063,
+    1.3324999809265137,
+    0.3429500460624695
+   ],
+   "type": "MESH",
+   "materials": [
+    "caliper_red"
+   ]
+  },
+  {
+   "name": "caliper_FL_LOD2",
+   "parent": "bnr34_LOD2",
+   "origin": [
+    -0.7337377667427063,
+    1.3324999809265137,
+    0.3429500460624695
+   ],
+   "type": "MESH",
+   "materials": [
+    "caliper_red"
+   ]
+  },
+  {
+   "name": "caliper_FR",
+   "parent": "bnr34",
+   "origin": [
+    0.7337377667427063,
+    1.3324999809265137,
+    0.3429500460624695
+   ],
+   "type": "MESH",
+   "materials": [
+    "caliper_red"
+   ]
+  },
+  {
+   "name": "caliper_FR_LOD1",
+   "parent": "bnr34_LOD1",
+   "origin": [
+    0.7337377667427063,
+    1.3324999809265137,
+    0.3429500460624695
+   ],
+   "type": "MESH",
+   "materials": [
+    "caliper_red"
+   ]
+  },
+  {
+   "name": "caliper_FR_LOD2",
+   "parent": "bnr34_LOD2",
+   "origin": [
+    0.7337377667427063,
+    1.3324999809265137,
+    0.3429500460624695
+   ],
+   "type": "MESH",
+   "materials": [
+    "caliper_red"
+   ]
+  },
+  {
+   "name": "caliper_RL",
+   "parent": "bnr34",
+   "origin": [
+    -0.7384144067764282,
+    -1.3324999809265137,
+    0.3429500460624695
+   ],
+   "type": "MESH",
+   "materials": [
+    "caliper_red"
+   ]
+  },
+  {
+   "name": "caliper_RL_LOD1",
+   "parent": "bnr34_LOD1",
+   "origin": [
+    -0.7384144067764282,
+    -1.3324999809265137,
+    0.3429500460624695
+   ],
+   "type": "MESH",
+   "materials": [
+    "caliper_red"
+   ]
+  },
+  {
+   "name": "caliper_RL_LOD2",
+   "parent": "bnr34_LOD2",
+   "origin": [
+    -0.7384144067764282,
+    -1.3324999809265137,
+    0.3429500460624695
+   ],
+   "type": "MESH",
+   "materials": [
+    "caliper_red"
+   ]
+  },
+  {
+   "name": "caliper_RR",
+   "parent": "bnr34",
+   "origin": [
+    0.7384144067764282,
+    -1.3324999809265137,
+    0.3429500460624695
+   ],
+   "type": "MESH",
+   "materials": [
+    "caliper_red"
+   ]
+  },
+  {
+   "name": "caliper_RR_LOD1",
+   "parent": "bnr34_LOD1",
+   "origin": [
+    0.7384144067764282,
+    -1.3324999809265137,
+    0.3429500460624695
+   ],
+   "type": "MESH",
+   "materials": [
+    "caliper_red"
+   ]
+  },
+  {
+   "name": "caliper_RR_LOD2",
+   "parent": "bnr34_LOD2",
+   "origin": [
+    0.7384144067764282,
+    -1.3324999809265137,
+    0.3429500460624695
+   ],
+   "type": "MESH",
+   "materials": [
+    "caliper_red"
+   ]
+  },
+  {
+   "name": "disc_FL",
+   "parent": "bnr34",
+   "origin": [
+    -0.7337377667427063,
+    1.3324999809265137,
+    0.3429500460624695
+   ],
+   "type": "MESH",
+   "materials": [
+    "brake_disc"
+   ]
+  },
+  {
+   "name": "disc_FL_LOD1",
+   "parent": "bnr34_LOD1",
+   "origin": [
+    -0.7337377667427063,
+    1.3324999809265137,
+    0.3429500460624695
+   ],
+   "type": "MESH",
+   "materials": [
+    "brake_disc"
+   ]
+  },
+  {
+   "name": "disc_FL_LOD2",
+   "parent": "bnr34_LOD2",
+   "origin": [
+    -0.7337377667427063,
+    1.3324999809265137,
+    0.3429500460624695
+   ],
+   "type": "MESH",
+   "materials": [
+    "brake_disc"
+   ]
+  },
+  {
+   "name": "disc_FR",
+   "parent": "bnr34",
+   "origin": [
+    0.7337377667427063,
+    1.3324999809265137,
+    0.3429500460624695
+   ],
+   "type": "MESH",
+   "materials": [
+    "brake_disc"
+   ]
+  },
+  {
+   "name": "disc_FR_LOD1",
+   "parent": "bnr34_LOD1",
+   "origin": [
+    0.7337377667427063,
+    1.3324999809265137,
+    0.3429500460624695
+   ],
+   "type": "MESH",
+   "materials": [
+    "brake_disc"
+   ]
+  },
+  {
+   "name": "disc_FR_LOD2",
+   "parent": "bnr34_LOD2",
+   "origin": [
+    0.7337377667427063,
+    1.3324999809265137,
+    0.3429500460624695
+   ],
+   "type": "MESH",
+   "materials": [
+    "brake_disc"
+   ]
+  },
+  {
+   "name": "disc_RL",
+   "parent": "bnr34",
+   "origin": [
+    -0.7384144067764282,
+    -1.3324999809265137,
+    0.3429500460624695
+   ],
+   "type": "MESH",
+   "materials": [
+    "brake_disc"
+   ]
+  },
+  {
+   "name": "disc_RL_LOD1",
+   "parent": "bnr34_LOD1",
+   "origin": [
+    -0.7384144067764282,
+    -1.3324999809265137,
+    0.3429500460624695
+   ],
+   "type": "MESH",
+   "materials": [
+    "brake_disc"
+   ]
+  },
+  {
+   "name": "disc_RL_LOD2",
+   "parent": "bnr34_LOD2",
+   "origin": [
+    -0.7384144067764282,
+    -1.3324999809265137,
+    0.3429500460624695
+   ],
+   "type": "MESH",
+   "materials": [
+    "brake_disc"
+   ]
+  },
+  {
+   "name": "disc_RR",
+   "parent": "bnr34",
+   "origin": [
+    0.7384144067764282,
+    -1.3324999809265137,
+    0.3429500460624695
+   ],
+   "type": "MESH",
+   "materials": [
+    "brake_disc"
+   ]
+  },
+  {
+   "name": "disc_RR_LOD1",
+   "parent": "bnr34_LOD1",
+   "origin": [
+    0.7384144067764282,
+    -1.3324999809265137,
+    0.3429500460624695
+   ],
+   "type": "MESH",
+   "materials": [
+    "brake_disc"
+   ]
+  },
+  {
+   "name": "disc_RR_LOD2",
+   "parent": "bnr34_LOD2",
+   "origin": [
+    0.7384144067764282,
+    -1.3324999809265137,
+    0.3429500460624695
+   ],
+   "type": "MESH",
+   "materials": [
+    "brake_disc"
+   ]
+  },
+  {
+   "name": "door_L",
+   "parent": "bnr34",
+   "origin": [
+    -0.8529862761497498,
+    0.7472748756408691,
+    0.595393180847168
+   ],
+   "type": "MESH",
+   "materials": [
+    "paint_blue_metallic",
+    "chrome",
+    "trim_black",
+    "rubber_trim",
+    "mirror_glass",
+    "glass"
+   ]
+  },
+  {
+   "name": "door_L_LOD1",
+   "parent": "bnr34_LOD1",
+   "origin": [
+    -0.8529862761497498,
+    0.7472748756408691,
+    0.595393180847168
+   ],
+   "type": "MESH",
+   "materials": [
+    "paint_blue_metallic",
+    "chrome",
+    "trim_black",
+    "rubber_trim",
+    "mirror_glass",
+    "glass"
+   ]
+  },
+  {
+   "name": "door_L_LOD2",
+   "parent": "bnr34_LOD2",
+   "origin": [
+    -0.8529862761497498,
+    0.7472748756408691,
+    0.595393180847168
+   ],
+   "type": "MESH",
+   "materials": [
+    "paint_blue_metallic",
+    "chrome",
+    "trim_black",
+    "rubber_trim",
+    "mirror_glass",
+    "glass"
+   ]
+  },
+  {
+   "name": "door_R",
+   "parent": "bnr34",
+   "origin": [
+    0.8529863953590393,
+    0.7472747564315796,
+    0.595393180847168
+   ],
+   "type": "MESH",
+   "materials": [
+    "paint_blue_metallic",
+    "chrome",
+    "trim_black",
+    "rubber_trim",
+    "mirror_glass",
+    "glass"
+   ]
+  },
+  {
+   "name": "door_R_LOD1",
+   "parent": "bnr34_LOD1",
+   "origin": [
+    0.8529863953590393,
+    0.7472747564315796,
+    0.595393180847168
+   ],
+   "type": "MESH",
+   "materials": [
+    "paint_blue_metallic",
+    "chrome",
+    "trim_black",
+    "rubber_trim",
+    "mirror_glass",
+    "glass"
+   ]
+  },
+  {
+   "name": "door_R_LOD2",
+   "parent": "bnr34_LOD2",
+   "origin": [
+    0.8529863953590393,
+    0.7472747564315796,
+    0.595393180847168
+   ],
+   "type": "MESH",
+   "materials": [
+    "paint_blue_metallic",
+    "chrome",
+    "trim_black",
+    "rubber_trim",
+    "mirror_glass",
+    "glass"
+   ]
+  },
+  {
+   "name": "door_glass_L",
+   "parent": "door_L",
+   "origin": [
+    -0.8529862761497498,
+    0.7472748756408691,
+    0.595393180847168
+   ],
+   "type": "MESH",
+   "materials": [
+    "glass"
+   ]
+  },
+  {
+   "name": "door_glass_L_LOD1",
+   "parent": "door_L_LOD1",
+   "origin": [
+    -0.8529862761497498,
+    0.7472748756408691,
+    0.595393180847168
+   ],
+   "type": "MESH",
+   "materials": [
+    "glass"
+   ]
+  },
+  {
+   "name": "door_glass_L_LOD2",
+   "parent": "door_L_LOD2",
+   "origin": [
+    -0.8529862761497498,
+    0.7472748756408691,
+    0.595393180847168
+   ],
+   "type": "MESH",
+   "materials": [
+    "glass"
+   ]
+  },
+  {
+   "name": "door_glass_R",
+   "parent": "door_R",
+   "origin": [
+    0.8529863953590393,
+    0.7472747564315796,
+    0.595393180847168
+   ],
+   "type": "MESH",
+   "materials": [
+    "glass"
+   ]
+  },
+  {
+   "name": "door_glass_R_LOD1",
+   "parent": "door_R_LOD1",
+   "origin": [
+    0.8529863953590393,
+    0.7472747564315796,
+    0.595393180847168
+   ],
+   "type": "MESH",
+   "materials": [
+    "glass"
+   ]
+  },
+  {
+   "name": "door_glass_R_LOD2",
+   "parent": "door_R_LOD2",
+   "origin": [
+    0.8529863953590393,
+    0.7472747564315796,
+    0.595393180847168
+   ],
+   "type": "MESH",
+   "materials": [
+    "glass"
+   ]
+  },
+  {
+   "name": "glass",
+   "parent": "bnr34",
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "type": "MESH",
+   "materials": [
+    "glass",
+    "rubber_trim"
+   ]
+  },
+  {
+   "name": "glass_LOD1",
+   "parent": "bnr34_LOD1",
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "type": "MESH",
+   "materials": [
+    "glass",
+    "rubber_trim"
+   ]
+  },
+  {
+   "name": "glass_LOD2",
+   "parent": "bnr34_LOD2",
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "type": "MESH",
+   "materials": [
+    "glass",
+    "rubber_trim"
+   ]
+  },
+  {
+   "name": "grille",
+   "parent": "bnr34",
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "type": "MESH",
+   "materials": [
+    "trim_black"
+   ]
+  },
+  {
+   "name": "grille_LOD1",
+   "parent": "bnr34_LOD1",
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "type": "MESH",
+   "materials": [
+    "trim_black"
+   ]
+  },
+  {
+   "name": "grille_LOD2",
+   "parent": "bnr34_LOD2",
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "type": "MESH",
+   "materials": [
+    "trim_black"
+   ]
+  },
+  {
+   "name": "hood",
+   "parent": "bnr34",
+   "origin": [
+    0.0,
+    0.7585737109184265,
+    0.9407007694244385
+   ],
+   "type": "MESH",
+   "materials": [
+    "paint_blue_metallic",
+    "rubber_trim"
+   ]
+  },
+  {
+   "name": "hood_LOD1",
+   "parent": "bnr34_LOD1",
+   "origin": [
+    0.0,
+    0.7585737109184265,
+    0.9407007694244385
+   ],
+   "type": "MESH",
+   "materials": [
+    "paint_blue_metallic",
+    "rubber_trim"
+   ]
+  },
+  {
+   "name": "hood_LOD2",
+   "parent": "bnr34_LOD2",
+   "origin": [
+    0.0,
+    0.7585737109184265,
+    0.9407007694244385
+   ],
+   "type": "MESH",
+   "materials": [
+    "paint_blue_metallic",
+    "rubber_trim"
+   ]
+  },
+  {
+   "name": "interior",
+   "parent": "bnr34",
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "type": "MESH",
+   "materials": [
+    "interior_standin"
+   ]
+  },
+  {
+   "name": "interior_LOD1",
+   "parent": "bnr34_LOD1",
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "type": "MESH",
+   "materials": [
+    "interior_standin"
+   ]
+  },
+  {
+   "name": "interior_LOD2",
+   "parent": "bnr34_LOD2",
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "type": "MESH",
+   "materials": [
+    "interior_standin"
+   ]
+  },
+  {
+   "name": "lights_front",
+   "parent": "bnr34",
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "type": "MESH",
+   "materials": [
+    "headlight_inner",
+    "lens_clear",
+    "indicator_amber",
+    "chrome"
+   ]
+  },
+  {
+   "name": "lights_front_LOD1",
+   "parent": "bnr34_LOD1",
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "type": "MESH",
+   "materials": [
+    "headlight_inner",
+    "lens_clear",
+    "indicator_amber",
+    "chrome"
+   ]
+  },
+  {
+   "name": "lights_front_LOD2",
+   "parent": "bnr34_LOD2",
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "type": "MESH",
+   "materials": [
+    "headlight_inner",
+    "lens_clear",
+    "indicator_amber",
+    "chrome"
+   ]
+  },
+  {
+   "name": "lights_rear",
+   "parent": "bnr34",
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "type": "MESH",
+   "materials": [
+    "taillight_red",
+    "indicator_amber"
+   ]
+  },
+  {
+   "name": "lights_rear_LOD1",
+   "parent": "bnr34_LOD1",
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "type": "MESH",
+   "materials": [
+    "taillight_red",
+    "indicator_amber"
+   ]
+  },
+  {
+   "name": "lights_rear_LOD2",
+   "parent": "bnr34_LOD2",
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "type": "MESH",
+   "materials": [
+    "taillight_red",
+    "indicator_amber"
+   ]
+  },
+  {
+   "name": "trunk",
+   "parent": "bnr34",
+   "origin": [
+    0.0,
+    -1.5273076295852661,
+    1.055525302886963
+   ],
+   "type": "MESH",
+   "materials": [
+    "paint_blue_metallic",
+    "taillight_red"
+   ]
+  },
+  {
+   "name": "trunk_LOD1",
+   "parent": "bnr34_LOD1",
+   "origin": [
+    0.0,
+    -1.5273076295852661,
+    1.055525302886963
+   ],
+   "type": "MESH",
+   "materials": [
+    "paint_blue_metallic",
+    "taillight_red"
+   ]
+  },
+  {
+   "name": "trunk_LOD2",
+   "parent": "bnr34_LOD2",
+   "origin": [
+    0.0,
+    -1.5273076295852661,
+    1.055525302886963
+   ],
+   "type": "MESH",
+   "materials": [
+    "paint_blue_metallic",
+    "taillight_red"
+   ]
+  },
+  {
+   "name": "tyre_FL",
+   "parent": "bnr34",
+   "origin": [
+    -0.7337377667427063,
+    1.3324999809265137,
+    0.3429500460624695
+   ],
+   "type": "MESH",
+   "materials": [
+    "rubber_tyre"
+   ]
+  },
+  {
+   "name": "tyre_FL_LOD1",
+   "parent": "bnr34_LOD1",
+   "origin": [
+    -0.7337377667427063,
+    1.3324999809265137,
+    0.3429500460624695
+   ],
+   "type": "MESH",
+   "materials": [
+    "rubber_tyre"
+   ]
+  },
+  {
+   "name": "tyre_FL_LOD2",
+   "parent": "bnr34_LOD2",
+   "origin": [
+    -0.7337377667427063,
+    1.3324999809265137,
+    0.3429500460624695
+   ],
+   "type": "MESH",
+   "materials": [
+    "rubber_tyre"
+   ]
+  },
+  {
+   "name": "tyre_FR",
+   "parent": "bnr34",
+   "origin": [
+    0.7337377667427063,
+    1.3324999809265137,
+    0.3429500460624695
+   ],
+   "type": "MESH",
+   "materials": [
+    "rubber_tyre"
+   ]
+  },
+  {
+   "name": "tyre_FR_LOD1",
+   "parent": "bnr34_LOD1",
+   "origin": [
+    0.7337377667427063,
+    1.3324999809265137,
+    0.3429500460624695
+   ],
+   "type": "MESH",
+   "materials": [
+    "rubber_tyre"
+   ]
+  },
+  {
+   "name": "tyre_FR_LOD2",
+   "parent": "bnr34_LOD2",
+   "origin": [
+    0.7337377667427063,
+    1.3324999809265137,
+    0.3429500460624695
+   ],
+   "type": "MESH",
+   "materials": [
+    "rubber_tyre"
+   ]
+  },
+  {
+   "name": "tyre_RL",
+   "parent": "bnr34",
+   "origin": [
+    -0.7384144067764282,
+    -1.3324999809265137,
+    0.3429500460624695
+   ],
+   "type": "MESH",
+   "materials": [
+    "rubber_tyre"
+   ]
+  },
+  {
+   "name": "tyre_RL_LOD1",
+   "parent": "bnr34_LOD1",
+   "origin": [
+    -0.7384144067764282,
+    -1.3324999809265137,
+    0.3429500460624695
+   ],
+   "type": "MESH",
+   "materials": [
+    "rubber_tyre"
+   ]
+  },
+  {
+   "name": "tyre_RL_LOD2",
+   "parent": "bnr34_LOD2",
+   "origin": [
+    -0.7384144067764282,
+    -1.3324999809265137,
+    0.3429500460624695
+   ],
+   "type": "MESH",
+   "materials": [
+    "rubber_tyre"
+   ]
+  },
+  {
+   "name": "tyre_RR",
+   "parent": "bnr34",
+   "origin": [
+    0.7384144067764282,
+    -1.3324999809265137,
+    0.3429500460624695
+   ],
+   "type": "MESH",
+   "materials": [
+    "rubber_tyre"
+   ]
+  },
+  {
+   "name": "tyre_RR_LOD1",
+   "parent": "bnr34_LOD1",
+   "origin": [
+    0.7384144067764282,
+    -1.3324999809265137,
+    0.3429500460624695
+   ],
+   "type": "MESH",
+   "materials": [
+    "rubber_tyre"
+   ]
+  },
+  {
+   "name": "tyre_RR_LOD2",
+   "parent": "bnr34_LOD2",
+   "origin": [
+    0.7384144067764282,
+    -1.3324999809265137,
+    0.3429500460624695
+   ],
+   "type": "MESH",
+   "materials": [
+    "rubber_tyre"
+   ]
+  },
+  {
+   "name": "wheel_FL",
+   "parent": "bnr34",
+   "origin": [
+    -0.7337377667427063,
+    1.3324999809265137,
+    0.3429500460624695
+   ],
+   "type": "MESH",
+   "materials": [
+    "rim",
+    "rim_cap"
+   ]
+  },
+  {
+   "name": "wheel_FL_LOD1",
+   "parent": "bnr34_LOD1",
+   "origin": [
+    -0.7337377667427063,
+    1.3324999809265137,
+    0.3429500460624695
+   ],
+   "type": "MESH",
+   "materials": [
+    "rim",
+    "rim_cap"
+   ]
+  },
+  {
+   "name": "wheel_FL_LOD2",
+   "parent": "bnr34_LOD2",
+   "origin": [
+    -0.7337377667427063,
+    1.3324999809265137,
+    0.3429500460624695
+   ],
+   "type": "MESH",
+   "materials": [
+    "rim",
+    "rim_cap"
+   ]
+  },
+  {
+   "name": "wheel_FR",
+   "parent": "bnr34",
+   "origin": [
+    0.7337377667427063,
+    1.3324999809265137,
+    0.3429500460624695
+   ],
+   "type": "MESH",
+   "materials": [
+    "rim",
+    "rim_cap"
+   ]
+  },
+  {
+   "name": "wheel_FR_LOD1",
+   "parent": "bnr34_LOD1",
+   "origin": [
+    0.7337377667427063,
+    1.3324999809265137,
+    0.3429500460624695
+   ],
+   "type": "MESH",
+   "materials": [
+    "rim",
+    "rim_cap"
+   ]
+  },
+  {
+   "name": "wheel_FR_LOD2",
+   "parent": "bnr34_LOD2",
+   "origin": [
+    0.7337377667427063,
+    1.3324999809265137,
+    0.3429500460624695
+   ],
+   "type": "MESH",
+   "materials": [
+    "rim",
+    "rim_cap"
+   ]
+  },
+  {
+   "name": "wheel_RL",
+   "parent": "bnr34",
+   "origin": [
+    -0.7384144067764282,
+    -1.3324999809265137,
+    0.3429500460624695
+   ],
+   "type": "MESH",
+   "materials": [
+    "rim",
+    "rim_cap"
+   ]
+  },
+  {
+   "name": "wheel_RL_LOD1",
+   "parent": "bnr34_LOD1",
+   "origin": [
+    -0.7384144067764282,
+    -1.3324999809265137,
+    0.3429500460624695
+   ],
+   "type": "MESH",
+   "materials": [
+    "rim",
+    "rim_cap"
+   ]
+  },
+  {
+   "name": "wheel_RL_LOD2",
+   "parent": "bnr34_LOD2",
+   "origin": [
+    -0.7384144067764282,
+    -1.3324999809265137,
+    0.3429500460624695
+   ],
+   "type": "MESH",
+   "materials": [
+    "rim",
+    "rim_cap"
+   ]
+  },
+  {
+   "name": "wheel_RR",
+   "parent": "bnr34",
+   "origin": [
+    0.7384144067764282,
+    -1.3324999809265137,
+    0.3429500460624695
+   ],
+   "type": "MESH",
+   "materials": [
+    "rim",
+    "rim_cap"
+   ]
+  },
+  {
+   "name": "wheel_RR_LOD1",
+   "parent": "bnr34_LOD1",
+   "origin": [
+    0.7384144067764282,
+    -1.3324999809265137,
+    0.3429500460624695
+   ],
+   "type": "MESH",
+   "materials": [
+    "rim",
+    "rim_cap"
+   ]
+  },
+  {
+   "name": "wheel_RR_LOD2",
+   "parent": "bnr34_LOD2",
+   "origin": [
+    0.7384144067764282,
+    -1.3324999809265137,
+    0.3429500460624695
+   ],
+   "type": "MESH",
+   "materials": [
+    "rim",
+    "rim_cap"
+   ]
+  },
+  {
+   "name": "wing",
+   "parent": "trunk",
+   "origin": [
+    -2.086162567138672e-07,
+    -2.0219180583953857,
+    1.0317513942718506
+   ],
+   "type": "MESH",
+   "materials": [
+    "paint_blue_metallic"
+   ]
+  },
+  {
+   "name": "wing_LOD1",
+   "parent": "trunk_LOD1",
+   "origin": [
+    -2.086162567138672e-07,
+    -2.0219180583953857,
+    1.0317513942718506
+   ],
+   "type": "MESH",
+   "materials": [
+    "paint_blue_metallic"
+   ]
+  },
+  {
+   "name": "wing_LOD2",
+   "parent": "trunk_LOD2",
+   "origin": [
+    -2.086162567138672e-07,
+    -2.0219180583953857,
+    1.0317513942718506
+   ],
+   "type": "MESH",
+   "materials": [
+    "paint_blue_metallic"
+   ]
+  }
+ ]
+}

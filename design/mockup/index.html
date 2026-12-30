@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vehicle Systems Studio — ENG-001 interface mockup (rev 2, 3D)</title>
+<style>
+  :root{
+    --bg:#16181B; --panel:#1E2124; --line:#2F3337; --text:#ECE9E2; --muted:#9A9C9F;
+    --accent:#5AB0FF; --warn:#E8A23A; --error:#E5484D; --error-text:#FF7B7E; --hatch:#717782; --ctl:#6B7178;
+    --font:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;
+    --scale:1;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:var(--font);font-size:calc(15px*var(--scale))}
+  body{display:flex;flex-direction:column}
+  button,select{font:inherit;color:inherit}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .num{font-variant-numeric:tabular-nums}
+
+  .mockbar{display:flex;gap:10px;align-items:center;padding:6px 12px;background:#0E0F11;border-bottom:1px dashed #3a3e43;font-size:12px;color:var(--muted);flex-wrap:wrap}
+  .mockbar strong{color:var(--text);letter-spacing:.04em}
+  .mockbar button,.mockbar label{background:transparent;border:1px solid #3a3e43;border-radius:4px;padding:3px 8px;cursor:pointer;color:var(--muted)}
+  .mockbar button[aria-pressed="true"]{border-color:var(--text);color:var(--text)}
+  .mockbar input[type=file]{display:none}
+
+  .app{display:grid;grid-template-rows:auto 1fr auto;flex:1;min-height:560px}
+  header.top{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;min-height:48px;padding:4px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
+  .vehsel{display:flex;flex-direction:column;line-height:1.1;background:transparent;border:1px solid var(--ctl);border-radius:6px;padding:4px 10px;text-align:left;cursor:pointer}
+  .vehsel small{color:var(--muted);font-size:calc(11px*var(--scale))}
+  nav.crumbs{display:flex;align-items:center;gap:6px;flex:1;min-width:0}
+  nav.crumbs button{background:transparent;border:0;padding:4px 6px;border-radius:4px;cursor:pointer;color:var(--muted)}
+  nav.crumbs button[aria-current="true"]{color:var(--text)}
+  nav.crumbs .sep{color:#55595e}
+  .viewopts{display:flex;flex-wrap:wrap;gap:6px}
+  .tbtn{background:transparent;border:1px solid var(--ctl);border-radius:6px;padding:5px 10px;cursor:pointer}
+  .tbtn[aria-pressed="true"]{border-color:var(--accent)}
+  .home{font-weight:600}
+
+  main{display:grid;grid-template-columns:1fr 320px;min-height:0}
+  main.noinsp{grid-template-columns:1fr 0}
+  .viewport{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#2E3136 0%,#1f2226 50%,var(--bg) 100%)}
+  .screen{position:absolute;inset:0;transition:opacity .6s ease}
+  .screen[hidden]{display:block;opacity:0;pointer-events:none}
+  .reduced .screen{transition:opacity .15s linear}
+  #gl{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+  #gl:active{cursor:grabbing}
+  #scrCyl svg{width:100%;height:100%;display:block}
+
+  .parts{position:absolute;left:14px;top:12px;display:flex;gap:6px;flex-wrap:wrap;max-width:60%}
+  .parts button{background:rgba(22,24,27,.85);border:1px solid var(--ctl);border-radius:14px;padding:3px 10px;font-size:calc(12.5px*var(--scale));cursor:pointer;color:var(--muted)}
+  .parts button[aria-pressed="true"]{color:var(--text);border-color:var(--accent)}
+  .orient{position:absolute;left:14px;bottom:14px;width:178px;background:rgba(22,24,27,.85);border:1px solid var(--ctl);border-radius:8px;padding:8px;cursor:pointer;color:var(--muted);font-size:calc(12px*var(--scale));text-align:left}
+  .orient svg{width:100%;height:56px;display:block}
+  .vpnote{position:absolute;right:14px;bottom:12px;font-size:calc(12px*var(--scale));color:var(--muted);text-align:right;max-width:46%;background:rgba(22,24,27,.6);padding:4px 8px;border-radius:6px}
+  .status{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;font-size:calc(13px*var(--scale));color:var(--text);background:rgba(22,24,27,.9);border:1px solid var(--line);border-radius:6px;padding:4px 10px}
+  .status:empty{display:none}
+  .bigtext .hint{top:calc(56px*var(--scale))}
+  .hint{position:absolute;left:50%;top:12px;transform:translateX(-50%);font-size:calc(12px*var(--scale));color:var(--muted);background:rgba(22,24,27,.7);padding:3px 10px;border-radius:12px}
+
+  aside.insp{background:var(--panel);border-left:1px solid var(--line);overflow:auto;padding:16px}
+  aside.insp h2{font-size:calc(18px*var(--scale));margin:0 0 2px;font-weight:600}
+  aside.insp h3{font-size:calc(12px*var(--scale));text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:18px 0 6px;font-weight:600}
+  aside.insp p{margin:4px 0;color:var(--muted);line-height:1.4}
+  dl.vals{display:grid;grid-template-columns:1fr auto;gap:4px 10px;margin:0}
+  dl.vals dt{color:var(--muted)}
+  dl.vals dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+  dl.vals dd .u{color:var(--muted);margin-left:4px}
+  .chip{display:inline-block;font-size:calc(11px*var(--scale));border:1px solid var(--line);border-radius:10px;padding:1px 7px;margin:2px 4px 2px 0;color:var(--muted)}
+  .chip.prov{border-style:dashed}
+  .ok{color:var(--text)}
+
+  footer.bottom{display:grid;grid-template-columns:96px 1fr 96px;gap:12px;align-items:stretch;padding:10px 12px;background:var(--panel);border-top:1px solid var(--line)}
+  .pedal{position:relative;border:1px solid var(--ctl);border-radius:8px;min-height:68px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:6px;font-size:calc(12px*var(--scale));overflow:hidden;cursor:pointer;user-select:none;touch-action:none;background:transparent}
+  .pedal .fill{position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(236,233,226,.14);border-top:2px solid var(--text)}
+  .pedal span{position:relative}
+  /* L10: hatch stripes #717782 on panel #1E2124 = 3.5:1 */
+  .unavail{cursor:not-allowed !important;color:var(--muted);background:repeating-linear-gradient(45deg,transparent 0 6px,var(--hatch) 6px 8px) !important}
+  /* D-d: labels on hatched controls sit on a solid panel-coloured backing (#9A9C9F on #1E2124 = 5.9:1) */
+  .unavail span{background:var(--panel);color:var(--muted);padding:0 4px;border-radius:3px}
+  .err{color:var(--error-text)}  /* small error text uses #FF7B7E (6.5:1); #E5484D (4.1:1) only for large text, icons and borders */
+  .mid{display:flex;flex-direction:column;gap:8px;justify-content:center;min-width:0}
+  .row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+  .ro{display:flex;flex-direction:column;min-width:84px}
+  .ro .l{font-size:calc(11px*var(--scale));color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .ro .v{font-size:calc(22px*var(--scale));font-variant-numeric:tabular-nums;line-height:1.15}
+  .ro .v .u{font-size:calc(13px*var(--scale));color:var(--muted);margin-left:3px}
+  .warnlbl{color:var(--warn);font-size:calc(12px*var(--scale));font-weight:600}
+  .seg{display:inline-flex;border:1px solid var(--ctl);border-radius:6px;overflow:hidden}
+  .seg button{background:transparent;border:0;border-right:1px solid var(--ctl);padding:5px 9px;cursor:pointer;font-variant-numeric:tabular-nums}
+  .seg button:last-child{border-right:0}
+  .seg button[aria-pressed="true"]{background:rgba(90,176,255,.16);box-shadow:inset 0 -2px 0 var(--accent)}
+  .btn{background:transparent;border:1px solid var(--ctl);border-radius:6px;padding:5px 10px;cursor:pointer}
+  select.btn{padding:5px 6px;background:var(--panel)}
+
+  .anno{position:fixed;z-index:50;width:22px;height:22px;border-radius:50%;background:#fff;color:#111;font:600 12px/22px var(--font);text-align:center;pointer-events:none;box-shadow:0 0 0 3px rgba(0,0,0,.5)}
+  .annolist{position:fixed;z-index:49;left:200px;bottom:120px;width:360px;background:#0E0F11;border:1px solid #3a3e43;border-radius:8px;padding:10px 12px;font-size:12.5px;line-height:1.45}
+  .annolist ol{margin:0;padding-left:20px}
+  svg text{font-family:var(--font)}
+</style>
+</head>
+<body>
+
+<div class="mockbar" role="region" aria-label="Mockup controls (not part of the application)">
+  <strong>MOCKUP rev 2</strong> Original stand-in car at BNR34 dimensions. Motion is a mockup animation, not the simulation.
+  <button id="mbCar" aria-pressed="true">Whole car</button>
+  <button id="mbCyl" aria-pressed="false">Cylinder cutaway</button>
+  <button id="mbAnno" aria-pressed="false">Annotations</button>
+  <button id="mbScale" aria-label="Text size, 100 percent">Text 100 %</button>
+  <label for="gltfFile" title="Swap in a licensed glTF/GLB car model from art/ (file stays local)">Load glTF…</label><input type="file" id="gltfFile" accept=".glb,.gltf">
+  <span>Drag to orbit 360° · wheel zooms to pointer · hold <b>W</b> · <b>Space</b> pause · <b>.</b> step</span>
+</div>
+
+<div class="app" id="app">
+  <header class="top">
+    <button class="vehsel" data-anno="1" aria-label="Vehicle: Nissan Skyline GT-R V-spec II, 2000, BNR34. Only vehicle available.">
+      <span>Skyline GT-R V·spec II ▾</span><small>2000 · JDM · BNR34 · RB26DETT</small>
+    </button>
+    <nav class="crumbs" aria-label="System breadcrumb" data-anno="2" id="crumbs"></nav>
+    <div class="viewopts" data-anno="3">
+      <button class="tbtn" id="optTrans" aria-pressed="false" title="Translucent body (T)">Translucent</button>
+      <button class="tbtn" id="optSection" aria-pressed="false" title="Section plane">Section</button>
+      <button class="tbtn unavail" aria-disabled="true" title="Exploded view — later in M1"><span>Exploded · M1</span></button>
+      <button class="tbtn" id="optReduce" aria-pressed="false" title="Reduced motion">Reduced motion</button>
+      <button class="tbtn" id="optInsp" aria-pressed="true" title="Inspector (I)">Inspector</button>
+    </div>
+    <button class="tbtn home" id="homeBtn" data-anno="4" title="Return to vehicle (Home)" aria-label="Return to full vehicle">⌂ Vehicle</button>
+  </header>
+
+  <main id="main">
+    <section class="viewport" aria-label="3D viewport">
+      <div class="screen" id="scrCar">
+        <canvas id="gl" tabindex="0" aria-label="Car view. Drag or use arrow keys to orbit, Shift plus arrows to pan, plus and minus to zoom."></canvas>
+        <div class="parts" role="toolbar" aria-label="Selectable parts" data-anno="11">
+          <button data-part="body" aria-pressed="false">Body</button>
+          <button data-part="engine" aria-pressed="false">Engine</button>
+          <button class="unavail" aria-disabled="true" title="Wheel inspection — M2"><span>Wheels · M2</span></button>
+          <button class="unavail" aria-disabled="true" title="Brakes — M2"><span>Brakes · M2</span></button>
+        </div>
+        <div class="hint" id="hint">Drag to orbit · wheel to zoom · click the engine bay</div>
+        <div class="vpnote" id="modelNote">Original stand-in geometry at BNR34 dimensions (4,600 × 1,780 × 1,360 mm, wheelbase 2,665 mm). Replaceable with a licensed model.</div>
+      </div>
+
+      <div class="screen" id="scrCyl" hidden>
+        <svg viewBox="0 0 1200 720" role="img" aria-label="Cylinder cutaway: cams, valves, piston, connecting rod and crankshaft">
+          <defs>
+            <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect width="8" height="8" fill="#24272b"/><line x1="0" y1="0" x2="0" y2="8" stroke="#717782" stroke-width="2"/>
+            </pattern>
+            <clipPath id="stripClip"><rect x="0" y="0" width="360" height="200"/></clipPath>
+            <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ECE9E2"/></marker>
+          </defs>
+          <g transform="translate(40,10)">
+            <path d="M60,40 H540 V206 H395 L300,160 L205,206 H60 Z" fill="url(#hatch)" stroke="#4a4f55"/>
+            <path d="M60,120 C140,120 200,128 238,178 L266,172 C232,112 150,96 60,96 Z" fill="#16181B" stroke="#4a4f55"/>
+            <path d="M540,120 C460,120 400,128 362,178 L334,172 C368,112 450,96 540,96 Z" fill="#16181B" stroke="#4a4f55"/>
+            <path d="M205,206 L300,160 L395,206 Z" fill="#16181B"/>
+            <path d="M210,204 L300,163 L390,204 Z" id="combust" fill="#FFF2D8" fill-opacity="0"/>
+            <text id="combustLbl" x="300" y="198" text-anchor="middle" font-size="12" fill="#16181B" opacity="0">Combustion</text>
+            <rect x="140" y="206" width="65" height="300" fill="url(#hatch)" stroke="#4a4f55"/>
+            <rect x="395" y="206" width="65" height="300" fill="url(#hatch)" stroke="#4a4f55"/>
+            <g id="inFlow" opacity="0" stroke="#ECE9E2" stroke-width="2" fill="none" stroke-dasharray="6 6"><path d="M80,108 C150,108 205,118 240,170" marker-end="url(#arr)"/></g>
+            <g id="exFlow" opacity="0" stroke="#ECE9E2" stroke-width="2" fill="none" stroke-dasharray="6 6"><path d="M360,170 C395,118 450,108 520,108" marker-end="url(#arr)"/></g>
+            <text id="flowLbl" x="300" y="30" text-anchor="middle" font-size="12" fill="#9A9C9F" opacity="0">illustrative flow</text>
+            <path d="M140,506 H460 V660 Q300,700 140,660 Z" fill="none" stroke="#4a4f55" stroke-dasharray="3 5"/>
+            <g id="mech"></g>
+            <g font-size="12" fill="#9A9C9F">
+              <text x="60" y="88">Intake port (from plenum)</text>
+              <text x="540" y="88" text-anchor="end">Exhaust port · to turbo (split provisional)</text>
+              <text x="132" y="290" text-anchor="end">Cylinder wall</text><text x="132" y="306" text-anchor="end">(section)</text>
+              <text x="470" y="600">Crankshaft</text><text x="470" y="420" id="lblRod">Connecting rod</text><text x="470" y="250">Piston</text>
+              <text x="60" y="28">Intake cam</text><text x="540" y="28" text-anchor="end">Exhaust cam</text>
+            </g>
+          </g>
+          <g transform="translate(800,150)">
+            <text x="0" y="-118" text-anchor="middle" font-size="13" fill="#9A9C9F">Four-stroke cycle · cylinder <tspan id="dialCyl">1</tspan></text>
+            <g id="dialArcs"></g>
+            <line id="needle" x1="0" y1="0" x2="0" y2="-92" stroke="#5AB0FF" stroke-width="3" stroke-linecap="round"/>
+            <circle r="5" fill="#5AB0FF"/>
+            <text id="dialAng" x="0" y="30" text-anchor="middle" font-size="22" fill="#ECE9E2" style="font-variant-numeric:tabular-nums">0°</text>
+            <text id="dialStroke" x="0" y="50" text-anchor="middle" font-size="13" fill="#9A9C9F">Power</text>
+          </g>
+          <g transform="translate(640,330)">
+            <text x="0" y="-12" font-size="13" fill="#9A9C9F">All six cylinders · firing order 1-5-3-6-2-4 · Tab to a row, Enter to select</text>
+            <g id="strip" transform="translate(40,0)"></g>
+            <text x="40" y="232" font-size="11" fill="#9A9C9F">0°</text>
+            <text x="400" y="232" font-size="11" fill="#9A9C9F" text-anchor="end">720° (cylinder 1 cycle)</text>
+            <g font-size="11" fill="#9A9C9F" transform="translate(40,250)">
+              <rect width="14" height="10" fill="#ECE9E2" fill-opacity=".30"/><text x="18" y="9">P power</text>
+              <rect x="80" width="14" height="10" fill="url(#hatch)" stroke="#4a4f55"/><text x="98" y="9">E exhaust</text>
+              <rect x="170" width="14" height="10" fill="#ECE9E2" fill-opacity=".10"/><text x="188" y="9">I intake</text>
+              <rect x="245" width="14" height="10" fill="none" stroke="#9A9C9F"/><text x="263" y="9">C compression</text>
+            </g>
+          </g>
+          <text x="640" y="652" font-size="12" fill="#9A9C9F">Valve events: Tomei factory table, BNR34 row (IN 240°/8.58 mm, CL 117°; EX 236°/8.28 mm, CL 121°).</text>
+          <text x="640" y="670" font-size="12" fill="#9A9C9F">Single source; lift profile provisional. Spark marker at 20° BTDC (base timing). Idle 950 rpm.</text>
+        </svg>
+      </div>
+
+      <button class="orient" id="orient" data-anno="5" aria-label="Orientation view. Activate to return to the full vehicle.">
+        <svg viewBox="0 0 1200 520" aria-hidden="true">
+          <path d="M150,430 L156,392 Q166,356 236,344 L430,326 Q476,302 548,252 L628,214 Q712,202 826,214 L906,252 Q962,284 1012,298 L1046,314 Q1068,332 1064,388 L1058,430 Z" fill="none" stroke="#9A9C9F" stroke-width="14"/>
+          <circle cx="320" cy="432" r="60" fill="none" stroke="#9A9C9F" stroke-width="12"/><circle cx="900" cy="432" r="60" fill="none" stroke="#9A9C9F" stroke-width="12"/>
+          <circle id="orientDot" cx="600" cy="320" r="34" fill="#5AB0FF"/>
+        </svg>
+        <span id="orientLbl">You are here: Vehicle</span>
+      </button>
+      <div class="status num" id="status" role="status" aria-live="polite"></div>
+    </section>
+    <aside class="insp" id="insp" data-anno="6" aria-label="Inspector"></aside>
+  </main>
+
+  <footer class="bottom">
+    <div class="pedal unavail" data-anno="7" tabindex="0" role="slider" aria-disabled="true" aria-label="Brake pedal, unavailable, arrives in milestone 2" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <span>Brake</span><span style="font-size:11px">M2 · S</span>
+    </div>
+    <div class="mid">
+      <div class="row" data-anno="8">
+        <button class="btn" id="engBtn" aria-pressed="true" title="Engine on/off (E)">Engine ⏻ On</button>
+        <div class="ro"><span class="l">Engine speed</span><span class="v"><span id="roRpm">950</span><span class="u">rpm</span></span></div>
+        <div class="ro"><span class="l">Torque</span><span class="v"><span id="roTq">0</span><span class="u">N·m</span></span></div>
+        <div class="ro" title="Boost pressure after the intercooler, gauge (0 = atmospheric). In the app it comes from the first-order p_b lag model (engineering §4.2), not a compressor map. The mockup value is an animation."><span class="l">Boost</span><span class="v"><span id="roBoost">0.00</span><span class="u">bar</span></span></div>
+        <div class="ro" title="Plenum (manifold) pressure after the throttles, absolute"><span class="l">Manifold</span><span class="v"><span id="roMap">26</span><span class="u">kPa abs</span></span></div>
+        <div class="ro"><span class="l">Gear</span><span class="v">N</span></div>
+        <div class="ro"><span class="l">Speed</span><span class="v">0<span class="u">km/h</span></span></div>
+        <span class="warnlbl" id="limWarn" hidden>Rev limiter</span>
+      </div>
+      <div class="row" data-anno="9">
+        <button class="btn" id="pauseBtn" title="Pause (Space)" aria-label="Pause">❚❚ Pause</button>
+        <button class="btn" id="stepBtn" title="Step (.)" disabled aria-disabled="true">Step ▸</button>
+        <select class="btn" id="stepInc" aria-label="Step increment">
+          <option value="1">1°</option><option value="10" selected>10°</option><option value="event">Next valve event</option><option value="720">Full cycle 720°</option>
+        </select>
+        <button class="btn unavail" aria-disabled="true" title="Step back — use replay (later)"><span>◂ Back · later</span></button>
+        <span class="seg" role="group" aria-label="Playback rate" id="rateSeg">
+          <button data-r="1" aria-pressed="true">1×</button><button data-r="0.25">¼×</button><button data-r="0.1">1/10×</button><button data-r="0.01">1/100×</button><button data-r="0.001">1/1000×</button>
+        </span>
+        <button class="btn unavail" aria-disabled="true" title="Replay — after ENG-001"><span>Replay · later</span></button>
+      </div>
+    </div>
+    <div class="pedal" id="accel" data-anno="10" tabindex="0" role="slider" aria-label="Accelerator, 0 percent" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0 percent">
+      <div class="fill" id="accFill"></div><span id="accPct" class="num">0 %</span><span>Accel · W</span>
+    </div>
+  </footer>
+</div>
+
+<div class="annolist" id="annoList" hidden>
+  <b>Annotations</b>
+  <ol>
+    <li><b>Vehicle selector</b>: year, market, chassis, engine.</li>
+    <li><b>Breadcrumb</b>: each level is a button; camera only, simulation untouched.</li>
+    <li><b>View options</b>: translucent, section, exploded (later), reduced motion, inspector.</li>
+    <li><b>Return to vehicle</b> (Home), at every depth.</li>
+    <li><b>Orientation mini-view</b>: where you are; click to return.</li>
+    <li><b>Inspector</b>: selection, live values, assumptions, sources.</li>
+    <li><b>Brake</b>: unavailable until M2 (hatched, labelled, focusable).</li>
+    <li><b>Readouts</b>: boost (gauge) and manifold (absolute) shown separately.</li>
+    <li><b>Transport</b>: pause, step by angle/event/cycle, rate, replay (later).</li>
+    <li><b>Accelerator</b>: tap, hold, drag; arrow keys when focused; W; RT.</li>
+    <li><b>Parts</b>: Tab through parts, Enter selects, Enter again goes deeper.</li>
+  </ol>
+</div>
+
+<script src="vendor/three-r147/three.min.js"></script>
+<script src="vendor/three-r147/RoomEnvironment.js"></script>
+<script src="vendor/three-r147/GLTFLoader.js"></script>
+<script>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const mod = (a,m) => ((a % m) + m) % m;
+const rad = d => d*Math.PI/180;
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+
+// ===== engine data (engineering/ENG-001_engine_spec.md rev 2; data/BNR34.engine.params.json rev 2026-12-29.2) =====
+const R_MM = 36.85, L_MM = 121.5, K = 2.2;
+const OFF = {1:0, 5:120, 3:240, 6:360, 2:480, 4:600};
+const ORDER = [1,5,3,6,2,4];
+const VALVES = { in:{open:357, dur:240, lift:8.58}, ex:{open:121, dur:236, lift:8.28} };   // BNR34 row: IVO 357, IVC 597, EVO 121, EVC 357
+const SPARK = 700, IDLE = 950;
+const STROKES = ['Power','Exhaust','Intake','Compression'];
+const pistonS = psi => { const p = rad(psi); return R_MM + L_MM - (R_MM*Math.cos(p) + Math.sqrt(L_MM*L_MM - R_MM*R_MM*Math.sin(p)**2)); };
+const lift = (phi, v) => { const u = mod(phi - v.open, 720); return u <= v.dur ? v.lift*Math.sin(Math.PI*u/v.dur)**2 : 0; };
+const geomVec = th => ORDER.flatMap(c => { const ph = mod(th - OFF[c], 720); return [pistonS(mod(ph,360)), lift(ph, VALVES.in), lift(ph, VALVES.ex)]; }).concat([mod(th/2, 360)]);
+
+// ===== mockup state (NOT the simulation; structure follows ADR-001 rev 2) =====
+const S = {
+  screen:'car', selected:null, cyl:1,
+  theta:0, thetaPrev:0, rpm:IDLE, tq:0, boost:0, map:26, engine:true,
+  paused:false, rate:1, acc:0,
+  thStar:null, thBase:0, stepN:0, stepSize:null, pauseTheta:null, cycleMsg:'',
+  p:0, reduced:matchMedia('(prefers-reduced-motion: reduce)').matches, translucent:false
+};
+const app = $('app');
+if (S.reduced) { app.classList.add('reduced'); $('optReduce').setAttribute('aria-pressed','true'); }
+
+// ===== 3D scene =====
+const canvas = $('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:true, preserveDrawingBuffer:true });
+renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.85;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.localClippingEnabled = true;
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new THREE.RoomEnvironment(), 0.04).texture;
+const camera = new THREE.PerspectiveCamera(32, 1, 0.05, 200);
+
+const keyL = new THREE.DirectionalLight(0xffffff, 1.4); keyL.position.set(4, 7, 5); keyL.castShadow = true;
+keyL.shadow.mapSize.set(2048, 2048); Object.assign(keyL.shadow.camera, {left:-4, right:4, top:4, bottom:-4, near:1, far:20}); keyL.shadow.radius = 6;
+scene.add(keyL, new THREE.HemisphereLight(0xdfe6ee, 0x202326, 0.35));
+
+// floor: soft studio disc + contact shadow
+(function floor(){
+  const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d');
+  const gr = g.createRadialGradient(256,256,0,256,256,256); gr.addColorStop(0,'rgba(60,64,70,0.55)'); gr.addColorStop(0.6,'rgba(40,43,47,0.35)'); gr.addColorStop(1,'rgba(22,24,27,0)');
+  g.fillStyle = gr; g.fillRect(0,0,512,512);
+  const tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding;
+  const disc = new THREE.Mesh(new THREE.PlaneGeometry(16,16), new THREE.MeshBasicMaterial({ map:tex, transparent:true, depthWrite:false }));
+  disc.rotation.x = -Math.PI/2; scene.add(disc);
+  const sh = new THREE.Mesh(new THREE.PlaneGeometry(12,12), new THREE.ShadowMaterial({ opacity:0.45 }));
+  sh.rotation.x = -Math.PI/2; sh.position.y = 0.001; sh.receiveShadow = true; scene.add(sh);
+})();
+
+// ----- materials -----
+const M = {
+  paint: new THREE.MeshPhysicalMaterial({ color:0x1d4fb8, metalness:0.35, roughness:0.4, clearcoat:1, clearcoatRoughness:0.05, envMapIntensity:0.45 }),   // stand-in Bayside Blue (user choice, DECISIONS 2026-12-29)
+  glass: new THREE.MeshPhysicalMaterial({ color:0x07090c, metalness:0.2, roughness:0.05, clearcoat:1, transparent:true, opacity:0.86 }),
+  trim:  new THREE.MeshStandardMaterial({ color:0x0e0f11, roughness:0.55, metalness:0.1 }),
+  rubber:new THREE.MeshStandardMaterial({ color:0x111213, roughness:0.92 }),
+  rim:   new THREE.MeshStandardMaterial({ color:0x3b3e44, metalness:0.9, roughness:0.3 }),
+  disc:  new THREE.MeshStandardMaterial({ color:0x6f7278, metalness:0.9, roughness:0.45 }),
+  chrome:new THREE.MeshStandardMaterial({ color:0xd5d8dd, metalness:1, roughness:0.12 }),
+  tail:  new THREE.MeshStandardMaterial({ color:0x4a0a0a, emissive:0xd01818, emissiveIntensity:0.55, roughness:0.25 }),
+  lamp:  new THREE.MeshStandardMaterial({ color:0xe8eef5, emissive:0x9aa6b4, emissiveIntensity:0.25, metalness:0.6, roughness:0.15 }),
+  metal: new THREE.MeshStandardMaterial({ color:0x8a8d92, metalness:0.85, roughness:0.4 }),
+  dark:  new THREE.MeshStandardMaterial({ color:0x2a2d31, metalness:0.6, roughness:0.5 }),
+  ic:    new THREE.MeshStandardMaterial({ color:0x55595f, metalness:0.8, roughness:0.35 })
+};
+const bodyMats = [M.paint, M.glass, M.trim, M.chrome, M.tail, M.lamp];
+bodyMats.forEach(m => m.userData.baseOpacity = m.opacity);
+
+// ----- BNR34 dimensions (data/BNR34.reference.json; front overhang split estimated) -----
+const D = { L:4.600, W:1.780, H:1.360, WB:2.665, TF:1.480, TR:1.490, FOH:0.940 };
+const TYRE = { R:(18*25.4 + 2*0.40*245)/2000, W:0.245, RIM:18*25.4/2000 };   // 245/40ZR18 → Ø 653 mm
+const xOf = d => D.L/2 - d;                 // d = distance back from the front bumper; +x is forward
+const DF = D.FOH, DR = D.FOH + D.WB;        // axle positions as d
+const ARCH = 0.372;
+
+function pchip(xs, ys){
+  const n = xs.length, h = [], dl = [], m = new Array(n);
+  for (let i=0;i<n-1;i++){ h[i] = xs[i+1]-xs[i]; dl[i] = (ys[i+1]-ys[i])/h[i]; }
+  m[0] = dl[0]; m[n-1] = dl[n-2];
+  for (let i=1;i<n-1;i++){ if (dl[i-1]*dl[i] <= 0) m[i] = 0; else { const w1 = 2*h[i]+h[i-1], w2 = h[i]+2*h[i-1]; m[i] = (w1+w2)/(w1/dl[i-1] + w2/dl[i]); } }
+  return x => { if (x <= xs[0]) return ys[0]; if (x >= xs[n-1]) return ys[n-1];
+    let i = 0; while (x > xs[i+1]) i++; const t = (x-xs[i])/h[i], t2=t*t, t3=t2*t;
+    return (2*t3-3*t2+1)*ys[i] + (t3-2*t2+t)*h[i]*m[i] + (-2*t3+3*t2)*ys[i+1] + (t3-t2)*h[i]*m[i+1]; };
+}
+// lower body: top, bottom (with arches) and half-width along d
+const bodyTop = pchip([0,0.05,0.18,0.5,0.94,1.3,1.62,2.2,3.2,3.55,3.9,4.3,4.48,4.56,4.6],[0.48,0.60,0.665,0.70,0.745,0.79,0.835,0.86,0.875,0.935,0.985,1.005,1.0,0.93,0.72]);
+const bodyW   = pchip([0,0.08,0.3,0.7,1.2,2.4,3.4,4.1,4.45,4.6],[0.74,0.80,0.865,0.888,0.89,0.885,0.89,0.888,0.87,0.82]);
+const bodyBot = d => { let b = 0.165 + (d < 0.25 ? (0.25-d)*0.35 : 0) + (d > 4.3 ? (d-4.3)*0.25 : 0);
+  for (const da of [DF, DR]) { const u = d - da; if (Math.abs(u) < ARCH) b = Math.max(b, TYRE.R + Math.sqrt(ARCH*ARCH - u*u)); }
+  return b; };
+// greenhouse (roof peaks at 1.36 m = published height)
+const cabTop = pchip([1.60,1.75,2.0,2.25,2.55,2.9,3.15,3.45,3.74],[0.83,0.96,1.18,1.33,1.36,1.355,1.30,1.12,0.95]);
+const cabW   = pchip([1.60,2.0,3.0,3.74],[0.74,0.775,0.775,0.73]);
+
+function loft(d0, d1, steps, prof, ring = 56){
+  const pos = [], idx = [];
+  for (let i=0;i<=steps;i++){
+    const d = d0 + (d1-d0)*i/steps, p = prof(d), x = xOf(d), cy = (p.top+p.bot)/2, hy = Math.max(0.002,(p.top-p.bot)/2), e = 2/p.n;
+    for (let j=0;j<ring;j++){
+      const t = j/ring*2*Math.PI, s = Math.sin(t), c = Math.cos(t);
+      const y = cy + hy*Math.sign(s)*Math.pow(Math.abs(s), e);
+      const f = clamp((y - p.bot)/(p.top - p.bot), 0, 1);
+      const w = p.w - (p.taper||0)*Math.pow(f, 1.6);
+      pos.push(x, y, w*Math.sign(c)*Math.pow(Math.abs(c), e));
+    }
+  }
+  for (let i=0;i<steps;i++) for (let j=0;j<ring;j++){
+    const a = i*ring+j, b = i*ring+(j+1)%ring, c2 = (i+1)*ring+j, d2 = (i+1)*ring+(j+1)%ring;
+    idx.push(a,b,c2, b,d2,c2);
+  }
+  const base = pos.length/3;
+  [0, steps].forEach((i,k) => { const p = prof(d0 + (d1-d0)*i/steps); pos.push(xOf(d0 + (d1-d0)*i/steps), (p.top+p.bot)/2, 0);
+    const ctr = base + k; for (let j=0;j<ring;j++){ const a = i*ring+j, b = i*ring+(j+1)%ring; if (k===0) idx.push(ctr,b,a); else idx.push(ctr,a,b); } });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  return g;
+}
+const mesh = (g, m, cast=true) => { const o = new THREE.Mesh(g, m); o.castShadow = cast; o.receiveShadow = true; return o; };
+
+const car = new THREE.Group(); scene.add(car);
+const standin = new THREE.Group(); car.add(standin);
+const bodyParts = [];
+function addBody(o){ standin.add(o); bodyParts.push(o); return o; }
+
+// lower body, greenhouse glass, roof and C-pillar (paint clipped from the glass loft)
+addBody(mesh(loft(0, D.L, 240, d => ({ top:bodyTop(d), bot:bodyBot(d), w:bodyW(d), n: d < 0.3 || d > 4.45 ? 3.2 : 4.6 })), M.paint));
+addBody(mesh(loft(1.60, 3.74, 80, d => ({ top:cabTop(d), bot:0.80, w:cabW(d), taper:0.15, n:4 })), M.glass));
+const roofMat = M.paint.clone(); roofMat.clippingPlanes = [new THREE.Plane(new THREE.Vector3(0,1,0), -1.27)]; roofMat.userData.baseOpacity = 1; bodyMats.push(roofMat);
+addBody(mesh(loft(1.60, 3.74, 80, d => ({ top:cabTop(d)+0.006, bot:0.80, w:cabW(d)+0.004, taper:0.15, n:4 })), roofMat));
+const pillarMat = M.paint.clone(); pillarMat.clippingPlanes = [new THREE.Plane(new THREE.Vector3(1,0,0), -xOf(3.42)), new THREE.Plane(new THREE.Vector3(-1,0,0), xOf(3.02))]; pillarMat.userData.baseOpacity = 1; bodyMats.push(pillarMat);
+addBody(mesh(loft(1.60, 3.74, 80, d => ({ top:cabTop(d)+0.005, bot:0.80, w:cabW(d)+0.005, taper:0.15, n:4 })), pillarMat));
+
+// fender flares (wheel arch lips)
+for (const da of [DF, DR]) for (const sgn of [1,-1]) {
+  const fl = mesh(new THREE.TorusGeometry(ARCH+0.018, 0.03, 10, 40, Math.PI), M.paint);
+  fl.position.set(xOf(da), TYRE.R, sgn*0.872); fl.scale.z = 0.6; addBody(fl);
+}
+// bumper intakes, skirts, lamps, mirrors, wing, exhaust
+const box = (w,h,dpt,m) => mesh(new THREE.BoxGeometry(w,h,dpt), m);
+const fi = box(0.06, 0.13, 0.86, M.trim); fi.position.set(xOf(0.035), 0.36, 0); addBody(fi);
+for (const z of [0.60,-0.60]) { const s = box(0.06, 0.10, 0.22, M.trim); s.position.set(xOf(0.06), 0.30, z); addBody(s); }
+for (const z of [0.895,-0.895]) { const sk = box(1.85, 0.06, 0.02, M.trim); sk.position.set(xOf(2.27), 0.20, z); addBody(sk); }
+for (const z of [0.56,-0.56]) {
+  const hl = box(0.34, 0.045, 0.30, M.glass); hl.position.set(xOf(0.20), 0.60, z); hl.rotation.z = -0.22; hl.rotation.y = z>0 ? 0.25 : -0.25; addBody(hl);
+  const hr = box(0.28, 0.03, 0.22, M.lamp); hr.position.set(xOf(0.21), 0.595, z); hr.rotation.z = -0.22; hr.rotation.y = z>0 ? 0.25 : -0.25; addBody(hr);
+}
+// four round taillights (R34 cue)
+for (const z of [0.62, 0.40, -0.40, -0.62]) {
+  const lens = mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.03, 40), M.tail); lens.rotation.z = Math.PI/2; lens.position.set(xOf(D.L)+0.035, 0.885, z); addBody(lens);
+  const ring = mesh(new THREE.TorusGeometry(0.078, 0.008, 8, 40), M.chrome); ring.rotation.y = Math.PI/2; ring.position.set(xOf(D.L)+0.02, 0.885, z); addBody(ring);
+}
+const rp = box(0.03, 0.17, 1.52, M.trim); rp.position.set(xOf(D.L)+0.045, 0.885, 0); addBody(rp);
+for (const z of [0.90,-0.90]) { const mi = box(0.14, 0.075, 0.09, M.paint); mi.position.set(xOf(1.74), 0.93, z*0.955); addBody(mi); }
+const wing = box(0.30, 0.025, 1.46, M.paint); wing.position.set(xOf(4.38), 1.13, 0); wing.rotation.z = 0.06; addBody(wing);
+for (const z of [0.52,-0.52]) { const st = box(0.12, 0.12, 0.035, M.paint); st.position.set(xOf(4.36), 1.06, z); addBody(st); }
+const exh = mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.12, 24), M.chrome); exh.rotation.z = Math.PI/2; exh.position.set(xOf(D.L)+0.02, 0.27, -0.55); addBody(exh);
+
+// wheels: 245/40ZR18
+const wheels = new THREE.Group(); standin.add(wheels);
+function wheel(x, z){
+  const g = new THREE.Group(); g.position.set(x, TYRE.R, z);
+  const tyre = mesh(new THREE.TorusGeometry(TYRE.R - 0.05, 0.058, 16, 48), M.rubber); tyre.scale.z = 2.0; g.add(tyre);
+  const tread = mesh(new THREE.CylinderGeometry(TYRE.R, TYRE.R, TYRE.W*0.86, 48, 1, true), M.rubber); tread.rotation.x = Math.PI/2; g.add(tread);
+  const rim = mesh(new THREE.CylinderGeometry(TYRE.RIM, TYRE.RIM, 0.2, 40), M.rim); rim.rotation.x = Math.PI/2; g.add(rim);
+  const s = Math.sign(z);
+  for (let i=0;i<6;i++){ const sp = box(0.05, TYRE.RIM*1.8, 0.02, M.rim); sp.rotation.z = i*Math.PI/6*2; sp.position.z = s*0.105; g.add(sp); }
+  const hub = mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.04, 24), M.chrome); hub.rotation.x = Math.PI/2; hub.position.z = s*0.11; g.add(hub);
+  const disc = mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.03, 40), M.disc); disc.rotation.x = Math.PI/2; disc.position.z = -s*0.03; g.add(disc);
+  wheels.add(g); return g;
+}
+[[xOf(DF), D.TF/2],[xOf(DF), -D.TF/2],[xOf(DR), D.TR/2],[xOf(DR), -D.TR/2]].forEach(([x,z]) => wheel(x,z));
+
+// engine stand-in (RB26DETT): block, head, plenum + 6 runners, two turbos, intercooler. Positions illustrative.
+const engine = new THREE.Group(); car.add(engine);
+const eparts = [];
+const ep = o => { engine.add(o); eparts.push(o); return o; };
+const ex0 = xOf(1.17);
+{ const b = ep(box(0.70, 0.30, 0.30, M.metal)); b.position.set(ex0, 0.44, 0); }
+{ const h = ep(box(0.70, 0.12, 0.27, M.dark)); h.position.set(ex0, 0.655, 0); }
+for (let i=0;i<6;i++){ const r = ep(mesh(new THREE.CylinderGeometry(0.022,0.022,0.16,12), M.metal)); r.rotation.x = Math.PI/2; r.position.set(ex0 - 0.29 + i*0.116, 0.60, 0.21); }
+{ const pl = ep(box(0.66, 0.10, 0.10, M.metal)); pl.position.set(ex0, 0.63, 0.31); }
+for (const dx of [0.17, -0.17]) { const t = ep(mesh(new THREE.TorusGeometry(0.07, 0.035, 12, 24), M.metal)); t.position.set(ex0 + dx, 0.46, -0.29); const c = ep(mesh(new THREE.CylinderGeometry(0.045,0.045,0.09,16), M.dark)); c.rotation.x = Math.PI/2; c.position.set(ex0+dx, 0.46, -0.29); }
+{ const ic = ep(box(0.06, 0.22, 1.20, M.ic)); ic.position.set(xOf(0.10), 0.36, 0); }
+const edgeMat = new THREE.LineBasicMaterial({ color:0x5AB0FF, depthTest:false, transparent:true });
+const hoverMat = new THREE.LineBasicMaterial({ color:0xECE9E2, depthTest:false, transparent:true, opacity:0.5 });
+const edges = new THREE.Group(); engine.add(edges);
+eparts.forEach(o => { const l = new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 30), edgeMat); l.position.copy(o.position); l.rotation.copy(o.rotation); l.scale.copy(o.scale); l.renderOrder = 10; edges.add(l); });
+edges.visible = false;
+
+// ===== orbit camera: unlimited 360° azimuth, zoom to pointer, keyboard =====
+const CAM = { target:new THREE.Vector3(0, 0.58, 0), az:rad(36), el:rad(11), dist:8.2 };
+const HOME = { target:new THREE.Vector3(0, 0.58, 0), az:rad(36), el:rad(11), dist:8.2 };   // three-quarter front
+const ENGINE_VIEW = { target:new THREE.Vector3(ex0, 0.52, 0), az:rad(58), el:rad(30), dist:3.0 };
+function applyCam(){
+  CAM.el = clamp(CAM.el, rad(1), rad(85)); CAM.dist = clamp(CAM.dist, 1.0, 18);
+  const c = Math.cos(CAM.el);
+  camera.position.set(CAM.target.x + CAM.dist*c*Math.cos(CAM.az), CAM.target.y + CAM.dist*Math.sin(CAM.el), CAM.target.z + CAM.dist*c*Math.sin(CAM.az));
+  camera.lookAt(CAM.target); camera.updateMatrixWorld();
+}
+let fly = null;
+function flyTo(v){
+  if (S.reduced) { CAM.target.copy(v.target); CAM.az = v.az; CAM.el = v.el; CAM.dist = v.dist; fly = null; return; }
+  const daz = mod(v.az - CAM.az + Math.PI, 2*Math.PI) - Math.PI;
+  fly = { t0:performance.now(), from:{ target:CAM.target.clone(), az:CAM.az, el:CAM.el, dist:CAM.dist }, to:{ target:v.target.clone(), az:CAM.az + daz, el:v.el, dist:v.dist } };
+}
+function stepFly(now){
+  if (!fly) return; const t = clamp((now - fly.t0)/600, 0, 1), e = t<.5 ? 2*t*t : 1 - Math.pow(-2*t+2,2)/2;
+  CAM.target.lerpVectors(fly.from.target, fly.to.target, e); CAM.az = fly.from.az + (fly.to.az-fly.from.az)*e; CAM.el = fly.from.el + (fly.to.el-fly.from.el)*e; CAM.dist = fly.from.dist + (fly.to.dist-fly.from.dist)*e;
+  if (t >= 1) fly = null;
+}
+let gltfRoot = null;
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+function pick(ev){
+  const r = canvas.getBoundingClientRect(); ndc.set(((ev.clientX-r.left)/r.width)*2-1, -((ev.clientY-r.top)/r.height)*2+1);
+  ray.setFromCamera(ndc, camera);
+  const targets = [...eparts, ...(standin.visible ? bodyParts : []), ...(gltfRoot ? [gltfRoot] : [])];
+  return ray.intersectObjects(targets, true)[0] || null;
+}
+const isEngineBay = p => p && p.x > xOf(1.62) && p.x < xOf(0.05) && p.y > 0.55 && Math.abs(p.z) < 0.8;
+const hitsEngine = h => h && (eparts.includes(h.object) || isEngineBay(h.point));
+let drag = null;
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+canvas.addEventListener('pointerdown', e => { try { canvas.setPointerCapture(e.pointerId); } catch (_) {} canvas.focus(); drag = { x:e.clientX, y:e.clientY, sx:e.clientX, sy:e.clientY, pan: e.button===2 || e.button===1 || e.shiftKey, moved:false }; fly = null; });
+canvas.addEventListener('pointermove', e => {
+  if (drag) {
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
+    if (Math.abs(e.clientX-drag.sx) + Math.abs(e.clientY-drag.sy) > 4) drag.moved = true;
+    if (drag.pan) pan(dx, dy); else { CAM.az += dx*0.006; CAM.el += dy*0.005; }
+  } else {
+    const on = hitsEngine(pick(e));
+    canvas.style.cursor = on ? 'pointer' : 'grab';
+    if (S.selected !== 'engine') { edges.visible = on; edges.children.forEach(l => l.material = hoverMat); }
+  }
+});
+canvas.addEventListener('pointerup', e => {
+  if (drag && !drag.moved) { const h = pick(e); if (hitsEngine(h)) select('engine'); else if (h) select('body'); else select(null); }
+  drag = null;
+});
+canvas.addEventListener('dblclick', e => { if (hitsEngine(pick(e))) goCylinder(); });
+function pan(dx, dy){
+  const right = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 0), up = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 1);
+  const k = CAM.dist * 0.0011; CAM.target.addScaledVector(right, -dx*k).addScaledVector(up, dy*k);
+}
+canvas.addEventListener('wheel', e => {
+  e.preventDefault(); fly = null;
+  const nd = clamp(CAM.dist*Math.exp(clamp(e.deltaY, -200, 200)*0.0012), 1.0, 18), s = nd/CAM.dist;
+  const h = pick(e); let P;
+  if (h) P = h.point; else { const n = new THREE.Vector3(); camera.getWorldDirection(n); const pl = new THREE.Plane().setFromNormalAndCoplanarPoint(n, CAM.target); P = new THREE.Vector3(); if (!ray.ray.intersectPlane(pl, P)) P = CAM.target.clone(); }
+  CAM.target.sub(P).multiplyScalar(s).add(P); CAM.dist = nd;     // scale about P: the point under the pointer stays under it
+}, { passive:false });
+// L11: arrows orbit only while the 3D view has focus; on the accelerator they adjust the pedal; nowhere else
+canvas.addEventListener('keydown', e => {
+  const k = e.key, st = rad(5);
+  if (k.startsWith('Arrow')) {
+    e.preventDefault(); e.stopPropagation(); fly = null;
+    if (e.shiftKey) pan(k==='ArrowLeft'?-30:k==='ArrowRight'?30:0, k==='ArrowUp'?-30:k==='ArrowDown'?30:0);
+    else { if (k==='ArrowLeft') CAM.az -= st; if (k==='ArrowRight') CAM.az += st; if (k==='ArrowUp') CAM.el += st; if (k==='ArrowDown') CAM.el -= st; }
+  } else if (k==='+' || k==='=') CAM.dist /= 1.15; else if (k==='-' || k==='_') CAM.dist *= 1.15;
+  else if (k==='Enter') { if (S.selected==='engine') goCylinder(); else select('engine'); }
+});
+
+// ===== glTF swap: technical_artist's licensed model from art/ =====
+// From file:// browsers block loading a path, so use "Load glTF…" (file picker). Over http: index.html?model=../../art/<file>.glb
+function useGLTF(gltf, name){
+  if (gltfRoot) car.remove(gltfRoot);
+  gltfRoot = gltf.scene;
+  let bb = new THREE.Box3().setFromObject(gltfRoot), sz = bb.getSize(new THREE.Vector3());
+  if (sz.z > sz.x) gltfRoot.rotation.y = Math.PI/2;                      // long axis → x (front direction may still need a 180° flip)
+  bb = new THREE.Box3().setFromObject(gltfRoot); sz = bb.getSize(new THREE.Vector3());
+  gltfRoot.scale.multiplyScalar(D.L / Math.max(sz.x, sz.z));              // scale to 4,600 mm
+  bb = new THREE.Box3().setFromObject(gltfRoot); const c = bb.getCenter(new THREE.Vector3());
+  gltfRoot.position.x -= c.x; gltfRoot.position.z -= c.z; gltfRoot.position.y -= bb.min.y;
+  gltfRoot.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { m.userData.baseOpacity = m.opacity; bodyMats.push(m); }); } });
+  car.add(gltfRoot); standin.visible = false;
+  $('modelNote').textContent = `Model: ${name}, scaled to 4,600 mm. Licence and attribution per the art/ record. Engine shown is the stand-in.`;
+  applyTranslucency(); status(`Loaded ${name}`);
+}
+$('gltfFile').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return;
+  const rd = new FileReader(); rd.onload = () => new THREE.GLTFLoader().parse(rd.result, '', g => useGLTF(g, f.name), err => status('glTF load failed: ' + (err && err.message || err)));
+  rd.readAsArrayBuffer(f); });
+const urlModel = new URLSearchParams(location.search).get('model');
+if (urlModel) { if (location.protocol.startsWith('http')) new THREE.GLTFLoader().load(urlModel, g => useGLTF(g, urlModel.split('/').pop()), undefined, () => status('glTF load failed'));
+  else setTimeout(() => status('?model= needs a local web server; from file:// use “Load glTF…”'), 300); }
+
+function applyTranslucency(){
+  const t = S.translucent;
+  bodyMats.forEach(m => { m.transparent = t || m.userData.baseOpacity < 1; m.opacity = t ? Math.min(0.16, m.userData.baseOpacity) : m.userData.baseOpacity; m.depthWrite = !t && m !== M.glass; m.needsUpdate = true; });
+  $('optTrans').setAttribute('aria-pressed', t);
+}
+
+// ===== cutaway (SVG) =====
+(function dial(){
+  let s = ''; const fills = ['#ECE9E2|.30','url(#hatch)|1','#ECE9E2|.10','none|1'];
+  for (let k=0;k<4;k++){ const a0 = rad(k*90-90), a1 = rad(k*90), r0=70, r1=92, p=(r,a)=>`${(r*Math.cos(a)).toFixed(1)},${(r*Math.sin(a)).toFixed(1)}`; const [f,o] = fills[k].split('|');
+    s += `<path d="M${p(r1,a0)} A${r1},${r1} 0 0 1 ${p(r1,a1)} L${p(r0,a1)} A${r0},${r0} 0 0 0 ${p(r0,a0)} Z" fill="${f}" fill-opacity="${o}" stroke="#4a4f55"/>`;
+    const am = rad(k*90-45); s += `<text x="${(112*Math.cos(am)).toFixed(1)}" y="${(112*Math.sin(am)+4).toFixed(1)}" text-anchor="middle" font-size="12" fill="#9A9C9F">${STROKES[k]}</text>`; }
+  $('dialArcs').innerHTML = s;
+})();
+function drawStrip(){
+  const W = 360, H = 26, G = 6; let s = '';
+  ORDER.forEach((c,row) => { const y = row*(H+G), sel = c===S.cyl;
+    s += `<g data-cyl="${c}" style="cursor:pointer" tabindex="0" role="button" aria-label="Select cylinder ${c}"><text x="-10" y="${y+17}" text-anchor="end" font-size="13" fill="${sel?'#ECE9E2':'#9A9C9F'}">${c}</text><g clip-path="url(#stripClip)" transform="translate(0,${y})">`;
+    for (let k=-4;k<8;k++){ const x0 = (OFF[c] + 180*k)/720*W, i = mod(k,4);
+      const fill = ['#ECE9E2" fill-opacity=".30','url(#hatch)" fill-opacity="1','#ECE9E2" fill-opacity=".10','none" fill-opacity="1'][i];
+      s += `<rect x="${x0.toFixed(1)}" y="0" width="${(W/4).toFixed(1)}" height="${H}" fill="${fill}" stroke="#4a4f55"/><text x="${(x0+W/8).toFixed(1)}" y="17" text-anchor="middle" font-size="11" fill="#9A9C9F">${'PEIC'[i]}</text>`; }
+    s += `</g>${sel?`<rect x="-1" y="${y-1}" width="${W+2}" height="${H+2}" fill="none" stroke="#5AB0FF" stroke-width="2"/>`:''}</g>`; });
+  s += `<line id="nowLine" x1="0" y1="-4" x2="0" y2="${6*(H+G)}" stroke="#5AB0FF" stroke-width="2"/>`;
+  $('strip').innerHTML = s;
+  $('strip').querySelectorAll('[data-cyl]').forEach(el => { const f = () => { S.cyl = +el.dataset.cyl; drawStrip(); go('cyl'); };
+    el.addEventListener('click', f); el.addEventListener('keydown', e => { if (e.key==='Enter' || e.key===' ') { e.preventDefault(); e.stopPropagation(); f(); } }); });
+}
+function drawMech(phi){
+  const cx = 300, cy = 600, r = R_MM*K, l = L_MM*K, psi = mod(phi,360), p = rad(psi);
+  const pinX = cx + r*Math.sin(p), pinY = cy - r*Math.cos(p), wristY = cy - (r*Math.cos(p) + Math.sqrt(l*l - (r*Math.sin(p))**2)), crownY = wristY - 38;
+  const vdraw = (side, v, seatX) => { const ang = side==='in' ? -22 : 22, Lf = lift(phi, v)*K, dx = -Math.sin(rad(ang)), dy = Math.cos(rad(ang));
+    const sx = seatX + dx*Lf, sy = 186 + dy*Lf, tx = sx - dx*150, ty = sy - dy*150, camx = seatX - dx*172, camy = 186 - dy*172;
+    const camRot = (phi - (v.open + v.dur/2))/2 * (side==='in'?1:-1), toward = Math.atan2(dy, dx)*180/Math.PI;
+    return `<line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${tx.toFixed(1)}" y2="${ty.toFixed(1)}" stroke="#C9CED4" stroke-width="5"/>
+      <g transform="translate(${sx.toFixed(1)},${sy.toFixed(1)}) rotate(${ang})"><path d="M-20,0 L20,0 L6,-8 L-6,-8 Z" fill="#C9CED4"/></g>
+      <rect x="${(tx-9).toFixed(1)}" y="${(ty-10).toFixed(1)}" width="18" height="12" rx="2" fill="#6E747B" transform="rotate(${ang} ${tx.toFixed(1)} ${ty.toFixed(1)})"/>
+      <g transform="translate(${camx.toFixed(1)},${camy.toFixed(1)}) rotate(${(toward + camRot).toFixed(2)})"><path d="M-24,0 A24,24 0 1 1 24,0 Q20,22 0,40 Q-20,22 -24,0 Z" transform="rotate(-90)" fill="#2a2e33" stroke="#ECE9E2" stroke-opacity=".7" stroke-width="1.5"/><circle r="5" fill="#9A9C9F"/></g>`; };
+  let s = vdraw('in', VALVES.in, 252) + vdraw('ex', VALVES.ex, 348);
+  s += `<rect x="207" y="${crownY.toFixed(1)}" width="186" height="92" rx="4" fill="#8B9097" stroke="#ECE9E2" stroke-opacity=".6"/>`;
+  s += `<g stroke="#5b6066">${[10,18,26].map(o=>`<line x1="207" x2="393" y1="${(crownY+o).toFixed(1)}" y2="${(crownY+o).toFixed(1)}"/>`).join('')}</g>`;
+  const ang = Math.atan2(pinY - wristY, pinX - cx), nx = Math.sin(ang), ny = -Math.cos(ang);
+  s += `<path d="M${(cx+nx*9).toFixed(1)},${(wristY+ny*9).toFixed(1)} L${(pinX+nx*14).toFixed(1)},${(pinY+ny*14).toFixed(1)} L${(pinX-nx*14).toFixed(1)},${(pinY-ny*14).toFixed(1)} L${(cx-nx*9).toFixed(1)},${(wristY-ny*9).toFixed(1)} Z" fill="#6E747B" stroke="#ECE9E2" stroke-opacity=".6"/>`;
+  s += `<circle cx="${cx}" cy="${wristY.toFixed(1)}" r="10" fill="#2a2e33" stroke="#ECE9E2" stroke-opacity=".6"/>`;
+  s += `<circle cx="${(cx - Math.sin(p)*40).toFixed(1)}" cy="${(cy + Math.cos(p)*40).toFixed(1)}" r="62" fill="#3a3f45" stroke="#ECE9E2" stroke-opacity=".35"/>`;
+  s += `<line x1="${cx}" y1="${cy}" x2="${pinX.toFixed(1)}" y2="${pinY.toFixed(1)}" stroke="#4a4f55" stroke-width="40" stroke-linecap="round"/>`;
+  s += `<circle cx="${cx}" cy="${cy}" r="22" fill="#2a2e33" stroke="#ECE9E2" stroke-opacity=".6"/><circle cx="${pinX.toFixed(1)}" cy="${pinY.toFixed(1)}" r="17" fill="#8B9097" stroke="#ECE9E2" stroke-opacity=".6"/>`;
+  $('mech').innerHTML = s; $('lblRod').setAttribute('y', ((wristY+pinY)/2).toFixed(0));
+  const sinceSpark = mod(phi - SPARK, 720), burn = sinceSpark < 60 ? (1 - sinceSpark/60) : 0;
+  $('combust').setAttribute('fill-opacity', (0.55*burn).toFixed(2)); $('combustLbl').setAttribute('opacity', burn > 0.15 ? 1 : 0);
+  const li = lift(phi, VALVES.in), le = lift(phi, VALVES.ex);
+  $('inFlow').setAttribute('opacity', li > 1 ? 1 : 0); $('exFlow').setAttribute('opacity', le > 1 ? 1 : 0); $('flowLbl').setAttribute('opacity', (li>1||le>1) ? 1 : 0);
+  if (!S.reduced && !S.paused) { const o = -(performance.now()/40) % 12; $('inFlow').firstElementChild.setAttribute('stroke-dashoffset', o); $('exFlow').firstElementChild.setAttribute('stroke-dashoffset', o); }
+  return { s:pistonS(psi), li, le };
+}
+
+// ===== UI =====
+const fmt = (v,d) => v.toFixed(d).replace('-', '−');
+const thousands = s => s.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+function crumbs(){
+  const lv = [['Vehicle','vehicle']]; if (S.selected==='engine' || S.screen==='cyl') lv.push(['Engine','engine']); if (S.screen==='cyl') lv.push([`Cylinder ${S.cyl}`,'cyl']);
+  $('crumbs').innerHTML = lv.map((l,i) => `${i?'<span class="sep" aria-hidden="true">›</span>':''}<button data-to="${l[1]}" ${i===lv.length-1?'aria-current="true"':''}>${l[0]}</button>`).join('');
+  $('crumbs').querySelectorAll('button').forEach(b => b.onclick = () => { const t = b.dataset.to; if (t==='vehicle') goVehicle(); else if (t==='engine') goEngine(); });
+}
+const dispTheta = () => S.thStar !== null ? S.thStar : S.thetaPrev + (S.theta - S.thetaPrev) * clamp(S.acc/0.001, 0, 1);
+let inspKey = '';
+function inspector(k){
+  const th = dispTheta(), cyc = mod(th - OFF[S.cyl], 720), live = `<dt>Engine speed</dt><dd>${thousands(fmt(S.rpm,0))}<span class="u">rpm</span></dd>`;
+  let h;
+  if (S.screen==='car' && S.selected==='engine') h = `<h2>Engine · RB26DETT</h2><p>Turns fuel and air into crankshaft torque. Inline six, twin turbocharged, intercooled.</p>
+      <h3>Live (simulated)</h3><dl class="vals">${live}<dt>Brake torque</dt><dd>${fmt(S.tq,0)}<span class="u">N·m</span></dd><dt>Boost (gauge)</dt><dd>${fmt(S.boost,2)}<span class="u">bar</span></dd><dt>Manifold (abs)</dt><dd>${fmt(S.map,0)}<span class="u">kPa</span></dd><dt>Load</dt><dd>none (neutral)</dd></dl>
+      <h3>Specification</h3><p><span class="chip">Nissan · 2,568 cm³</span><span class="chip">Nissan · 6 cyl inline DOHC 24 V</span><span class="chip">Nissan · twin turbo, intercooler</span><span class="chip">Nissan · 392 N·m @ 4,400</span><span class="chip">Nissan · 206 kW @ 6,800</span></p>
+      <h3>Assumptions</h3><p>Reduced-order (mean-value) engine model. Torque curve between the two published points is estimated. <span class="chip prov">turbo split 1–3 / 4–6 estimated</span></p>
+      <p style="margin-top:12px">Press <b>Enter</b> or double-click to open cylinder ${S.cyl}.</p>`;
+  else if (S.screen==='car' && S.selected==='body') h = `<h2>Body</h2><p>${gltfRoot ? 'Loaded model (see note in the view).' : 'Original stand-in shape at the published BNR34 dimensions. Not a manufacturer model.'}</p>
+      <h3>Dimensions (Nissan)</h3><dl class="vals"><dt>Length</dt><dd>4,600<span class="u">mm</span></dd><dt>Width</dt><dd>1,780<span class="u">mm</span></dd><dt>Height</dt><dd>1,360<span class="u">mm</span></dd><dt>Wheelbase</dt><dd>2,665<span class="u">mm</span></dd><dt>Track F / R</dt><dd>1,480 / 1,490<span class="u">mm</span></dd><dt>Tyres</dt><dd>245/40ZR18</dd></dl>
+      <h3>Assumptions</h3><p><span class="chip prov">overhang split estimated</span><span class="chip prov">surface shape approximate</span></p>`;
+  else if (S.screen==='car') h = `<h2>Nissan Skyline GT-R V·spec II</h2><p>2000 · Japan · BNR34 road car</p>
+      <h3>Live</h3><dl class="vals">${live}<dt>Vehicle speed</dt><dd>0<span class="u">km/h</span></dd><dt>Gear</dt><dd>N</dd></dl>
+      <h3>Explore</h3><p>Drag to orbit all the way round. Click the engine bay, or Tab to <b>Engine</b> and press Enter.</p>
+      <h3>Source</h3><p><span class="chip">Nissan Heritage Collection</span></p>`;
+  else { const st = STROKES[Math.floor(cyc/180)], n = ORDER.indexOf(S.cyl);
+    h = `<h2>Cylinder ${S.cyl}</h2><p>One of six; fires ${n+1}${['st','nd','rd','th','th','th'][n]} in the order 1-5-3-6-2-4.</p>
+      <h3>Live (simulated)</h3><dl class="vals"><dt>Stroke</dt><dd>${st}</dd><dt>Cycle angle</dt><dd>${fmt(cyc,1)}<span class="u">°</span></dd><dt>Piston from TDC</dt><dd>${fmt(k.s,2)}<span class="u">mm</span></dd>
+        <dt>Intake lift</dt><dd>${fmt(k.li,2)}<span class="u">mm</span></dd><dt>Exhaust lift</dt><dd>${fmt(k.le,2)}<span class="u">mm</span></dd><dt>Cam angle</dt><dd>${fmt(mod(th/2,360),1)}<span class="u">°</span></dd>
+        ${live}<dt>Manifold (abs)</dt><dd>${fmt(S.map,0)}<span class="u">kPa</span></dd></dl>
+      ${S.cycleMsg ? `<p class="ok" style="margin-top:10px">${S.cycleMsg}</p>` : ''}
+      <h3>Geometry</h3><p><span class="chip">86.0 × 73.7 mm</span><span class="chip">rod 121.5 mm (1 source)</span><span class="chip">CR 8.5</span></p>
+      <h3>Assumptions</h3><p><span class="chip prov">valve events: 1 source</span><span class="chip prov">lift profile provisional</span><span class="chip prov">spark at base timing</span><span class="chip prov">illustrative flow</span></p>`; }
+  if (h !== inspKey) { $('insp').innerHTML = h; inspKey = h; }
+}
+function render(){
+  const th = dispTheta(); let k = {s:0,li:0,le:0};
+  if (S.screen==='cyl') { const cyc = mod(th - OFF[S.cyl], 720); k = drawMech(cyc);
+    $('needle').setAttribute('transform', `rotate(${(cyc/2).toFixed(2)})`); $('dialAng').textContent = fmt(cyc,1)+'°'; $('dialStroke').textContent = STROKES[Math.floor(cyc/180)]; $('dialCyl').textContent = S.cyl;
+    const nl = $('nowLine'); if (nl) { const x = mod(th,720)/720*360; nl.setAttribute('x1',x); nl.setAttribute('x2',x); } }
+  $('roRpm').textContent = thousands(fmt(S.rpm,0)); $('roTq').textContent = fmt(S.tq,0); $('roBoost').textContent = fmt(S.boost,2); $('roMap').textContent = fmt(S.map,0);
+  $('limWarn').hidden = !(S.rpm > 7900);
+  const pp = Math.round(S.p*100); $('accFill').style.height = (S.p*100)+'%'; $('accPct').textContent = pp+' %';
+  const a = $('accel'); a.setAttribute('aria-valuenow', pp); a.setAttribute('aria-valuetext', pp+' percent'); a.setAttribute('aria-label', `Accelerator, ${pp} percent`);
+  if (S.selected==='engine') { edges.visible = true; edges.children.forEach(l => l.material = edgeMat); }
+  document.querySelectorAll('.parts [data-part]').forEach(b => b.setAttribute('aria-pressed', b.dataset.part === S.selected));
+  inspector(k);
+}
+function orient(){
+  const dot = $('orientDot');
+  if (S.screen==='cyl') { dot.setAttribute('cx',290); dot.setAttribute('cy',370); dot.setAttribute('r',18); $('orientLbl').textContent = `You are here: Engine › Cyl ${S.cyl}`; }
+  else if (S.selected==='engine') { dot.setAttribute('cx',330); dot.setAttribute('cy',370); dot.setAttribute('r',30); $('orientLbl').textContent = 'You are here: Engine'; }
+  else { dot.setAttribute('cx',600); dot.setAttribute('cy',320); dot.setAttribute('r',34); $('orientLbl').textContent = 'You are here: Vehicle'; }
+}
+function go(screen){
+  S.screen = screen; $('scrCar').hidden = screen!=='car'; $('scrCyl').hidden = screen!=='cyl';
+  $('mbCar').setAttribute('aria-pressed', screen==='car'); $('mbCyl').setAttribute('aria-pressed', screen==='cyl');
+  if (screen==='cyl') drawStrip(); crumbs(); orient(); render(); placeAnno();
+}
+function select(part){
+  S.selected = part;
+  if (part==='engine') { if (!S.translucent) { S.translucent = true; applyTranslucency(); status('Body made translucent to show the engine (T to toggle)'); } flyTo(ENGINE_VIEW); }
+  else edges.visible = false;
+  $('hint').hidden = !!part; crumbs(); orient(); render();
+}
+function goVehicle(){ S.selected = null; edges.visible = false; if (S.translucent) { S.translucent = false; applyTranslucency(); } go('car'); $('hint').hidden = false; flyTo(HOME); }
+function goEngine(){ go('car'); select('engine'); }
+function goCylinder(){ S.selected = 'engine'; go('cyl'); }
+
+// ===== mock dynamics, fixed 1 ms ticks (placeholder for vss_core) =====
+const DT = 0.001;
+// ----- core-side input handling, as contract C2.10 §3.2 specifies it (D3, R4 D-a) -----
+// The adapter never samples a held flag per frame: every key-down, key-up and analog change is queued as a command
+// stamped for the next tick to run, in arrival order, and the pedal is computed per tick from those commands.
+const P = { tick:0, keyRaw:false, keyLatch:false, ramp:0, analogApplied:0, analogCarry:0, analogLatch:false };   // carried (hashed in the app)
+const Q = [];                                                     // pending commands {tick, ch, val}
+function submit(ch, val){ Q.push({ tick:P.tick, ch, val }); }
+const isRelease = c => c.ch === 'release_all' || c.ch === 'focus_lost' || c.ch === 'device_disconnected';   // the last two imply release_all
+function pedalTick(){
+  const cmds = []; while (Q.length && Q[0].tick <= P.tick) cmds.push(Q.shift());
+  let rel = -1; cmds.forEach((c,i) => { if (isRelease(c)) rel = i; });
+  if (rel >= 0) {
+    // release tick: p = 0 for the whole tick; commands before the release are discarded (raw key state still tracked)
+    const had = S.p > 0 || P.keyRaw || P.analogCarry > 0;
+    for (let i=0;i<rel;i++) if (cmds[i].ch === 'key_w') P.keyRaw = cmds[i].val;
+    P.ramp = 0; P.analogApplied = 0; P.analogCarry = 0; P.keyLatch = true; P.analogLatch = true;
+    for (let i=rel+1;i<cmds.length;i++) { const c = cmds[i];
+      if (c.ch === 'key_w') { if (c.val && !P.keyRaw) P.keyLatch = false; P.keyRaw = c.val; }        // key-down edge re-arms from the next tick
+      else if (c.ch === 'analog') { if (P.analogLatch) { if (c.val < 0.05) { P.analogLatch = false; P.analogCarry = c.val; } } else P.analogCarry = c.val; } }
+    S.p = 0; P.tick++;
+    if (had) status(`Pedals released (${cmds[rel].ch.replace('_',' ')}). Press again to resume.`);
+    return;
+  }
+  let edge = false; const accepted = [];
+  for (const c of cmds) {
+    if (c.ch === 'key_w') { if (c.val && !P.keyRaw) { edge = true; P.keyLatch = false; } P.keyRaw = c.val; }  // auto-repeat true is never an edge
+    else if (c.ch === 'analog') { if (P.analogLatch) { if (c.val < 0.05) { P.analogLatch = false; accepted.push(c.val); } } else accepted.push(c.val); }
+  }
+  const keyOn = !P.keyLatch && (P.keyRaw || edge);                  // edge latch: press+release in one tick keeps the press for this tick
+  P.ramp = keyOn ? Math.min(1, P.ramp + DT/0.15) : Math.max(0, P.ramp - DT/0.10);
+  if (accepted.length) { P.analogApplied = Math.max(...accepted); P.analogCarry = accepted[accepted.length-1]; }   // peak hold, last value carried
+  else P.analogApplied = P.analogCarry;
+  S.p = Math.max(P.analogApplied, P.ramp); P.tick++;
+}
+function simTick(){
+  pedalTick();
+  const target = S.engine ? IDLE + S.p*6600 : 0, tau = target > S.rpm ? 0.35 : 0.7, prev = S.rpm;
+  S.rpm += (target - S.rpm)*(1 - Math.exp(-DT/tau)); if (!S.engine && S.rpm < 1) S.rpm = 0;
+  S.tq = 0.20*((S.rpm-prev)*2*Math.PI/60)/DT;
+  const mapT = S.engine ? 26 + S.p*74 : 101, bT = S.engine ? S.p*0.10 : 0;   // mock: free revs build little boost (app: first-order p_b lag model)
+  S.map += (mapT - S.map)*(1 - Math.exp(-DT/0.03)); S.boost += (bT - S.boost)*(1 - Math.exp(-DT/0.5));
+  S.thetaPrev = S.theta; S.theta += S.rpm/60*360*DT;
+}
+let last = performance.now();
+function frame(now){
+  const dt = Math.min(0.05, (now-last)/1000); last = now;
+  if (!S.paused) { S.acc += dt*S.rate; let n = 0; while (S.acc >= DT && n < 250) { simTick(); S.acc -= DT; n++; } if (n >= 250) S.acc = 0; }
+  stepFly(now); applyCam(); pollPad();
+  const w = canvas.clientWidth, h = canvas.clientHeight, pr = renderer.getPixelRatio();
+  if (w && h && (canvas.width !== Math.floor(w*pr) || canvas.height !== Math.floor(h*pr))) { renderer.setSize(w, h, false); camera.aspect = w/h; camera.updateProjectionMatrix(); }
+  if (S.screen==='car') renderer.render(scene, camera);
+  render(); requestAnimationFrame(frame);
+}
+
+// ===== time control (contract C2.10 §3.1) =====
+function setPaused(p){
+  S.paused = p; S.cycleMsg = '';
+  if (p) { S.thStar = S.theta; S.thBase = S.thStar; S.stepN = 0; S.pauseTheta = S.thStar; }   // Δ (S.stepSize) persists across pause (D-b)
+  else S.thStar = null;
+  $('pauseBtn').textContent = p ? '▶ Play' : '❚❚ Pause'; $('pauseBtn').setAttribute('aria-label', p ? 'Resume' : 'Pause');
+  $('stepBtn').disabled = !p; $('stepBtn').setAttribute('aria-disabled', !p);
+  status(p ? 'Paused — camera, selection and inspector still work' : '');
+}
+const MAX_TICKS = Math.round(10/DT);                               // N(10 s)
+// runs whole ticks until θ_core ≥ θ* (tick minimality); returns 'ok' | 'not reached'
+function runTo(target){ let n = 0; while (S.theta < target) { if (n++ >= MAX_TICKS) return 'not reached'; simTick(); } return 'ok'; }
+function notReached(){ S.thStar = S.theta; S.thBase = S.thStar; S.stepN = 0; status('Not reached within 10 s of simulated time'); }
+// step_angle(Δ): θ* = θ*_base + n·Δ
+function step(){
+  if (!S.paused) return;
+  if (S.rpm <= 0) { status('Crank stopped — step refused'); return; }   // refused: θ*, base, n, Δ unchanged
+  const inc = $('stepInc').value;
+  if (inc === 'event') return advanceUntilEvent();
+  const delta = +inc; if (S.stepSize !== delta) { S.thBase = S.thStar; S.stepN = 0; S.stepSize = delta; }
+  S.stepN += 1; S.thStar = S.thBase + S.stepN*delta;
+  if (runTo(S.thStar) !== 'ok') return notReached();
+  status(`Stepped ${delta}°`); cycleCheck();
+}
+// "Next valve event" = advance_until_angle(θ_target) (D-b): θ* := θ_target, θ*_base := θ*, n := 0, Δ kept
+function advanceUntilEvent(){
+  const cyc = mod(S.thStar - OFF[S.cyl], 720), ev = [['IVO',VALVES.in.open],['IVC',VALVES.in.open+VALVES.in.dur],['EVO',VALVES.ex.open],['EVC',VALVES.ex.open+VALVES.ex.dur],['spark',SPARK]];
+  let best = 721, nm = ''; ev.forEach(([n,e]) => { let d = mod(e - cyc, 720); if (d < 1e-9) d = 720; if (d < best) { best = d; nm = n; } });
+  const target = S.thStar + best;
+  if (runTo(target) !== 'ok') return notReached();
+  S.thStar = target; S.thBase = S.thStar; S.stepN = 0;
+  status(`Advanced to ${nm}, cylinder ${S.cyl}`); cycleCheck();
+}
+// L8: "cycle complete" only after a computed geometry check, never assumed
+function cycleCheck(){
+  const travelled = S.thStar - S.pauseTheta, cycles = Math.round(travelled/720);
+  if (cycles >= 1 && Math.abs(travelled - cycles*720) < 1e-6) {
+    const a = geomVec(S.pauseTheta), b = geomVec(S.thStar);
+    const err = Math.max(...a.map((v,i) => i === a.length-1 ? Math.abs(mod(v - b[i] + 180, 360) - 180) : Math.abs(v - b[i])));
+    S.cycleMsg = err < 1e-6 ? `Cycle complete: ${cycles} × 720°. All six pistons, valves and the cam angle match the start (checked, max diff ${err.toExponential(1)}).` : `Not matching the start (max diff ${err.toFixed(4)}).`;
+  } else S.cycleMsg = '';
+}
+let stT; function status(t){ $('status').textContent = t; clearTimeout(stT); if (t) stT = setTimeout(() => { if (!S.paused) $('status').textContent = ''; }, 2800); }
+
+// ===== presentation adapter (contract C2.10 "Adapter rules", C2.13/C2.14 "Adapter rules, continued"; echo key-downs (e.repeat) are never submitted) =====
+const held = { w:false };   // keys the adapter believes held (C2.13 a)
+addEventListener('keydown', e => {
+  const tag = e.target.tagName; if (tag==='SELECT' || tag==='INPUT') return;
+  const onAcc = e.target === $('accel');
+  if (e.key==='w' || e.key==='W') { if (!e.repeat) { submit('key_w', true); held.w = true; } }
+  else if (e.key===' ') { if (e.target.tagName==='BUTTON') return; e.preventDefault(); setPaused(!S.paused); }   // also while the slider has focus (D-d nit)
+  else if (e.key==='.') step();
+  else if (e.key==='>') { const s = $('stepInc'); s.selectedIndex = (s.selectedIndex+1) % s.options.length; status(`Step increment: ${s.options[s.selectedIndex].text}`); }
+  else if (e.key==='Home' && !onAcc) goVehicle();
+  else if ((e.key==='Escape' || e.key==='Backspace') && !onAcc) { if (S.screen==='cyl') goEngine(); else goVehicle(); }
+  else if (e.key==='i' || e.key==='I') $('optInsp').click();
+  else if (e.key==='t' || e.key==='T') $('optTrans').click();
+  else if (e.key==='e' || e.key==='E') $('engBtn').click();
+  else if (e.key==='[' || e.key===']') { const r = [1,0.25,0.1,0.01,0.001]; const i = clamp(r.indexOf(S.rate) + (e.key==='[' ? 1 : -1), 0, 4); setRate(r[i]); }
+  else if (e.key==='s' || e.key==='S') status('Brakes arrive in milestone 2');
+});
+addEventListener('keyup', e => { if (e.key==='w' || e.key==='W') { submit('key_w', false); held.w = false; } });
+// focus_lost once per occurrence (blur and visibilitychange can both fire), no release_all of the adapter's own.
+// C2.13 (a), R4b D-e: key releases are not delivered while unfocused, so right after focus_lost the adapter submits key-up
+// for every key it believes held; a key still held on return stays off until pressed again. A pointer drag is ended too.
+let focused = true;
+const lostFocus = () => {
+  if (!focused) return;
+  focused = false; submit('focus_lost');
+  if (held.w) { held.w = false; submit('key_w', false); }
+  if (pointerOn) { pointerOn = false; sliderVal = 0; submit('analog', 0); }
+};
+addEventListener('blur', lostFocus);
+document.addEventListener('visibilitychange', () => { if (document.hidden) lostFocus(); });
+addEventListener('focus', () => { if (!focused) { focused = true; submit('focus_regained'); } });
+
+// accelerator: pointer (proportional) and slider keys (L9: ↑/→ +5 %, ↓/← −5 %, PgUp/PgDn ±25 %, Home 0, End 100 %)
+// Fresh press rule: a new pointer press or slider key submits 0 and then the value, so a deliberate press re-arms at once.
+const acc = $('accel');
+let sliderVal = 0, pointerOn = false;
+const accVal = e => { const r = acc.getBoundingClientRect(); return clamp((r.bottom - e.clientY)/r.height, 0.05, 1); };
+acc.addEventListener('pointerdown', e => { try { acc.setPointerCapture(e.pointerId); } catch (_) {} pointerOn = true; sliderVal = accVal(e); submit('analog', 0); submit('analog', sliderVal); });
+acc.addEventListener('pointermove', e => { if (pointerOn) { sliderVal = accVal(e); submit('analog', sliderVal); } });
+const accUp = () => { if (pointerOn) { pointerOn = false; sliderVal = 0; submit('analog', 0); } };
+acc.addEventListener('pointerup', accUp); acc.addEventListener('pointercancel', accUp);
+acc.addEventListener('keydown', e => {
+  let v = null;
+  if (e.key==='ArrowUp' || e.key==='ArrowRight') v = sliderVal + 0.05; else if (e.key==='ArrowDown' || e.key==='ArrowLeft') v = sliderVal - 0.05;
+  else if (e.key==='PageUp') v = sliderVal + 0.25; else if (e.key==='PageDown') v = sliderVal - 0.25; else if (e.key==='Home' || e.key==='Escape') v = 0; else if (e.key==='End') v = 1;
+  if (v !== null) { e.preventDefault(); e.stopPropagation(); sliderVal = Math.round(clamp(v,0,1)*100)/100; submit('analog', 0); submit('analog', sliderVal); }
+});
+acc.addEventListener('blur', () => { if (sliderVal > 0 && !pointerOn) { sliderVal = 0; submit('analog', 0); status('Accelerator returned to 0 (slider lost focus)'); } });
+
+// gamepad (M8: RT is the only sim input on the pad and never moves the camera; LB is a modifier only; Y = inspector only). Untested: no pad here.
+// device_disconnected comes only from the browser's disconnect event (once per occurrence; polling never emits it).
+// C2.13 (b), R4b D-f: RT is compared with the last value SUBMITTED (not the last polled), so a slow release that moves less
+// than the threshold per poll still gets through; inside the rest dead zone the adapter submits an exact 0.
+const padPrev = {}, RT_REST = 0.02, RT_STEP = 0.001;   // RT_REST < 0.05, so the dead zone never blocks a re-arm
+let rtSubmitted = 0;
+function pollPad(fake){
+  const pads = fake ? [fake] : (navigator.getGamepads ? navigator.getGamepads() : []); const gp = [...pads].find(p => p && p.connected);
+  if (!gp) return;
+  const b = i => gp.buttons[i] && gp.buttons[i].pressed, edge = i => b(i) && !padPrev['b'+i];
+  const raw = gp.buttons[7] ? gp.buttons[7].value : 0, rt = raw < RT_REST ? 0 : raw;
+  if (rt !== rtSubmitted && (rt === 0 || Math.abs(rt - rtSubmitted) >= RT_STEP)) { submit('analog', rt); rtSubmitted = rt; }   // trigger re-arms only when it physically drops below 0.05
+  const lb = b(4), dz = v => Math.abs(v) < 0.12 ? 0 : v;
+  const lx = dz(gp.axes[0]||0), ly = dz(gp.axes[1]||0), rx = dz(gp.axes[2]||0), ry = dz(gp.axes[3]||0);
+  if (S.screen==='car') { if (lb) CAM.dist *= Math.exp(ry*0.03); else { CAM.az += rx*0.04; CAM.el -= ry*0.03; } pan(lx*6, ly*6); }
+  if (edge(0)) { if (S.selected==='engine') goCylinder(); else select('engine'); }   // A: select / go deeper
+  if (edge(1)) { if (S.screen==='cyl') goEngine(); else goVehicle(); }              // B: up one level
+  if (edge(2)) setPaused(!S.paused);                                                // X: pause
+  if (edge(3)) $('optInsp').click();                                                // Y: inspector
+  if (edge(8)) goVehicle();                                                         // View: return to vehicle
+  if (edge(9)) $('engBtn').click();                                                 // Menu: engine on/off
+  if (edge(5)) { if (lb) { const s = $('stepInc'); s.selectedIndex = (s.selectedIndex+1)%s.options.length; } else step(); } // RB: step; LB+RB: increment
+  if (lb && (edge(14) || edge(15))) { const r = [1,0.25,0.1,0.01,0.001]; const i = clamp(r.indexOf(S.rate) + (edge(14)?1:-1), 0, 4); setRate(r[i]); }
+  for (let i=0;i<gp.buttons.length;i++) padPrev['b'+i] = b(i);
+}
+// device_disconnected once, from the event only. C2.16: submit NOTHING for the pad's analog controls (a 0 would re-arm the
+// source); only reset rtSubmitted, so the next real reading is submitted and must itself drop below 0.05 to re-arm.
+addEventListener('gamepaddisconnected', () => { submit('device_disconnected'); rtSubmitted = 0; for (const k in padPrev) padPrev[k] = false; });
+
+// buttons
+$('homeBtn').onclick = goVehicle; $('orient').onclick = goVehicle;
+$('pauseBtn').onclick = () => setPaused(!S.paused); $('stepBtn').onclick = step;
+$('engBtn').onclick = () => { S.engine = !S.engine; $('engBtn').textContent = S.engine ? 'Engine ⏻ On' : 'Engine ⏻ Off'; $('engBtn').setAttribute('aria-pressed', S.engine); };
+function setRate(r){ S.rate = r; document.querySelectorAll('#rateSeg button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.r === r)); status(`Playback rate ${r===1?'1×':r===0.25?'¼×':'1/'+Math.round(1/r)+'×'}`); }
+document.querySelectorAll('#rateSeg button').forEach(b => b.onclick = () => setRate(+b.dataset.r));
+document.querySelectorAll('.unavail').forEach(b => b.addEventListener('click', () => status(b.getAttribute('title') || b.getAttribute('aria-label'))));
+document.querySelectorAll('.parts [data-part]').forEach(b => { b.onclick = () => { if (S.selected === b.dataset.part && b.dataset.part === 'engine') goCylinder(); else { go('car'); select(b.dataset.part); } }; });
+$('optTrans').onclick = () => { S.translucent = !S.translucent; applyTranslucency(); };
+$('optSection').onclick = () => { const on = $('optSection').getAttribute('aria-pressed') !== 'true'; $('optSection').setAttribute('aria-pressed', on);
+  const pl = on ? [new THREE.Plane(new THREE.Vector3(0,0,-1), 0)] : []; bodyMats.forEach(m => { if (m !== roofMat && m !== pillarMat) { m.clippingPlanes = pl; m.needsUpdate = true; } });
+  status(on ? 'Section plane at the car centreline (draggable in the app)' : ''); };
+$('optReduce').onclick = () => { S.reduced = !S.reduced; app.classList.toggle('reduced', S.reduced); $('optReduce').setAttribute('aria-pressed', S.reduced); };
+$('optInsp').onclick = () => { const on = $('optInsp').getAttribute('aria-pressed') !== 'true'; $('optInsp').setAttribute('aria-pressed', on); $('main').classList.toggle('noinsp', !on); $('insp').hidden = !on; placeAnno(); };
+$('mbCar').onclick = goVehicle; $('mbCyl').onclick = goCylinder;
+let annoOn = false;
+function placeAnno(){
+  document.querySelectorAll('.anno').forEach(n => n.remove()); $('annoList').hidden = !annoOn; if (!annoOn) return;
+  document.querySelectorAll('[data-anno]').forEach(el => { const r = el.getBoundingClientRect(); if (!r.width) return;
+    const b = document.createElement('div'); b.className = 'anno'; b.textContent = el.dataset.anno; b.style.left = (r.left-8)+'px'; b.style.top = (r.top-8)+'px'; document.body.appendChild(b); });
+}
+$('mbAnno').onclick = () => { annoOn = !annoOn; $('mbAnno').setAttribute('aria-pressed', annoOn); placeAnno(); };
+const SCALES = [1, 1.5, 2]; let scaleI = 0;
+$('mbScale').onclick = () => { scaleI = (scaleI + 1) % SCALES.length; const s = SCALES[scaleI]; $('mbScale').textContent = `Text ${s*100} %`; $('mbScale').setAttribute('aria-label', `Text size, ${s*100} percent`); document.documentElement.style.setProperty('--scale', s); app.classList.toggle('bigtext', s >= 1.5); setTimeout(placeAnno, 50); };
+addEventListener('resize', placeAnno);
+
+// start state. URL hash presets for screenshots / presenting: #engine #cyl #paused #cycle #anno #rear #side #top #trans
+applyTranslucency(); applyCam();
+const hs = location.hash;
+if (hs.includes('rear')) CAM.az = rad(36+180);
+if (hs.includes('side')) { CAM.az = rad(90); CAM.el = rad(4); }
+if (hs.includes('top'))  { CAM.el = rad(70); }
+if (hs.includes('engine')) { goEngine(); fly = null; CAM.target.copy(ENGINE_VIEW.target); CAM.az = ENGINE_VIEW.az; CAM.el = ENGINE_VIEW.el; CAM.dist = ENGINE_VIEW.dist; }
+else if (hs.includes('cyl')) goCylinder(); else go('car');
+if (hs.includes('trans') && !S.translucent) $('optTrans').click();
+if (hs.includes('paused')) { S.theta = S.thetaPrev = 400; setPaused(true); }
+if (hs.includes('cycle')) { $('stepInc').value = '720'; step(); }
+if (hs.includes('anno')) $('mbAnno').click();
+if (hs.includes('text200')) { $('mbScale').click(); $('mbScale').click(); }
+// #selftest: synthetic-event checks for headless runs (results shown in the view and in document.title)
+if (hs.includes('selftest')) setTimeout(() => {
+  const out = [], ok = (n, c) => out.push(`${c ? 'PASS' : 'FAIL'} ${n}`);
+  const r = canvas.getBoundingClientRect(), cx = r.left + r.width/2, cy = r.top + r.height/2;
+  const pe = (t, x, y, extra={}) => canvas.dispatchEvent(new PointerEvent(t, Object.assign({ clientX:x, clientY:y, pointerId:1, bubbles:true, button:0 }, extra)));
+  const wasPaused = S.paused; S.paused = true;                    // the frame loop runs no ticks; the test runs them itself
+  const ticks = n => { for (let i=0;i<n;i++) simTick(); };
+  // 1 drag orbits, full turn possible (no azimuth limit)
+  fly = null; const az0 = CAM.az; pe('pointerdown', cx, cy); for (let i=1;i<=50;i++) pe('pointermove', cx + i*21, cy); pe('pointerup', cx+1050, cy);
+  ok(`drag 1050 px → azimuth +${((CAM.az-az0)*180/Math.PI).toFixed(0)}° (expect ≈361°)`, Math.abs((CAM.az-az0) - 1050*0.006) < 1e-9 && CAM.az-az0 > 2*Math.PI);
+  CAM.az = az0; applyCam();
+  // 2 wheel zoom to pointer: the picked point stays under the cursor
+  const px = cx + 120, py = cy + 40, h0 = pick({ clientX:px, clientY:py }); const d0 = CAM.dist;
+  canvas.dispatchEvent(new WheelEvent('wheel', { clientX:px, clientY:py, deltaY:-200, bubbles:true, cancelable:true })); applyCam();
+  if (h0) { const v = h0.point.clone().project(camera); const sx = r.left + (v.x+1)/2*r.width, sy = r.top + (1-v.y)/2*r.height;
+    ok(`wheel zoom ${d0.toFixed(2)}→${CAM.dist.toFixed(2)} m, point drift ${Math.hypot(sx-px, sy-py).toFixed(2)} px`, CAM.dist < d0 && Math.hypot(sx-px, sy-py) < 0.5); }
+  else ok('wheel zoom: no surface under test pointer', false);
+  Object.assign(CAM, { az:HOME.az, el:HOME.el, dist:HOME.dist }); CAM.target.copy(HOME.target); applyCam();
+  // 3 arrow keys orbit only from the canvas (L11); on the slider they move the pedal (fresh press: 0 then value)
+  const azA = CAM.az; canvas.dispatchEvent(new KeyboardEvent('keydown', { key:'ArrowRight', bubbles:true })); const dCanvas = CAM.az - azA;
+  const azB = CAM.az; acc.dispatchEvent(new KeyboardEvent('keydown', { key:'ArrowUp', bubbles:true })); const dAcc = CAM.az - azB; ticks(1); const pSl = S.p;
+  ok(`arrows: canvas Δaz ${(dCanvas*180/Math.PI).toFixed(1)}°; on accelerator Δaz ${dAcc}, pedal ${Math.round(pSl*100)} % after one tick`, Math.abs(dCanvas - rad(5)) < 1e-9 && dAcc === 0 && Math.abs(pSl - 0.05) < 1e-9);
+  acc.dispatchEvent(new KeyboardEvent('keydown', { key:'Home', bubbles:true })); ticks(1);
+  const kd = k => dispatchEvent(new KeyboardEvent('keydown', { key:k })), ku = k => dispatchEvent(new KeyboardEvent('keyup', { key:k }));
+  // 4 D-a: a W press and release inside one frame (no tick between) still reaches the core: p > 0 for exactly one tick
+  kd('w'); ku('w'); ticks(1); const pTap = S.p; ticks(1); const pTap2 = S.p; ticks(200);
+  ok(`W press+release in one frame: tick 1 p=${pTap.toFixed(4)} (= dt/0.15), tick 2 p=${pTap2.toFixed(4)} (ramping down)`, Math.abs(pTap - DT/0.15) < 1e-12 && pTap2 < pTap && S.p === 0);
+  // 5 release_all implied by focus_lost: held W stays off until re-pressed; auto-repeat is not an edge
+  kd('w'); ticks(200); const pHeld = S.p;
+  submit('focus_lost'); ticks(1); const pRel = S.p;
+  dispatchEvent(new KeyboardEvent('keydown', { key:'w', repeat:true })); ticks(200); const pAfter = S.p;
+  ku('w'); kd('w'); ticks(200); const pRe = S.p; ku('w'); ticks(300);
+  ok(`W held p=${pHeld.toFixed(2)}; focus_lost tick p=${pRel}; held + auto-repeat 0.2 s p=${pAfter}; fresh press p=${pRe.toFixed(2)}`, pHeld === 1 && pRel === 0 && pAfter === 0 && pRe === 1);
+  // 6 analog after release: ignored until a value < 0.05; that value is applied; peak hold inside a tick
+  submit('analog', 0.6); ticks(1); submit('release_all'); ticks(1); submit('analog', 0.6); ticks(1); const a1 = S.p;
+  submit('analog', 0.03); submit('analog', 0.6); ticks(1); const a2 = S.p; ticks(1); const a3 = S.p;
+  submit('analog', 0.2); submit('analog', 0.9); submit('analog', 0.4); ticks(1); const pk = S.p; ticks(1); const lastv = S.p; submit('analog', 0); ticks(1);
+  ok(`analog: after release at 0.6 p=${a1}; dip 0.03 then 0.6 → tick p=${a2} (peak), next p=${a3}; 0.2/0.9/0.4 in one tick → p=${pk}, next tick p=${lastv}`, a1 === 0 && a2 === 0.6 && a3 === 0.6 && pk === 0.9 && lastv === 0.4);
+  // 7 L8 and D-b: cycle message only after the check; Δ persists across pause; next valve event = advance_until_angle
+  setPaused(true); $('stepInc').value = '10'; step(); const m10 = S.cycleMsg; const dKeep = S.stepSize;
+  S.paused = false; setPaused(true); const dAfterPause = S.stepSize, nAfterPause = S.stepN;
+  $('stepInc').value = '720'; step(); const m720 = S.cycleMsg;
+  $('stepInc').value = 'event'; step(); const evOk = S.stepN === 0 && S.thBase === S.thStar && S.stepSize === 720 && S.theta >= S.thStar;
+  ok(`cycle msg after 10°: "${m10 || '(none)'}", after 720°: "${m720.slice(0, 28)}…"; Δ after pause ${dAfterPause}° (n=${nAfterPause}); next event: θ*=base, n=0, Δ kept`, m10 === '' && m720.startsWith('Cycle complete') && dKeep === 10 && dAfterPause === 10 && nAfterPause === 0 && evOk);
+  // 8 stopped crank refuses a step and changes nothing
+  const rpm0 = S.rpm, th0 = S.thStar, b0 = S.thBase, n0 = S.stepN; S.rpm = 0; $('stepInc').value = '10'; step();
+  ok(`crank stopped: θ*, base, n unchanged (${S.thStar === th0 && S.thBase === b0 && S.stepN === n0})`, S.thStar === th0 && S.thBase === b0 && S.stepN === n0);
+  S.rpm = rpm0; setPaused(false); S.paused = true;
+  // 10 C2.13 (a), R4b D-e: W held, window loses focus (blur twice = one focus_lost), W released while unfocused (no keyup
+  // delivered), focus returns. The adapter's own key-up keeps the core in step: auto-repeat stays off, a fresh press works.
+  focused = true; kd('w'); ticks(200); const fHeld = S.p;
+  dispatchEvent(new Event('blur')); dispatchEvent(new Event('blur'));
+  const nLost = Q.filter(c => c.ch === 'focus_lost').length, keyUp = Q.some(c => c.ch === 'key_w' && c.val === false);
+  ticks(1); const fLost = S.p;
+  dispatchEvent(new Event('focus')); dispatchEvent(new KeyboardEvent('keydown', { key:'w', repeat:true })); ticks(200); const fBack = S.p;
+  kd('w'); ticks(200); const fRe = S.p; ku('w'); ticks(300);
+  ok(`focus loss with W held: p=${fHeld.toFixed(2)}; ${nLost} focus_lost for 2 blurs, adapter key-up ${keyUp}; p=${fLost}; on return + auto-repeat p=${fBack}; fresh press p=${fRe.toFixed(2)}`, fHeld === 1 && nLost === 1 && keyUp && fLost === 0 && fBack === 0 && fRe === 1);
+  // 11 C2.13 (b), R4b D-f: slow RT release (0.0004 per poll, below the 0.001 step) is still followed, and ends at an exact 0.
+  // Then C2.16: after device_disconnected the adapter submits no analog value; on reconnect with RT still held the pedal stays 0
+  // until RT drops below 0.05 and is pressed again.
+  const fakePad = v => ({ connected:true, axes:[0,0,0,0], buttons: Array.from({ length:16 }, (_, i) => ({ pressed:false, value: i === 7 ? v : 0 })) });
+  submit('analog', 0); ticks(1);   // re-arm: test 10's focus_lost left the analog source latched off (correctly)
+  rtSubmitted = 0; let v = 0.8; pollPad(fakePad(v)); ticks(1); const r0 = S.p; let maxErr = 0, nPoll = 0;
+  while (v > 0) { v = Math.max(0, +(v - 0.0004).toFixed(6)); pollPad(fakePad(v)); ticks(1); nPoll++; maxErr = Math.max(maxErr, Math.abs(S.p - (v < RT_REST ? 0 : v))); }
+  const rEnd = S.p, subEnd = rtSubmitted;
+  pollPad(fakePad(0.5)); ticks(1); const dOn = S.p;
+  const qBefore = Q.length; dispatchEvent(new Event('gamepaddisconnected'));
+  const dAnalog = Q.slice(qBefore).filter(c => c.ch === 'analog').length; ticks(1); const dOff = S.p, dSub = rtSubmitted;
+  pollPad(fakePad(0.5)); ticks(1); const dRe = S.p; pollPad(fakePad(0.6)); ticks(1); const dRe2 = S.p;   // held through reconnect: stays 0
+  pollPad(fakePad(0.03)); ticks(1); const dDip = S.p; pollPad(fakePad(0.5)); ticks(1); const dPress = S.p; pollPad(fakePad(0)); ticks(1);
+  ok(`slow RT release 0.8→0 over ${nPoll} polls: max lag ${maxErr.toFixed(4)}, end p=${rEnd}, last submitted ${subEnd}; disconnect at 0.5: ${dAnalog} analog submitted, p=${dOff}; reconnect held 0.5/0.6 → p=${dRe}/${dRe2}; dip 0.03 → p=${dDip}; press 0.5 → p=${dPress}`, r0 === 0.8 && maxErr <= RT_STEP + 1e-9 && rEnd === 0 && subEnd === 0 && dOn === 0.5 && dAnalog === 0 && dOff === 0 && dSub === 0 && dRe === 0 && dRe2 === 0 && dDip === 0.03 && dPress === 0.5);
+  setPaused(false);
+  // 9 literal comparison: the mockup's valve-event and idle constants equal the spec values (not a computed check)
+  ok(`constants equal spec literals: IVO ${VALVES.in.open} IVC ${VALVES.in.open+VALVES.in.dur} EVO ${VALVES.ex.open} EVC ${mod(VALVES.ex.open+VALVES.ex.dur,720)} spark ${SPARK} idle ${IDLE}`, VALVES.in.open===357 && VALVES.in.open+VALVES.in.dur===597 && VALVES.ex.open===121 && VALVES.ex.open+VALVES.ex.dur===357 && SPARK===700 && IDLE===950);
+  S.paused = wasPaused;
+  const pass = out.every(l => l.startsWith('PASS'));
+  document.title = (pass ? 'SELFTEST PASS ' : 'SELFTEST FAIL ') + out.length;
+  const box = document.createElement('pre'); box.id = 'selftest'; box.textContent = out.join('\n');
+  box.style.cssText = 'position:fixed;left:200px;top:110px;z-index:60;background:#0E0F11;border:1px solid #3a3e43;padding:10px;font-size:13px;color:#ECE9E2;white-space:pre-wrap;max-width:1000px';
+  document.body.appendChild(box);
+}, 300);
+window.__mockReady = true;
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

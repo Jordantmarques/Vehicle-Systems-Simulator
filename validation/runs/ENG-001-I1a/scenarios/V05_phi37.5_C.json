@@ -1,0 +1,28 @@
+{
+  "package": "C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/core/tests/packages/prescribed",
+  "dt": 0.001,
+  "ops": [
+    {
+      "op": "pause"
+    },
+    {
+      "log": "each",
+      "deg": 37.5,
+      "op": "step_angle",
+      "repeat": 1
+    },
+    {
+      "op": "kin"
+    },
+    {
+      "log": "each",
+      "deg": 10,
+      "op": "step_angle",
+      "repeat": 72
+    },
+    {
+      "op": "kin"
+    }
+  ],
+  "initial_state": "prescribed"
+}

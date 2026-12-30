@@ -1,0 +1,10 @@
+Euler n_sub= 1  max|ω err|=4.561e-01 rad/s  max|θ err|=9.123e-02 rad
+Euler n_sub= 8  max|ω err|=5.688e-02 rad/s  max|θ err|=1.138e-02 rad
+Euler n_sub=15  max|ω err|=3.033e-02 rad/s  max|θ err|=6.066e-03 rad
+RK2   n_sub= 1  max|ω err|=7.610e-04 rad/s  max|θ err|=1.522e-04 rad
+RK2   n_sub= 8  max|ω err|=1.185e-05 rad/s  max|θ err|=2.370e-06 rad
+RK2   n_sub=15  max|ω err|=3.370e-06 rad/s  max|θ err|=6.741e-07 rad
+RK4   n_sub= 1  max|ω err|=9.514e-10 rad/s  max|θ err|=3.290e-10 rad
+RK4   n_sub= 8  max|ω err|=1.734e-12 rad/s  max|θ err|=4.227e-10 rad
+RK4   n_sub=15  max|ω err|=4.448e-12 rad/s  max|θ err|=3.802e-10 rad
+Thresholds (V-12 a): ω 6.94e-3 rad/s (1e-5·ω_ref, ω_ref = 694.25 rad/s); θ 1.0e-3 rad

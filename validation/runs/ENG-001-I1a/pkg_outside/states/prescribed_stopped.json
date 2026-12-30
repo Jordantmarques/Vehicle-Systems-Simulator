@@ -1,0 +1,13 @@
+{
+  "format": "vss.state",
+  "format_version": "0.1.0",
+  "id": "prescribed_stopped",
+  "description": "FX-PRESCRIBED-STOPPED: identical to FX-PRESCRIBED except omega = 0 at tick 0 (V-05 j1).",
+  "hash_layout": 1,
+  "tick": 0,
+  "theta": { "rev": 0, "frac": 0.0 },
+  "omega": 0.0,
+  "ignition": "run",
+  "pedals": { "key_raw": false, "key_down": false, "ramp": 0.0, "deferred_release": 0, "analog_applied": 0.0, "analog_carry": 0.0, "analog_latched": false, "key_latched": false },
+  "rng_state": 0
+}

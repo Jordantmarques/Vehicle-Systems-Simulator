@@ -44,3 +44,18 @@ Append the date, task ID, decision, reason, affected packages, evidence, compati
 - Decision: the user approved the cleaned car body (art/review/ENG-001_r34_clean_*.png; art/export/bnr34_body.glb from ENG-001-M3) for the Godot app: real dimensions, NISMO S-tune look, Bayside Blue, no badges, stand-in interior, hinged doors/hood/trunk, three LODs.
 - Known gaps accepted for now: empty engine bay visible through grilles, box interior, no wheel-well liners or underbody, oversized NISMO wheels (visual only; physics uses 245/40ZR18).
 - Next noticeable art (RB26DETT engine and bay) needs its own user approval.
+
+## 2026-12-30 | RB26DETT engine visual concept (D5) — User approved
+
+- Concept images design/concept/D5_01…04, doc design/ENG-001_engine_visual.md (manifest ENG-001-D5).
+- Default view: in the car with the body see-through (approved D2 flow); hood open is an extra view option.
+- Materials: realistic by default, with a "Schematic" toggle showing data colours (intake teal, exhaust copper, manifold pressure, flow particles).
+- Cutaway: six-bore section at engine level; clicking a cylinder opens the approved single-cylinder inspector.
+- Fast motion: motion smear plus a "too fast to follow" hint; turbo wheels spin, labelled ILLUSTRATIVE; both off under reduced motion.
+- Open (not a user choice yet): intake side pending a citable source (designer's Q4 option c).
+
+## 2026-12-30 | Engine sound in ENG-001 — User approved
+
+- The user requires vehicle sound. Decision: engine sound is part of ENG-001 (the I2 app), not deferred to M3.
+- Method: synthesized live from the simulation state (per-cylinder firing/exhaust/intake events, rpm, load, boost, limiter cuts, starter), so it stays in sync in real time, slow motion and stepping. No game rips or paid packs; turbo sound labelled illustrative like the turbo spin. Mute control required.
+- The sound concept (what is heard in each mode, how it behaves when slowed or paused, volume/mute UI) comes back to the user for approval before it is final.

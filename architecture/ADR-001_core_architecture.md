@@ -1,14 +1,21 @@
 # ADR-001 | Core architecture, signal contract and timing
 
-- Task: ENG-001-A6. Owner: systems_architect (session vss-design). **Revision 6, 2026-12-30**, supersedes rev 5 (passed recheck R3d with lows; committed in 0.1.0, b11dcc8). Status: proposed, awaiting recheck by vss-review.
+- Task: ENG-001-A7. Owner: systems_architect (session vss-design). **Revision 7, 2026-12-30**, supersedes rev 6 (passed review R3e; committed in 0.1.2, b423bb4). Status: proposed, awaiting review by vss-review.
 - Inputs:
   - contract project/changes/ENG-001.contract.md **C2.18**. The contract is normative where it is more specific than this ADR.
   - review record project/changes/ENG-001.reviews.md (R1, R3, R3v, R4v, C2.8 recheck, R3b, R3c, R3d);
-  - engineering/ENG-001_engine_spec.md **rev 6** (§4, §5);
-  - data/BNR34.engine.params.json rev 2026-12-30.6.
+  - engineering/ENG-001_engine_spec.md **rev 7** (§4, §5);
+  - data/BNR34.engine.params.json rev 2026-12-30.7.
 - Stack: bound by contract §1 (C++20 `vss_core`, MSVC `/fp:precise`, Godot 4.8.stable GDExtension front end built against godot-cpp 10.0.1-stable, commit 7d69bf214ce5f4bd2a75ce9047f606bdd536e679, submodule third_party/godot-cpp (contract C2.11); in-process for ENG-001). This ADR stays language-neutral where the contract does not bind it.
 
 ## 0. Changes
+
+### Revision 7 (engineering rev 7, I1b finding F-1)
+
+| Finding | Change | Section |
+|---|---|---|
+| I1b F-1 (engineering rev 7 §4.4) | `ecu.basic_ice@1` requires the new parameter `idle_bypass_area_min` (A_min = 1.0e-5 m², params rev 2026-12-30.7). The loader refuses a package unless A_min < idle_bypass_area_base < idle_bypass_area_max. | §3 |
+| Same | The `ecu.idle_area` range becomes A_min…A_idle,max. The idle PI gains clamping anti-windup (engineering rev 7 §4.4). The component, its reads and writes, the read order and the hash layout are unchanged: I_idle is still hash row 5, binary64. Old recordings are refused by the existing package-hash check (§11), because the parameter file changes. | §4 |
 
 ### Revision 6 (recheck R3d lows; contract C2.18; lead and validation items)
 
@@ -140,7 +147,7 @@ H1 substep scheme; θ* stepping; input semantics; hash list; single-writer check
     - combustion: fuel_lhv, afr_*, indicated_efficiency_*, fmep_coeffs, friction_fade_rpm, volumetric_eff_table;
     - turbo: turbo_* and boost_limit_wastegate;
     - other: starter_torque, starter_cutout_rpm, plenum_pressure_floor.
-  - `ecu.basic_ice@1`: idle_speed_target, idle_pi_gains, idle_bypass_area_base, idle_bypass_area_max, idle_active_pedal_max, **idle_pi_stall_rpm** (params rev 2026-12-30.6, engineering rev 6 §4.4), rev_limit_fuel_cut, rev_limit_hysteresis.
+  - `ecu.basic_ice@1`: idle_speed_target, idle_pi_gains, idle_bypass_area_base, idle_bypass_area_max, **idle_bypass_area_min** (params rev 2026-12-30.7, engineering rev 7 §4.4; load-time check A_min < A0 < A_idle,max), idle_active_pedal_max, **idle_pi_stall_rpm** (params rev 2026-12-30.6, engineering rev 6 §4.4), rev_limit_fuel_cut, rev_limit_hysteresis.
   - `dyno.absorber@1`: none from the vehicle file. Its core constants come from engineering rev 3 §4.5 (K_p = 21.6 N·m/(rad/s), K_i = 720 N·m/(rad/s·s), T_max = 600 N·m, constant_torque ramp 0.2 s) and are recorded in the package version.
   - `controls.pedals@1` and `vehicle.static_stub@1`: none. Ramp times are core constants (contract §3.2).
   - `ice.prescribed_speed@0` (test only): its constants are in the test package (ω_idle = 94.25 rad/s, k = 600 rad/s, τ = 0.2 s; contract §5).
@@ -164,7 +171,7 @@ H1 substep scheme; θ* stepping; input semantics; hash list; single-writer check
 | `in.dyno_mode`, `in.dyno_setpoint` | core.input | dyno | enum; N·m or rpm | ≥ 0 | event | yes |
 | `driver.accelerator` (p) | pedals | engine, ecu, UI | 1 | 0…1 | tick | yes |
 | `driver.ignition` | pedals | engine, ecu, UI | enum | off / start / run | event | yes |
-| `ecu.idle_area` | ecu | engine | m² | 0…A_idle,max | tick | yes (via I_idle) |
+| `ecu.idle_area` | ecu | engine | m² | A_min…A_idle,max (rev 7) | tick | yes (via I_idle) |
 | `ecu.fuel_cut` | ecu | engine, UI | bool | ignition off or limiter | tick | yes |
 | `ecu.limiter_active` | ecu | UI (warning) | bool | | event | yes |
 | `ecu.idle_active` | ecu | UI | bool | | event | derived |

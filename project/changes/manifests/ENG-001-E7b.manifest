@@ -1,0 +1,4 @@
+0f50e5cca0d70fae53a07b0430e442f1dbfc6d530d30178adf656f478a431efd  data/BNR34.engine.params.json  26718
+c93c3dd003ab3ae1a10132dfaea6877dfd488c491ec082e836d6a05cbec9abf3  engineering/ENG-001_engine_spec.md  54907
+3dd56a9371a55be615ee133d3df7391d2d42e3faefd3f53821e1193e98c9a3d5  engineering/calc/ENG-001_idle_overrun.out.txt  7096
+1924a98f90279da8d840a13eb1ef31f92409a51f14f9fe1ae053646139f2a070  engineering/calc/ENG-001_idle_overrun.ps1  13742

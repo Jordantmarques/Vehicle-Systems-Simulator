@@ -1,13 +1,27 @@
 # ENG-001-E | RB26DETT engine: physics specification (reduced order)
 
-- Owner: vehicle_engineer (session vss-design). **Revision 6 (2026-12-30.6)**, supersedes rev 5 (passed recheck R3d with lows; committed in 0.1.0, b11dcc8). Rev 6 closes the R3d lows and adds contract C2.18. Rev 6 is not yet re-reviewed.
+- Owner: vehicle_engineer (session vss-design). **Revision 7 (2026-12-30.7)**, supersedes rev 6 (passed review R3e; committed in 0.1.2, b423bb4). Rev 7 fixes I1b finding F-1 (idle PI closes the bypass on overrun; plenum_floor fault after ignition off). Rev 7 is not yet reviewed. Amended in place by E7b (text only, see §0).
 - Vehicle pin: 2000 Nissan Skyline GT-R V·spec II, BNR34 road car, Japanese market, RB26DETT.
-- Parameter record: `data/BNR34.engine.params.json` rev 2026-12-30.6 (adds `idle_pi_stall_rpm`). Every value's status, sources, source quality and uncertainty live there. This document gives the equations.
+- Parameter record: `data/BNR34.engine.params.json` rev 2026-12-30.7 (adds `idle_bypass_area_min`). Every value's status, sources, source quality and uncertainty live there. This document gives the equations.
 - Calculators (independent of the implementation):
   - `engineering/calc/ENG-001_steady_state.ps1`, output in `ENG-001_steady_state.out.txt`; reproduce with `pwsh -File engineering/calc/ENG-001_steady_state.ps1 -Tune`.
   - `engineering/calc/ENG-001_dyno_pi.ps1` (rev 4: dyno PI sizing, anti-windup and setpoint steps), output in `ENG-001_dyno_pi.out.txt`, which holds four runs (default, `-J 0.10`, `-J 0.30`, `-NoAW`; the setpoint-step section always runs with anti-windup on).
+  - `engineering/calc/ENG-001_idle_overrun.ps1` (rev 7: full transient model, dt = 1 ms, 8 RK4 substeps; idle PI on overrun and ignition off, rev 6 against rev 7, ablations, A_min sweep, and a tick-by-tick cross-check against the I1b build traces when they are present), output in `ENG-001_idle_overrun.out.txt`; reproduce with `pwsh -File engineering/calc/ENG-001_idle_overrun.ps1`.
 
-## 0. Changes in revision 6 (recheck R3d lows; contract C2.18)
+## 0. Changes in revision 7 (I1b finding F-1)
+
+| Finding | Change | Section |
+|---|---|---|
+| I1b F-1 (vss-build; lead, priority) | On overrun into the idle band the PI shut the bypass: K_p·e alone (2.0e-7 × −500 = −1.0e-4 m²) exceeds A0 = 1.87e-5 m², and the integrator then wound to −A0 in about 0.1 s. With the throttle shut, A_eff = 0. Ignition off then froze A_idle at 0 and the cylinders pumped the plenum below 1 kPa (fault at tick 4,090, 767 rpm). Every ordinary overrun dipped to about 1.5 kPa and undershot to about 765 rpm. Rev 6's wind-up analysis covered cranking only. | §4.4 |
+| Fix, part 1 | A_idle has a lower bound **A_min = `idle_bypass_area_min` = 1.0e-5 m²** (new data parameter, estimated), standing for closed-throttle leakage plus the bypass valve's minimum opening. It applies in every case: active, inactive, frozen, stall rule. | §4.4, data/ |
+| Fix, part 2 | **Clamping anti-windup**, the same rule as the dyno PI: I_idle does not integrate while the output is saturated in the direction of the error. The integrator range becomes [A_min − A0, A_idle,max − A0]. | §4.4 |
+| Ignition off | No new rule: with A_min the frozen bypass can no longer be shut, and every ignition-off case coasts to 0 rpm without a fault. Two further rules (no integration above N_target + 200 rpm; I_idle := 0 at ignition off) were proposed to vss-build and tested; they change no result in any case (calculator, rule rev7+band+ign0), so they are **not** adopted. | §4.4 |
+| Hand-back | With anti-windup, the first tick at N ≥ N_stall is saturated high (A0 + K_p·e > A_idle,max with e > 0), so I_idle stays **0** there (rev 6: 2.6e-7 m²). A_idle = A_idle,max as before. | §4.4 |
+| Evidence | New calculator; it reproduces the I1b build traces exactly under the rev-6 rule. Results table in §4.4. | §4.4, calc/ |
+| Reference case | D7 added: the F-1 sequence. | §7 |
+| E7b (text only; no equation, parameter or number of the model changes) | §4.4: the rev-6 968 rpm query is closed. It was a run-phase peak, not a model difference. The I1b freeze 2 rev-7 build results are cited as matching the calculator. | §4.4 |
+
+## 0.6 Changes in revision 6 (recheck R3d lows; contract C2.18)
 
 | Finding | Change | Section |
 |---|---|---|
@@ -155,7 +169,7 @@ Constants: R = 287 J/(kg·K), γ = 1.4, T_c = 313 K, V_m = 2.5 L, √(R·T_c) = 
 
 **Cylinder flow.** m_cyc = η_v(N)·p_m·V_d/(R·T_c) [kg of air per 720° per engine]; ṁ_cyl = m_cyc·ω/(4π). η_v(N) is interpolated **linearly in rpm** between the table knots and held constant outside [600, 8,000] rpm (rev 5 confirms the C2.15 default).
 
-**Plenum.** dp_m/dt = (R·T_c/V_m)·(ṁ_thr − ṁ_cyl). Safety floor p_m ≥ 1 kPa (`plenum_pressure_floor`). It should not be reached: overrun p_m at 8,000 rpm with the base bypass is ≈ 3.4 kPa. If any right-hand-side evaluation sees p_m < floor, the model is outside its domain. Then, per ADR-001 rev 3 §5.1 (R3 E-c): the tick is rejected, the state stays at the end of the previous tick, `sim.fault` = `plenum_floor` is set, and the run stops. p_m is never silently clamped to the floor.
+**Plenum.** dp_m/dt = (R·T_c/V_m)·(ṁ_thr − ṁ_cyl). Safety floor p_m ≥ 1 kPa (`plenum_pressure_floor`). It should not be reached: overrun p_m at 8,000 rpm with the base bypass is ≈ 3.4 kPa, and from rev 7 the idle bypass never closes below A_min (§4.4), so the plenum is never sealed. If any right-hand-side evaluation sees p_m < floor, the model is outside its domain. Then, per ADR-001 rev 3 §5.1 (R3 E-c): the tick is rejected, the state stays at the end of the previous tick, `sim.fault` = `plenum_floor` is set, and the run stops. p_m is never silently clamped to the floor.
 
 **Boost (lumped turbos).** dp_b/dt = (p_b,ss − p_b)/τ_t
 - p_b,ss = p_amb + Δp_wg · min(1, (ṁ_cyl/ṁ_ref)²), Δp_wg = 0.69 bar, ṁ_ref = 0.122 kg/s.
@@ -185,14 +199,61 @@ Constants: R = 287 J/(kg·K), γ = 1.4, T_c = 313 K, V_m = 2.5 L, √(R·T_c) = 
     - A slow restart, for example 0.25 s under a weak start or a load, would wind up about **80 %** (the slowest crossing in the reviewer's model, 216 ms, gives 68 %).
     - Rev 5's "about half its range in 0.2–0.3 s" was wrong and is withdrawn. The reason to apply the rule in start as well is the slow restart; for a nominal crank the effect is small.
   - **Review evidence (R3d, independent model)**: the unloaded net torque is +30 … +153 N·m over 100–600 rpm, so cranking crosses 300 rpm once (30–216 ms). Overrun from 8,000 rpm never drops below 718 rpm. The switch cannot chatter: the bypass area acts only through dp_m/dt, and under external load there is at most one step of frozen I. **No hysteresis is needed in I1b**; recheck when a drivetrain load arrives.
-  - **Hand-back on restart**: start cranks the engine through N_stall. The first tick with N ≥ N_stall starts with I_idle = 0. With the update-then-use order of the "Active" line below:
-    - the end-of-tick I_idle = K_i·e·dt (rev 6, R3d E-low-3) = 4.0e-7 × 650 × 1e-3 = **2.6e-7 m²** at N = 300 (e = 650 rpm);
-    - A_idle = clamp(A0 + K_p·e + I_idle, 0, A_idle,max) = A_idle,max, because K_p·e = 2.0e-7 × 650 = 1.3e-4 m². The bypass starts fully open and closes as N approaches 950 rpm, while I_idle builds from there.
+  - **Hand-back on restart (rev 7)**: start cranks the engine through N_stall. The first tick with N ≥ N_stall starts with I_idle = 0. At N = 300 rpm (e = 650 rpm), the unsaturated demand is u = A0 + K_p·e + I_idle = 1.87e-5 + 1.3e-4 = 1.49e-4 m², which is above A_idle,max with e > 0. So the anti-windup rule below holds I_idle at **0** on that tick, and A_idle = A_idle,max.
+    - The bypass starts fully open and closes as N approaches 950 rpm. I_idle starts integrating once u drops below A_idle,max, which is above 443.5 rpm (e < (A_idle,max − A0)/K_p = 506.5 rpm).
+    - Rev 6 gave an end-of-tick I_idle = K_i·e·dt = 2.6e-7 m² here (R3d E-low-3). Rev 7 replaces that.
+    - Calculator (rule rev7, engine_off with 1.5 s in start, then run): hand-back at tick 31 (start-of-tick N = 304.5 rpm) with I_idle = 0 and A_idle = 1.2e-4 m². The speed peaks at 1,402 rpm (rev 6 rule: 1,356 rpm), stays below N_target + 500, and settles at 950.000 rpm with p_m 26.129 kPa and p_b 101.412 kPa, the same as rev 6.
   - The starter still adds T_start below 400 rpm, and the driver moves ignition to run.
-  - Integrated evidence (vss-build, I1b, engine_off, 1.5 s in start, then run): I_idle stays exactly 0 while cranking below 300 rpm, and A_idle = A_max at hand-back. Speed peaks at 968 rpm and settles at 950.000 rpm with p_m 26.129 kPa and p_b 101.412 kPa.
-- **Other inactive cases** (α ≥ 0.02, dyno mode ≠ none, N ≥ N_target + 500 rpm, engine_on false), when N ≥ N_stall or ignition = off: I_idle frozen, A_idle = clamp(A0 + I_idle, 0, A_idle,max).
-- Active: e = N_target − N; I_idle ← clamp(I_idle + K_i·e·dt, −A0, A_idle,max − A0); A_idle = clamp(A0 + K_p·e + I_idle, 0, A_idle,max).
-- N_target = 950 rpm; A0 = 1.87e-5 m² (steady bypass at 950 rpm); A_idle,max = 1.2e-4 m²; updated once per tick, zero-order hold.
+  - Integrated evidence (vss-build, I1b, rev 6 rule; engine_off, 1.5 s in start, then run): I_idle stays exactly 0 while cranking below 300 rpm, and A_idle = A_max at hand-back. It settles at 950.000 rpm with p_m 26.129 kPa and p_b 101.412 kPa. The 968 rpm peak vss-build reported for rev 6 is the run-phase peak, measured from t = 1.5 s. Over the whole run, start included, the calculator's rev-6 peak is 1,356 rpm. Under rev 7 (vss-build, I1b freeze 2, 2026-12-30), the run-phase peak is 970.4 rpm. The whole-run peak is 1,402.30 rpm at tick 306, during start, and agrees with the calculator's 1,402.2 rpm. The query is closed.
+- **Other inactive cases** (α ≥ 0.02, dyno mode ≠ none, N ≥ N_target + 500 rpm, engine_on false), when N ≥ N_stall or ignition = off: I_idle frozen, A_idle = clamp(A0 + I_idle, A_min, A_idle,max).
+- **Active (rev 7)**: e = N_target − N; u = A0 + K_p·e + I_idle (with I_idle from the previous tick).
+  - **Anti-windup (clamping, conditional integration; same form as the dyno PI, §4.5)**: if (u ≥ A_idle,max and e > 0) or (u ≤ A_min and e < 0), then I_idle is held. Otherwise I_idle ← clamp(I_idle + K_i·e·dt, A_min − A0, A_idle,max − A0).
+  - A_idle = clamp(A0 + K_p·e + I_idle, A_min, A_idle,max), with the updated I_idle.
+  - Rev 6 had I_idle ← clamp(I_idle + K_i·e·dt, −A0, A_idle,max − A0) without the hold, and a lower bound of 0 on A_idle.
+- N_target = 950 rpm; A0 = 1.87e-5 m² (steady bypass at 950 rpm); **A_min = 1.0e-5 m²** (`idle_bypass_area_min`, rev 7); A_idle,max = 1.2e-4 m²; updated once per tick, zero-order hold. The stall rule's A_idle = A0 and `--freeze-idle-pi` are unchanged. A_min < A0 < A_idle,max is a load-time check on the parameter file.
+- **Why A_min, and its value (rev 7, F-1).**
+  - Physics: a real RB26 never seals the plenum. The closed throttle plates leak, and the idle-air bypass has a minimum opening. Neither value is in any read source, so A_min is **estimated**: a design choice sized with the calculator below. No source for a throttle leakage area was searched in E7.
+  - On overrun the P term saturates: with K_p·e below A_min − A0, A_idle = A_min, and the anti-windup holds I_idle, so the bypass reopens smoothly as N falls toward 950 rpm. This behaves like an IAC dashpot, without modelling one.
+  - Quasi-steady plenum pressure with the throttle shut is p_m ≈ 26.1 kPa × (A_idle/A0) × (950 · η_v(950))/(N · η_v(N)). That gives about 8.6 kPa at the band edge (1,450 rpm) with A_min, and 3.4 kPa at 8,000 rpm with A0.
+  - Sizing sweep, rule rev7, cases F1, F1-noOff, D1, D2 and D3:
+
+    | A_min [m²] | A_min/A0 | Idle N, p_m | Worst min p_m | Faults | Lowest rpm while running (undershoot) | Latest return to 950 ± 50 |
+    |---|---|---|---|---|---|---|
+    | 4.0e-6 | 0.21 | 950.00, 26.13 kPa | 5.50 kPa (D1) | 0 | 862 | 6.857 s |
+    | 6.0e-6 | 0.32 | 950.00, 26.13 | 5.64 (D2) | 0 | 871 | 6.872 s |
+    | 8.0e-6 | 0.43 | 950.00, 26.13 | 5.64 (D2) | 0 | 880 | 6.885 s |
+    | **1.0e-5** | **0.53** | 950.00, 26.13 | **5.64 (D2)** | 0 | **889** | **6.500 s** |
+    | 1.2e-5 | 0.64 | 950.00, 26.13 | 5.64 (D2) | 0 | 900 | 6.553 s |
+    | 1.4e-5 | 0.75 | 950.00, 26.13 | 5.64 (D2) | 0 | 911 | 6.632 s |
+
+  - Above 6e-6 m², the worst plenum pressure is no longer set by A_min at all. It comes from the high-speed overrun after D2 and D3 (about 6,700 rpm, bypass frozen near A0, as in rev 6).
+  - A larger A_min cuts the undershoot but leaves the PI less downward authority (A0 − A_min). 1.0e-5 m² keeps 47 % of A0 downward and cuts the worst undershoot to about a third of rev 6 (61 rpm against 185 rpm).
+- **F-1 evidence (calculator, rev 7 against rev 6; all cases from idle_warm, A_min = 1.0e-5 m², J = 0.20 kg·m²).**
+
+  | Case | Rule | Fault | Min p_m | At rpm | Lowest rpm while running | Back within 950 ± 50 from |
+  |---|---|---|---|---|---|---|
+  | F1: cs 3,000 rpm + α 0.6 at 0.5 s, α 0 at 2.5 s, dyno none at 3.0 s, ignition off at 4.0 s | rev 6 | **plenum_floor, tick 4,090** | 1.00 kPa | 767 | — | — |
+  | | rev 7 | none; coasts to 0 rpm, p_m returns to 101.4 kPa | 9.46 kPa | 2,654 | — | — |
+  | F1 without ignition off | rev 6 | none | 1.58 kPa | 944 | 772 | 4.730 s |
+  | | rev 7 | none | 9.46 kPa | 2,654 | 898 | 4.267 s |
+  | D1: α 1 for 100 ms at 0.5 s | rev 6 | none | 1.51 kPa | 944 | 765 | 2.422 s |
+  | | rev 7 | none | 10.75 kPa | 1,204 | 889 | 1.956 s |
+  | D2: α 0.3 for 2 s at 0.5 s | rev 6 | none | 1.59 kPa | 944 | 773 | 6.112 s |
+  | | rev 7 | none | 5.64 kPa | 6,697 | 901 | 5.490 s |
+  | D3: α 1 from 0.5 to 3.5 s (limiter), release | rev 6 | none | 1.59 kPa | 944 | 774 | 7.121 s |
+  | | rev 7 | none | 5.67 kPa | 6,702 | 901 | 6.500 s |
+  | D3, then ignition off at 4.0 s | rev 7 | none; coasts to 0 rpm | 5.67 kPa | 6,702 | — | — |
+  | D5: ignition off at 3,000 rpm | rev 7 | none; coasts to 0 rpm | 10.83 kPa | 2,355 | — | — |
+  | Ignition off at idle | rev 7 | none; coasts to 0 rpm | 26.13 kPa | 950 | — | — |
+
+  - With rev 7, every case stays at least 5.6 times above the 1 kPa floor. D1 returns to 950 ± 50 rpm 1.36 s after the tap ends, inside its 3 s shape criterion.
+  - Ablation (same output file): A_min alone removes the fault but undershoots to 854–866 rpm. Anti-windup alone undershoots to 847–856 rpm, and the bypass still closes to 0, with a minimum p_m of 2.0–2.1 kPa. Both together give the rev-7 rows.
+  - Idle and calibration anchors are unchanged. Warm idle is 950.000 rpm with p_m 26.129 kPa under both rules, because A_idle = A0 + I_idle ≈ A0 > A_min there. C1 and C2 (WOT) are unaffected: the PI is inactive at α ≥ 0.02 and A_idle sits near A0, which is negligible against α·A_max. A0 is unchanged, because the steady-state calculator has no A_min term to change. λ_max and n_sub are unchanged, because A_idle,max is unchanged.
+  - **Cross-check against the implementation (rule rev6)**: the calculator matches vss-build's I1b traces (build/i1b/probe/, frozen build i1b-clean; not committed) tick by tick:
+    - D1 probe (tap at t = 0): 5,000 ticks, max |Δrpm| = 0.0000, max |Δp_m| = 0.00 Pa, max |ΔA_idle| = 6e-18 m²;
+    - F-1 reproduction: 4,089 accepted ticks, the same maximums (|ΔA_idle| = 1e-17 m²), and the fault on the next tick.
+    So the rev-7 numbers come from a model the build is known to match.
+  - **Rev-7 build (vss-build, I1b freeze 2, 2026-12-30)**: the rev-7 build matches the calculator on every case in the evidence table above, for minimum p_m, lowest speed and return time. No case faults, A_idle ≥ A_min on every tick, and idle_warm is unchanged (950.000 rpm, 26.129 kPa). Return times differ by up to 1 ms only because vss-build reports the end time of the last out-of-band tick.
 
 ### 4.5 Dynamometer load
 `none` (0) · `constant_torque` (T_set, ramped over 0.2 s, applied while ω > 0) · `constant_speed` (PI below) · `fan` (k_fan·ω², 392 N·m at 4,400 rpm by default). Absorb only: T_load ≥ 0, and T_load = 0 whenever ω = 0.
@@ -317,7 +378,7 @@ Each point lowers the observed convergence order of any one-step method when a t
 | 9 | Friction fade | N = 30 rpm | slope jump |
 | 10 | ω clamp | ω = 0, at any substep end | state reset |
 | 11 | Rev limiter | N = 8,000 (cut) / 7,850 (restore) | discrete switch with hysteresis |
-| 12 | Idle PI activation | α = 0.02; N = 300 rpm (low-speed reset, rev 5); N = N_target + 500 = 1,450 rpm; dyno mode change; ignition | discrete switch |
+| 12 | Idle PI activation | α = 0.02; N = 300 rpm (low-speed reset, rev 5); N = N_target + 500 = 1,450 rpm; dyno mode change; ignition. Rev 7: output clamps at A_min and A_idle,max, and the anti-windup hold switches on and off at those clamps | discrete switch (per tick, ZOH) |
 | 13 | Idle PI saturation | A_idle = 0 or A_idle,max; I_idle at its clamps | clamp |
 | 14 | Idle PI itself | every tick (ZOH) | discrete-time controller |
 | 15 | Dyno | constant_torque ramp ends (0.2 s); setpoint steps (any mode); constant_speed PI (ZOH), its output clamps 0/600 N·m and its integrator clamps and anti-windup switch (§4.5); T_load gated at ω = 0 | ramp end, ZOH, clamps |
@@ -342,14 +403,14 @@ Example to check: `fan` load with k_fan set for about 3,000 rpm at α = 0.05, st
 - **Mass storage upstream of the throttles** (p_b lag is not a mass balance, §4.2): transient airflow during spool and on throttle closing is approximate; reverse-flow mass is not returned upstream.
 - **Flow near p_m = p_b** follows the regularised linear law within 2 % of the pressure ratio, not isentropic flow.
 - **Pumping**: throttling loss only. There is no exhaust back-pressure or turbine work, so boosted pumping work is ignored (in the real engine it is usually a loss). The η_v calibration absorbs the error at the two anchors only.
-- **Overrun**: no deceleration fuel cut and no dashpot. Closed-throttle p_m at high rpm (≈ 3.4 kPa at 8,000 rpm) is lower than a real engine's, and T_ind on overrun stays small but positive.
+- **Overrun**: no deceleration fuel cut and no modelled dashpot. Closed-throttle p_m at high rpm (≈ 3.4 kPa at 8,000 rpm) is lower than a real engine's, and T_ind on overrun stays small but positive. From rev 7 the idle bypass never closes below A_min, an estimated leakage-plus-minimum area, and the anti-windup gives dashpot-like reopening; neither is Nissan's strategy.
 - Transient torque: no fuel film, ignition-timing or knock effects; turbo lag constants are guesses.
 - Torque curve between and beyond the two anchors (shape estimated).
 - Thermal state: fixed charge temperature; no coolant, oil or cold start.
 - Nissan ECU behaviour (idle, limiter, boost control): generic stand-ins only.
 - Valve lift profile, lash and the lift at which duration is quoted.
 
-## 7. Reference cases (for validation_engineer to adapt; not run)
+## 7. Reference cases (for validation_engineer to adapt; not run in the app. The calculator runs D1–D3, D5 and D7: §4.4)
 
 | ID | Kind | Setup | Expected | Tolerance |
 |---|---|---|---|---|
@@ -366,6 +427,7 @@ Example to check: `fan` load with k_fan set for about 3,000 rpm at α = 0.05, st
 | D4 | energy balance (L2) | any run, from t₀ to t₁ | see below | \|residual\| ≤ 1e-3 · max(\|ΔKE\|, J·ω_max²/2 · 1e-3) |
 | D5 | stop | ignition off at 3,000 rpm | ω reaches 0 without going negative; θ stops; θ never decreases at substep level (rev 3) | ω ≥ 0 and Δθ ≥ 0 at every substep end |
 | D6 | stiffness (new) | WOT snap from idle_warm, α 0 → 1 in one tick, no load | no oscillation in p_m between ticks (p_m − p_b keeps one sign once r > 0.98 is reached, except at most one sign change); no NaN | 0 violations |
+| D7 | overrun and ignition off (rev 7, I1b F-1) | idle_warm; at 0.5 s dyno constant_speed (mode first) with setpoint 3,000 rpm and α 0.6; α 0 at 2.5 s; dyno none at 3.0 s; ignition off at 4.0 s; run 12 s. Also the same without ignition off, and D1–D3 | no fault; p_m ≥ 5 kPa throughout (calculator: ≥ 9.46 kPa in D7, ≥ 5.64 kPa in D1–D3); A_idle ≥ A_min on every tick; with ignition off ω reaches 0; without it the engine returns to 950 ± 50 rpm (calculator: lowest 898 rpm) | p_m and A_idle: exact bounds; rpm: shape only |
 
 **D4 energy balance (L2).** ½J·(ω(t₁)² − ω(t₀)²) = W_ind − W_fric − W_pump − W_load + W_start − W_clamp
 - W_x = Σ_ticks ∫ T_x·ω dt, evaluated with the **same quadrature the integrator uses for ω**. With a Runge–Kutta scheme of stages s and weights b_s, run as n_sub substeps of h = dt/n_sub: W_x,tick = Σ_substeps h·Σ_s b_s·T_x,s·ω_s. With a different scheme, use the scheme's own weights at the points where it evaluates the torques.
@@ -396,6 +458,14 @@ Method: every source was opened. Pages were read through a web-fetch tool (text 
 4. New: should the dyno PI constants (§4.5) become package parameters, so that a future heavier engine can retune them? For ENG-001 they are core constants of `dyno.absorber@1`.
 
 ## 10. Handoff
+- **Rev 7 (I1b F-1), for all recipients**:
+  - New required data parameter `idle_bypass_area_min` = 1.0e-5 m² for `ecu.basic_ice@1` (params rev 2026-12-30.7), with a load-time check A_min < A0 < A_idle,max.
+  - The idle-PI output is clamped to [A_min, A_idle,max] in every case.
+  - Clamping anti-windup: hold I_idle if (u ≥ A_idle,max and e > 0) or (u ≤ A_min and e < 0), with u = A0 + K_p·e + I_idle from the previous tick. Otherwise integrate within [A_min − A0, A_idle,max − A0].
+  - Nothing else changes: the stall rule (A_idle = A0, I_idle := 0), its precedence, `--freeze-idle-pi`, the frozen cases, and the ignition-off handling (frozen).
+  - No hashed field is added. I_idle is still one binary64, and A_min is package data covered by the package hash.
+  - vss-build: please rerun the F-1 probes and D1–D3 against §4.4's evidence table, and D7.
+  - systems_architect: ADR-001 needs `idle_bypass_area_min` in the `ecu.basic_ice@1` parameter list and the `ecu.idle_area` range A_min…A_idle,max (A7).
 - systems_architect (A6): the ω clamp at each substep (§4.1), the floor and overspeed fault handling (§4.2, §4.7) and the dyno PI state (§4.5) are aligned with ADR-001 rev 6. Rev 5 and rev 6 add no hashed field: the stall rule is stateless, and the fan setpoint is stored as k_fan in the existing setpoint slot. Rev 4 changes no hashed field: I is still one binary64; only its reset rule changed.
 - implementation_engineer (vss-build, I1b): rev 6 adds the data parameter `idle_pi_stall_rpm` (300) for `ecu.basic_ice@1`, the low-speed precedence over the frozen cases, `--freeze-idle-pi` winning in every case, and the C2.18 mode-entry defaults (already implemented). Rev 5 still applies: idle PI inactive at N < 300 rpm in start or run, with I_idle := 0 each such tick (§4.4). It also fixes the fan setpoint as T_ref at 4,400 rpm, stored as k_fan (§4.5), and confirms the other C2.15 defaults. Rev 4 still applies: setpoint changes keep I, and f_fade uses max(N, 0) in every RK4 stage.
 - validation_engineer: §4.5 now specifies the dyno PI and its anti-windup, for V-09 C (R3v N-5). The smooth box now states p_m < p_amb separately. D4 sums W_clamp per substep. D5 checks θ at substep level.

@@ -1,0 +1,76 @@
+ENG-001_idle_overrun.ps1 | A_min = 1.00e-5 m2 (rev7), variant band hold above N_target + 200 rpm, J = 0.2 kg m2
+Rules: rev6 = spec rev 6 section 4.4 as written. rev7 = spec rev 7 section 4.4: A_min floor + clamping anti-windup. 'Amin only' and 'AW only' are its two parts alone.
+       rev7+band+ign0 adds two rules considered and not adopted: no integration above N_target + 200 rpm, and I := 0 at ignition off.
+
+== idle_warm per rule (engine_off, 1.5 s start, then run; 21.5 s) ==
+rev6       peak 1356.0 rpm | N 950.000 rpm, p_m 26.129 kPa, p_b 101.412 kPa, I_idle -3.945e-8 m2, A_idle 1.866e-5 m2
+           hand-back tick 31 (start-of-tick N 304.5 rpm): I_idle 2.582e-7 m2, A_idle 1.200e-4 m2
+Amin only  peak 1410.1 rpm | N 950.000 rpm, p_m 26.129 kPa, p_b 101.412 kPa, I_idle -3.945e-8 m2, A_idle 1.866e-5 m2
+           hand-back tick 31 (start-of-tick N 304.5 rpm): I_idle 2.582e-7 m2, A_idle 1.200e-4 m2
+AW only    peak 1346.6 rpm | N 950.000 rpm, p_m 26.129 kPa, p_b 101.412 kPa, I_idle -3.945e-8 m2, A_idle 1.866e-5 m2
+           hand-back tick 31 (start-of-tick N 304.5 rpm): I_idle 0.000e0 m2, A_idle 1.200e-4 m2
+rev7       peak 1402.2 rpm | N 950.000 rpm, p_m 26.129 kPa, p_b 101.412 kPa, I_idle -3.945e-8 m2, A_idle 1.866e-5 m2
+           hand-back tick 31 (start-of-tick N 304.5 rpm): I_idle 0.000e0 m2, A_idle 1.200e-4 m2
+rev7+band+ign0 peak 1402.2 rpm | N 950.000 rpm, p_m 26.129 kPa, p_b 101.412 kPa, I_idle -3.945e-8 m2, A_idle 1.866e-5 m2
+           hand-back tick 31 (start-of-tick N 304.5 rpm): I_idle 0.000e0 m2, A_idle 1.200e-4 m2
+
+== scenarios (min_rpm_on: lowest speed while engine_on after 0.5 s; in950_from_s: time from which rpm stays within 950 +- 50) ==
+Cases (all from idle_warm; times are tick starts; a = accelerator = alpha; cs = dyno constant_speed):
+  F1       I1b F-1 reproduction: cs 3000 rpm + a 0.6 at 0.5 s, a 0 at 2.5 s, dyno none at 3.0 s, ignition off at 4.0 s
+  F1-noOff the same without ignition off (overrun into idle)
+  D1       a 1 for 100 ms at 0.5 s;  D2  a 0.3 for 2 s at 0.5 s;  D3  a 1 from 0.5 to 3.5 s (limiter), then release
+  D3-off   D3, then ignition off at 4.0 s
+  D5       ignition off at 3,000 rpm: cs 3000 + a 0.3 at 0.5 s; at 2.5 s a 0, dyno none, ignition off
+  idle-off ignition off at idle (0.5 s)
+"rule","case","fault","min_pm_kPa","at_rpm","at_s","min_rpm_on","at_s2","min_A_m2","end_rpm","end_pm_kPa","in950_from_s"
+"rev6","F1","plenum_floor tick 4090","1.00","767","4.089","951","0.501","0.00e0","766.8","1.00","-"
+"Amin only","F1","none","9.46","2654","2.787","951","0.501","1.00e-5","0.0","101.36","-"
+"AW only","F1","none","2.10","1033","3.959","951","0.501","0.00e0","0.0","101.36","-"
+"rev7","F1","none","9.46","2654","2.787","951","0.501","1.00e-5","0.0","101.36","-"
+"rev7+band+ign0","F1","none","9.46","2654","2.787","951","0.501","1.00e-5","0.0","101.36","-"
+"rev6","F1-noOff","none","1.58","944","4.004","772","4.144","0.00e0","949.9","26.13","4.730"
+"Amin only","F1-noOff","none","9.46","2654","2.787","863","4.279","1.00e-5","949.9","26.13","4.371"
+"AW only","F1-noOff","none","2.10","1033","3.959","854","4.109","0.00e0","949.9","26.13","4.439"
+"rev7","F1-noOff","none","9.46","2654","2.787","898","4.248","1.00e-5","949.9","26.13","4.267"
+"rev7+band+ign0","F1-noOff","none","9.46","2654","2.787","898","4.248","1.00e-5","949.9","26.13","4.267"
+"rev6","D1","none","1.51","944","1.678","765","1.823","0.00e0","950.0","26.13","2.422"
+"Amin only","D1","none","10.75","1204","1.589","854","1.937","1.00e-5","950.0","26.13","2.038"
+"AW only","D1","none","2.02","1033","1.633","847","1.788","0.00e0","950.0","26.13","2.127"
+"rev7","D1","none","10.75","1204","1.589","889","1.907","1.00e-5","950.0","26.13","1.956"
+"rev7+band+ign0","D1","none","10.75","1204","1.589","889","1.907","1.00e-5","950.0","26.13","1.956"
+"rev6","D2","none","1.59","944","5.391","773","5.530","0.00e0","949.1","25.98","6.112"
+"Amin only","D2","none","5.64","6697","2.765","866","5.671","1.00e-5","949.7","26.18","5.760"
+"AW only","D2","none","2.12","1033","5.346","855","5.495","0.00e0","949.3","26.02","5.822"
+"rev7","D2","none","5.64","6697","2.765","901","5.639","1.00e-5","950.0","26.12","5.490"
+"rev7+band+ign0","D2","none","5.64","6697","2.765","901","5.639","1.00e-5","950.0","26.12","5.490"
+"rev6","D3","none","1.59","944","6.401","774","6.540","0.00e0","949.7","26.12","7.121"
+"Amin only","D3","none","5.67","6702","3.771","866","6.681","1.00e-5","949.6","26.15","6.770"
+"AW only","D3","none","2.13","1035","6.355","856","6.504","0.00e0","949.7","26.12","6.832"
+"rev7","D3","none","5.67","6702","3.771","901","6.649","1.00e-5","949.7","26.14","6.500"
+"rev7+band+ign0","D3","none","5.67","6702","3.771","901","6.649","1.00e-5","949.7","26.14","6.500"
+"rev6","D3-off","none","5.67","6702","3.771","953","0.501","1.87e-5","0.0","101.56","-"
+"Amin only","D3-off","none","5.67","6702","3.771","953","0.501","1.87e-5","0.0","101.56","-"
+"AW only","D3-off","none","5.67","6702","3.771","953","0.501","1.87e-5","0.0","101.56","-"
+"rev7","D3-off","none","5.67","6702","3.771","953","0.501","1.87e-5","0.0","101.56","-"
+"rev7+band+ign0","D3-off","none","5.67","6702","3.771","953","0.501","1.87e-5","0.0","101.56","-"
+"rev6","D5","none","10.83","2355","2.768","951","0.501","1.87e-5","0.0","101.36","-"
+"Amin only","D5","none","10.83","2355","2.768","951","0.501","1.87e-5","0.0","101.36","-"
+"AW only","D5","none","10.83","2355","2.768","951","0.501","1.87e-5","0.0","101.36","-"
+"rev7","D5","none","10.83","2355","2.768","951","0.501","1.87e-5","0.0","101.36","-"
+"rev7+band+ign0","D5","none","10.85","2355","2.768","951","0.501","1.87e-5","0.0","101.36","-"
+"rev6","idle-off","none","26.13","950","0.083","950","0.501","1.87e-5","950.0","26.13","0.001"
+"Amin only","idle-off","none","26.13","950","1.441","950","0.501","1.87e-5","950.0","26.13","0.001"
+"AW only","idle-off","none","26.13","950","0.555","950","0.501","1.87e-5","950.0","26.13","0.001"
+"rev7","idle-off","none","26.13","950","1.864","950","0.501","1.87e-5","950.0","26.13","0.001"
+"rev7+band+ign0","idle-off","none","26.13","950","1.864","950","0.501","1.87e-5","950.0","26.13","0.001"
+== cross-check rev6 D1 probe vs build/i1b/probe/F1_trace_D1_tap.csv: build 5000 ticks, calculator 5000 ticks (fault: none); over 5000 ticks max |d rpm| = 0.0000, max |d p_m| = 0.00 Pa, max |d A_idle| = 6.29e-18 m2 ==
+== cross-check rev6 F-1 repro vs build/i1b/probe/F1_trace_F1_repro.csv: build 4089 ticks, calculator 4089 ticks (fault: plenum_floor tick 4090); over 4089 ticks max |d rpm| = 0.0000, max |d p_m| = 0.00 Pa, max |d A_idle| = 1.22e-17 m2 ==
+
+== A_min sweep, rule rev7 ==
+"A_min_m2","A_min_over_A0","idle_rpm","idle_pm_kPa","worst_min_pm_kPa","worst_case","faults","lowest_rpm_on","latest_in950_s"
+"4.0e-6","0.21","950.00","26.13","5.50","D1","0","862","6.857"
+"6.0e-6","0.32","950.00","26.13","5.64","D2","0","871","6.872"
+"8.0e-6","0.43","950.00","26.13","5.64","D2","0","880","6.885"
+"1.0e-5","0.53","950.00","26.13","5.64","D2","0","889","6.500"
+"1.2e-5","0.64","950.00","26.13","5.64","D2","0","900","6.553"
+"1.4e-5","0.75","950.00","26.13","5.64","D2","0","911","6.632"

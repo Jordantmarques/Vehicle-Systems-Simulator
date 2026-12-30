@@ -1,0 +1,17 @@
+{
+  "format": "vss.vehicle",
+  "format_version": "0.2.0",
+  "id": "test_two_speed_sources",
+  "version": "0.1.0",
+  "display_name": "Negative fixture: two crank speed sources (I1b, test build only)",
+  "description": "ADR-001 §2: exactly one component may declare crank.speed_source. Two prescribed-speed components; the loader must refuse with one error naming both.",
+  "units": "SI",
+  "parameters": "../../../../data/BNR34.engine.params.json",
+  "capabilities": ["crank.speed_source", "ice.cylinders:6", "ice.cycle:four_stroke"],
+  "components": [
+    { "id": "pedals", "type": "controls.pedals@1" },
+    { "id": "engine", "type": "ice.prescribed_speed@0" },
+    { "id": "engine2", "type": "ice.prescribed_speed@0" }
+  ],
+  "initial_states": { "prescribed": "states/prescribed.json" }
+}

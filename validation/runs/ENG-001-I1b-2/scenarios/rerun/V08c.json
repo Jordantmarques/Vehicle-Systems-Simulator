@@ -1,0 +1,13 @@
+{
+  "dt": 0.001,
+  "initial_state": "idle_warm",
+  "package": "C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/build/vr1b4-src/packages/bnr34_vspec2_2000",
+  "ops": [
+    {
+      "op": "frames",
+      "hz": 1,
+      "seconds": 1,
+      "rate": 1
+    }
+  ]
+}

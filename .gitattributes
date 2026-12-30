@@ -4,3 +4,4 @@
 *.glb binary
 *.blend binary
 *.wav binary
+validation/runs/ENG-001-I1b-*/** -text

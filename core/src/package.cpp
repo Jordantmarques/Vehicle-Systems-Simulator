@@ -7,7 +7,9 @@
 #include <set>
 #include <sstream>
 
+#include "vss/controllers.hpp"
 #include "vss/hash.hpp"
+#include "vss/mv_engine.hpp"
 #include "vss/schema.hpp"
 
 namespace fs = std::filesystem;
@@ -15,12 +17,31 @@ using nlohmann::json;
 
 namespace vss {
 
+static std::vector<std::string> concat(std::vector<std::string> a, const std::vector<std::string>& b) {
+    a.insert(a.end(), b.begin(), b.end());
+    return a;
+}
+
 const std::vector<ComponentType>& component_types() {
     static const std::vector<ComponentType> types = {
         {"controls.pedals", 1, false, {"driver.accelerator", "driver.ignition"}, {"in.key_w", "in.accelerator_analog", "in.ignition"},
          false, {}},
         // Test speed source (contract C2.7 §5): writes omega only; theta comes from the shared crank integrator.
         {"ice.prescribed_speed", 0, true, {"engine.omega"}, {"driver.accelerator"}, true, kinematic_param_ids()},
+        // ENG-001 I1b (ADR-001 §3, §4.1): the BNR34 mean-value engine and its controllers.
+        {"ice.mean_value", 1, false,
+         {"engine.omega", "engine.p_manifold", "engine.p_boost", "engine.mdot_air", "engine.turbo_speed[front]",
+          "engine.turbo_speed[rear]", "engine.T_indicated", "engine.T_friction", "engine.T_pump", "engine.T_start",
+          "engine.T_brake", "engine.P_brake", "engine.W_ind", "engine.W_fric", "engine.W_pump", "engine.W_load",
+          "engine.W_start", "engine.W_clamp"},
+         {"driver.accelerator", "driver.ignition", "ecu.idle_area", "ecu.fuel_cut", "dyno.T_load"}, true,
+         concat(kinematic_param_ids(), mv_engine_param_ids())},
+        {"ecu.basic_ice", 1, false, {"ecu.idle_area", "ecu.fuel_cut", "ecu.limiter_active", "ecu.idle_active"},
+         {"driver.accelerator", "driver.ignition", "engine.omega", "engine.p_manifold"}, false, ecu_param_ids()},
+        {"dyno.absorber", 1, false, {"dyno.T_load"}, {"in.dyno_mode", "in.dyno_setpoint", "engine.omega"}, false, {}},
+        {"vehicle.static_stub", 1, false, {"vehicle.speed"}, {}, false, {}},
+        // Negative-test type (V-14 d): claims sim.fault, which only core.sched may write; any package using it is refused.
+        {"test.fault_writer", 0, true, {"sim.fault"}, {}, false, {}},
     };
     return types;
 }
@@ -29,7 +50,7 @@ const std::vector<CoreService>& core_services() {
     static const std::vector<CoreService> s = {
         {"core.input", {"in.key_w", "in.accelerator_analog", "in.ignition", "in.dyno_mode", "in.dyno_setpoint"}},
         {"core.timectl", {"sim.rate", "sim.paused", "sim.theta_star", "sim.behind_realtime"}},
-        {"core.sched", {"sim.tick", "sim.time"}},
+        {"core.sched", {"sim.tick", "sim.time", "sim.fault"}},  // sim.fault: fault guard (ADR-001 §5.1, C2.17)
         {"core.crank", {"engine.theta"}},  // C2.10: the shared crank integrator writes theta; components write omega
         {"core.events", {"events.*"}},
         {"core.record", {}},
@@ -160,9 +181,44 @@ LoadResult load_package(const std::string& dir_in, Package& out) {
         const std::string who = "component " + c.id + " (" + c.type + ")";
         for (const auto& sig : c.info->writes) add_writer(sig, who);
     }
-    bool has_crank = false;
-    for (const auto& c : p.components) has_crank = has_crank || (c.info && c.info->hosts_crank);
-    if (!has_crank && err.empty()) err.push_back("no component supplies engine.omega to the crank integrator (core.crank)");
+    // Speed source (ADR-001 §2; lead ruling): crank.speed_source is a property of the component type. Exactly one
+    // component must provide it, and the package's declared capability must agree with its component types.
+    std::vector<const ComponentInstance*> sources;
+    for (const auto& c : p.components)
+        if (c.info && c.info->speed_source) sources.push_back(&c);
+    const bool declared =
+        std::find(p.capabilities.begin(), p.capabilities.end(), std::string(kSpeedSourceCapability)) != p.capabilities.end();
+    std::string types_list;
+    for (const auto& c : p.components) types_list += (types_list.empty() ? "" : ", ") + c.id + " (" + c.type + ")";
+    if (declared && sources.empty())
+        err.push_back(std::string("package declares capability ") + kSpeedSourceCapability +
+                      ", but none of its component types provides it (components: " + types_list + ")");
+    if (!declared && !sources.empty())
+        err.push_back("component '" + sources.front()->id + "' (type " + sources.front()->type + ") provides " +
+                      kSpeedSourceCapability + ", but the package does not declare that capability");
+    if (sources.empty())
+        err.push_back(std::string("no component provides ") + kSpeedSourceCapability +
+                      ": core.crank needs exactly one speed source for engine.omega");
+    if (sources.size() > 1) {
+        std::string names;
+        for (auto* c : sources) names += (names.empty() ? "" : ", ") + ("'" + c->id + "' (" + c->type + ")");
+        err.push_back("more than one component provides " + std::string(kSpeedSourceCapability) + ": " + names +
+                      "; exactly one is allowed");
+    }
+    // Contract C2.22 (R11 L-4): ecu.* and dyno.* components need ice.mean_value (a mixed set has no hash layout).
+    {
+        bool has_mv = false;
+        std::string engine_side;
+        for (const auto& c : p.components) {
+            if (!c.info) continue;
+            if (c.info->name == "ice.mean_value") has_mv = true;
+            if (c.info->name.rfind("ecu.", 0) == 0 || c.info->name.rfind("dyno.", 0) == 0)
+                engine_side += (engine_side.empty() ? "" : ", ") + ("'" + c.id + "' (" + c.type + ")");
+        }
+        if (!engine_side.empty() && !has_mv)
+            err.push_back("component(s) " + engine_side +
+                          " need an ice.mean_value component, which the package does not have (contract C2.22)");
+    }
     for (const auto& c : p.components) {
         if (!c.info) continue;
         for (const auto& sig : c.info->consumes)
@@ -185,6 +241,17 @@ LoadResult load_package(const std::string& dir_in, Package& out) {
         }
         if (err.empty() && !build_geometry(p.params, p.geometry, err)) {
             // errors appended by build_geometry
+        }
+        // Typed parameter values for the engine model (malformed values are refused at load, not at run time).
+        for (const auto& c : p.components) {
+            if (!err.empty() || !c.info) break;
+            if (c.info->name == "ice.mean_value") {
+                MvParams mv;
+                load_mv_params(p.params, mv, err);
+            } else if (c.info->name == "ecu.basic_ice") {
+                EcuParams ep;
+                load_ecu_params(p.params, ep, err);
+            }
         }
     }
 
@@ -225,7 +292,17 @@ LoadResult load_package(const std::string& dir_in, Package& out) {
     for (const auto& [id, path] : p.initial_states) add_file("state:" + id, path);
     p.hash = sha.hex_digest();
 
+    // Signal table in writer order (core services, then components); the snapshot is built from it (C2.17).
+    for (const auto& sv : core_services())
+        for (const auto& sig : sv.writes) p.signals.emplace_back(sig, sv.name);
+    for (const auto& c : p.components)
+        for (const auto& sig : c.info->writes) p.signals.emplace_back(sig, c.id);
     out = std::move(p);
+    for (size_t i = 0; i < out.components.size(); ++i)
+        if (out.components[i].info->speed_source) {
+            out.speed_source = static_cast<int>(i);
+            out.model = out.components[i].info->name == "ice.mean_value" ? EngineModel::MeanValue : EngineModel::Prescribed;
+        }
     r.ok = true;
     return r;
 }

@@ -29,3 +29,6 @@ art/source/
 !validation/runs/ENG-001-I1a-2/out/
 # Pre-cleanup renders of the third-party model (may show trademarks); superseded by ENG-001_r34_clean_*.png
 art/review/ENG-001_r34_blendswap_*.png
+*.obj
+*.pdb
+*.ilk

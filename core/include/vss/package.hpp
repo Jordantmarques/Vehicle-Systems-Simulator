@@ -18,10 +18,14 @@ struct ComponentType {
     bool test_only = false;                    // @0 test types (contract C2.7 §5)
     std::vector<std::string> writes;           // signals written
     std::vector<std::string> consumes;         // signals read
-    bool hosts_crank = false;                  // supplies engine.omega to the shared crank integrator (core.crank writes engine.theta, C2.10)
+    bool speed_source = false;                 // provides capability crank.speed_source: owns omega for core.crank (ADR-001 §2)
     std::vector<std::string> required_params;  // parameter ids required from the package's parameter file
 };
 const std::vector<ComponentType>& component_types();
+inline constexpr const char* kSpeedSourceCapability = "crank.speed_source";
+
+// The engine model a package's speed source selects (one per package).
+enum class EngineModel { Prescribed, MeanValue };
 
 // Core services and the signals they write (ADR-001 §2, §4.1).
 struct CoreService {
@@ -45,6 +49,10 @@ struct Package {
     std::string params_path;
     ParamFile params;
     EngineGeometry geometry;
+    EngineModel model = EngineModel::Prescribed;
+    int speed_source = -1;  // index into components
+    // Signal table: name -> writer (core service name or component id), in the order core services then components.
+    std::vector<std::pair<std::string, std::string>> signals;
     std::string hash;  // SHA-256 hex of the canonical package files and the parameter file
     std::vector<std::string> hashed_files;
 };

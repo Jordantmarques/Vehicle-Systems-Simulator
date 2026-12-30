@@ -1,14 +1,20 @@
 # ENG-001-E | RB26DETT engine: physics specification (reduced order)
 
-- Owner: vehicle_engineer (session vss-design). **Revision 8 (2026-12-30.8)**, supersedes rev 7 with E7b (passed review R3f; committed in 0.1.4). Rev 8 (E8) makes the R3f lows, contracts C2.22 and C2.23 and the V-09 A smooth-box example precise. It changes no equation, constant or model number. Rev 7 fixed I1b finding F-1. Rev 8 is not yet reviewed.
+- Owner: vehicle_engineer (session vss-design). **Revision 10 (2026-12-30.10)**, supersedes rev 9 (E8b, not yet reviewed; its change is kept here) and rev 8 with E8 (passed review R3g; committed in 0.1.6). Rev 10 (E8c) binds to params rev 2026-12-30.8, whose only change is the strict-rule text of `idle_bypass_area_min`. Rev 9 (E8b) fixed R3g low E8-L1 (§5.3 row 13). Rev 8 (E8) made the R3f lows, contracts C2.22 and C2.23 and the V-09 A smooth-box example precise. It changes no equation, constant or model number. Rev 7 fixed I1b finding F-1. Revs 9 and 10 are not yet reviewed.
 - Vehicle pin: 2000 Nissan Skyline GT-R V·spec II, BNR34 road car, Japanese market, RB26DETT.
-- Parameter record: `data/BNR34.engine.params.json` rev 2026-12-30.7 (adds `idle_bypass_area_min`). Every value's status, sources, source quality and uncertainty live there. This document gives the equations.
+- Parameter record: `data/BNR34.engine.params.json` rev 2026-12-30.8 (rev .7 added `idle_bypass_area_min`; rev .8 states its strict load rule, C2.23, and changes no value). Every value's status, sources, source quality and uncertainty live there. This document gives the equations.
 - Calculators (independent of the implementation):
   - `engineering/calc/ENG-001_steady_state.ps1`, output in `ENG-001_steady_state.out.txt`; reproduce with `pwsh -File engineering/calc/ENG-001_steady_state.ps1 -Tune`.
   - `engineering/calc/ENG-001_dyno_pi.ps1` (rev 4: dyno PI sizing, anti-windup and setpoint steps), output in `ENG-001_dyno_pi.out.txt`, which holds four runs (default, `-J 0.10`, `-J 0.30`, `-NoAW`; the setpoint-step section always runs with anti-windup on).
   - `engineering/calc/ENG-001_idle_overrun.ps1` (rev 7: full transient model, dt = 1 ms, 8 RK4 substeps; idle PI on overrun and ignition off, rev 6 against rev 7, ablations, A_min sweep, and a tick-by-tick cross-check against the I1b build traces when they are present), output in `ENG-001_idle_overrun.out.txt`; reproduce with `pwsh -File engineering/calc/ENG-001_idle_overrun.ps1`.
 
-## 0. Changes in revision 8 (E8: R3f lows, C2.22, C2.23, V-09 A)
+## 0. Changes in revision 10 (E8c: params rev .8)
+- Binds to params rev 2026-12-30.8. That revision changes only the uncertainty text of `idle_bypass_area_min` to the strict rule 0 < A_min < A0 < A_idle,max (C2.23); no value changes. The BNR34 package hash changes from 22d0ed44… (the validated I1b package, kept on record) to 945f606b9dc46959a66782ade7175082bd6f8359895c3be3cb6bf95b237c9f5b. The D7b demo scenario gives the same final hash, 57be533b1a6ea775, with byte-identical events and trace (i1b-clean build).
+
+## 0.9 Changes in revision 9 (E8b: R3g low E8-L1)
+- §5.3 row 13: the idle PI's lower output clamp is A_min (rev 7), not 0. The row said "A_idle = 0", left over from before rev 7. No equation, number or behaviour changes.
+
+## 0.8 Changes in revision 8 (E8: R3f lows, C2.22, C2.23, V-09 A)
 
 | Finding | Change | Section |
 |---|---|---|
@@ -391,7 +397,7 @@ Each point lowers the observed convergence order of any one-step method when a t
 | 10 | ω clamp | ω = 0, at any substep end | state reset |
 | 11 | Rev limiter | N = 8,000 (cut) / 7,850 (restore) | discrete switch with hysteresis |
 | 12 | Idle PI activation | α = 0.02; N = 300 rpm (low-speed reset, rev 5); N = N_target + 500 = 1,450 rpm; dyno mode change; ignition. Rev 7: output clamps at A_min and A_idle,max, and the anti-windup hold switches on and off at those clamps | discrete switch (per tick, ZOH) |
-| 13 | Idle PI saturation | A_idle = 0 or A_idle,max; I_idle at its clamps | clamp |
+| 13 | Idle PI saturation | A_idle = A_min or A_idle,max (rev 7; rev 9 corrects the old "0"); I_idle at its clamps | clamp |
 | 14 | Idle PI itself | every tick (ZOH) | discrete-time controller |
 | 15 | Dyno | constant_torque ramp ends (0.2 s); setpoint steps (any mode); constant_speed PI (ZOH), its output clamps 0/600 N·m and its integrator clamps and anti-windup switch (§4.5); T_load gated at ω = 0 | ramp end, ZOH, clamps |
 | 16 | Starter | N = 400 rpm; ignition = start | discrete switch |
@@ -470,12 +476,14 @@ Method: every source was opened. Pages were read through a web-fetch tool (text 
 4. New: should the dyno PI constants (§4.5) become package parameters, so that a future heavier engine can retune them? For ENG-001 they are core constants of `dyno.absorber@1`.
 
 ## 10. Handoff
+- **Rev 10 (E8c)**: params rev .8 (text only). The package hash is now 945f606b…; I1b evidence stays bound to 22d0ed44…, and I2 freezes bind to the new hash. validation_engineer: no rerun needed (identical H, events and trace on the demo scenario).
+- **Rev 9 (E8b)**: text fix in §5.3 row 13 only (R3g E8-L1). Nothing to implement or validate differently.
 - **Rev 8 (E8), for all recipients**: no equation or number of the model changes.
   - The load rule is strict, 0 < A_min < A0 < A_idle,max (C2.23); the core already enforces it.
   - A loaded state with I_idle outside [A_min − A0, A_idle,max − A0] is refused at load, with a message naming the range (R3f-L1). vss-build: please confirm the core does this, or add it.
   - validation_engineer: the V-09 A example point is α = 0.025 → 0.03 (§5.3, engineering/ENG-001_fx_smooth_note.md). D7's 5 kPa is a calculator regression bound.
   - systems_architect: ADR rev 8 carries C2.22, C2.23 and R3f-L1 (A8).
-  - data/: the params text for `idle_bypass_area_min` is amended to the strict rule only when the lead confirms no validation run is reading the package (C2.24). Until then the params stay at rev 2026-12-30.7, and this spec binds to that.
+  - data/: the params text for `idle_bypass_area_min` is amended to the strict rule only when the lead confirms no validation run is reading the package (C2.24). Until then the params stay at rev 2026-12-30.7, and this spec binds to that. (Done in rev 10: params rev .8.)
 - **Rev 7 (I1b F-1), for all recipients**:
   - New required data parameter `idle_bypass_area_min` = 1.0e-5 m² for `ecu.basic_ice@1` (params rev 2026-12-30.7), with a load-time check 0 < A_min < A0 < A_idle,max (strict, C2.23; rev 8).
   - The idle-PI output is clamped to [A_min, A_idle,max] in every case.

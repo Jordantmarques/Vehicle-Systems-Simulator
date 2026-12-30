@@ -1,0 +1,172 @@
+[
+  {
+    "case": "V-05",
+    "sub": "start",
+    "expected": "theta* placed exactly at the target (first angle with phase phi0 >= theta*_base + 1 deg; FX-IDLE theta*_base from the pause)",
+    "observed": "violations: none",
+    "tolerance": "1e-9 deg",
+    "result": "PASS",
+    "evidence": "out/rerun/V05_*",
+    "note": ""
+  },
+  {
+    "case": "V-05",
+    "sub": "a",
+    "expected": "theta*_end - theta*0 = 720 deg; theta* = base + n*delta on every call",
+    "observed": "12 runs; none",
+    "tolerance": "1e-9 deg",
+    "result": "PASS",
+    "evidence": "out/rerun/V05_*",
+    "note": ""
+  },
+  {
+    "case": "V-05",
+    "sub": "b",
+    "expected": "both cams advance 360 deg; cam/crank ratio 0.5 (tautological guard)",
+    "observed": "12 runs; none",
+    "tolerance": "1e-9 deg; 1e-12",
+    "result": "PASS",
+    "evidence": "out/rerun/V05_*",
+    "note": ""
+  },
+  {
+    "case": "V-05",
+    "sub": "c",
+    "expected": "tick minimality after every step call (k_end-1 < theta* <= k_end, or zero ticks if theta* <= theta_c)",
+    "observed": "3184 calls; none",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/rerun/V05_*",
+    "note": ""
+  },
+  {
+    "case": "V-05",
+    "sub": "d",
+    "expected": "piston pin, rod angle, all valve lifts equal at theta*0 and theta*_end",
+    "observed": "12 runs x 6 cyl; none",
+    "tolerance": "1e-9 m; 1e-9 deg",
+    "result": "PASS",
+    "evidence": "out/rerun/V05_*",
+    "note": ""
+  },
+  {
+    "case": "V-05",
+    "sub": "e",
+    "expected": "stroke label equal per cylinder",
+    "observed": "none",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/rerun/V05_*",
+    "note": ""
+  },
+  {
+    "case": "V-05",
+    "sub": "f",
+    "expected": "events in (theta*0, theta*_end]: per cyl 2 TDC, 2 BDC, 1 IVO/IVC/EVO/EVC/spark; each at its nominal phase from data/; events at one nominal angle share tick and bitwise fraction, ordered by firing position then kind (C2.12, exact); groups strictly ordered by (tick, frac); 6 TDC pairs, 6 BDC pairs, 6 IVC/EVC/IVO triples",
+    "observed": "12 runs; 216 multi-event groups checked (18 per run expected: 216); none; V05_phi0_A singles 12 pairs 12 triples 6; event model from build\\vr1b4-src\\data\\BNR34.engine.params.json",
+    "tolerance": "exact, no tolerance",
+    "result": "PASS",
+    "evidence": "out/rerun/V05_*",
+    "note": ""
+  },
+  {
+    "case": "V-05",
+    "sub": "g",
+    "expected": "firing TDC offsets {0,120,...,600} each once, in order 1-5-3-6-2-4",
+    "observed": "offsets: cyl 1=0, cyl 5=120, cyl 3=240, cyl 6=360, cyl 2=480, cyl 4=600",
+    "tolerance": "1e-9 deg",
+    "result": "PASS",
+    "evidence": "vss_cli kin --deg 0",
+    "note": ""
+  },
+  {
+    "case": "V-05",
+    "sub": "h",
+    "expected": "A, B, C end at same k_end with identical H and theta*_end",
+    "observed": "phi 0: k_end 206/206/206, H 78c65181611dfbee/78c65181611dfbee/78c65181611dfbee, theta*_end distinct values 1; phi 37.5: k_end 212/212/212, H 936d183f771274fa/936d183f771274fa/936d183f771274fa, theta*_end distinct values 1; phi 359.9: k_end 143/143/143, H c045a47b9b957ef7/c045a47b9b957ef7/c045a47b9b957ef7, theta*_end distinct values 1; phi 719.99: k_end 206/206/206, H 78c65181611dfbee/78c65181611dfbee/78c65181611dfbee, theta*_end distinct values 1",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/rerun/V05_*",
+    "note": ""
+  },
+  {
+    "case": "V-05",
+    "sub": "i",
+    "expected": "zero-tick steps allowed and counted; none leaves the core behind theta*",
+    "observed": "zero-tick calls 2375 of 3184; minimality violations 0",
+    "tolerance": "as c",
+    "result": "PASS",
+    "evidence": "out/rerun/V05_*",
+    "note": ""
+  },
+  {
+    "case": "V-05",
+    "sub": "j1",
+    "expected": "three calls at omega=0 refused \"crank stopped\", 0 ticks, H/tick and theta*, base, n, delta (unset) unchanged; after advance(1) omega>0 and step(10) accepted: base=theta_c at pause, n=1, delta=10, minimal",
+    "observed": "refusal problems: none; advance(1) calls until omega > 0: 1 (max 1,000); omega then 1.15103732535351; final: status ok, base=theta_c True, n 1, delta 10, minimality ok",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/rerun/V05_j1, out/rerun/V05_j1_probe",
+    "note": "Under contract C2.9 advance(1) while paused would also re-sync theta*; here the advance runs after resume, as the case specifies."
+  },
+  {
+    "case": "V-05",
+    "sub": "j2",
+    "expected": "not reached after exactly N(10 s)=10,000 ticks; theta* = base = theta_c, n = 0, Delta unchanged (unset)",
+    "observed": "status not reached, ticks 10000, theta*=theta_c True, base=theta_c True, n 0, Delta unset (unchanged: no step size was set before)",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/rerun/V05_j2",
+    "note": ""
+  },
+  {
+    "case": "V-05",
+    "sub": "j3",
+    "expected": "after j2, step(10): theta* = theta_c(j2) + 10 deg, n = 1, minimal",
+    "observed": "status ok, base=theta_c(j2) True, n 1, theta*-base 10, minimality ok",
+    "tolerance": "1e-9 deg; exact",
+    "result": "PASS",
+    "evidence": "out/rerun/V05_j2",
+    "note": ""
+  },
+  {
+    "case": "V-05",
+    "sub": "j2 (Delta set)",
+    "expected": "R7v L-2: with Delta = 5 deg set by a step first, not reached keeps Delta = 5; theta* = base = theta_c, n = 0",
+    "observed": "step(5): status ok, Delta 5; then advance_until_angle: status not reached, ticks 10000, Delta 5, n 0, theta*=base=theta_c True",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/rerun/V05_j2b",
+    "note": "Added after R7v; new run on the same frozen build."
+  },
+  {
+    "case": "V-05",
+    "sub": "j1b",
+    "expected": "step(5) accepted; ignition off; omega = 0; pause; step(10) refused \"crank stopped\", 0 ticks, H and tick unchanged; hook 3: Delta = 5 (kept across resume and pause), theta*_base = theta_c at the pause, n = 0, theta* = theta_c, all equal to the pause values",
+    "observed": "step(5) status ok Delta 5; ignition off at tick 1, omega = 0 from tick 601 (advance 601); omega at pause 0; step(10): status crank stopped, ticks 0, H unchanged True, tick unchanged (k_end 602 = pause tick 602), Delta 5, n 0, base = theta* = theta_c True",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/rerun/V05_j1b, out/rerun/V05_j1b_probe",
+    "note": ""
+  },
+  {
+    "case": "V-05",
+    "sub": "thermo (I1b, information)",
+    "expected": "thermodynamic state need not repeat; recorded at theta*0 and theta*_end",
+    "observed": "V05_phi0_A p_m 26129.1->26129.1 Pa, rpm 950->950; V05_phi0_B p_m 26129.1->26129.1 Pa, rpm 950->950; V05_phi0_C p_m 26129.1->26129.1 Pa, rpm 950->950; V05_phi37.5_A p_m 26129.1->26129.1 Pa, rpm 950->950; V05_phi37.5_B p_m 26129.1->26129.1 Pa, rpm 950->950; V05_phi37.5_C p_m 26129.1->26129.1 Pa, rpm 950->950; V05_phi359.9_A p_m 26129.1->26129.1 Pa, rpm 950->950; V05_phi359.9_B p_m 26129.1->26129.1 Pa, rpm 950->950; V05_phi359.9_C p_m 26129.1->26129.1 Pa, rpm 950->950; V05_phi719.99_A p_m 26129.1->26129.1 Pa, rpm 950->950; V05_phi719.99_B p_m 26129.1->26129.1 Pa, rpm 950->950; V05_phi719.99_C p_m 26129.1->26129.1 Pa, rpm 950->950",
+    "tolerance": "-",
+    "result": "INFO",
+    "evidence": "out/rerun/V05_*",
+    "note": ""
+  },
+  {
+    "case": "V-05",
+    "sub": "vehicle.speed (I1b)",
+    "expected": "vehicle.speed == 0.0 throughout",
+    "observed": "snapshots at theta*0 and theta*_end of the 12 runs: 24, nonzero 0",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/rerun/V05_phi*",
+    "note": "Checked at the 24 snapshots (the step ops run many ticks per op); per-tick evidence for the same signal: V-01 a, V-02/V-03 vehicle.speed lines."
+  }
+]

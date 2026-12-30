@@ -1,0 +1,22 @@
+[
+  {
+    "case": "V-05",
+    "sub": "k path 1",
+    "expected": "d2.11: hook 16 at label k_f = k_p + 2; faulting call (the second step): 0 ticks, last accepted label k_p + 1 (k_end = k_p + 2), theta*=base=last accepted theta_c, n 0, Delta 10 kept; later calls faulted (advance too), nothing changes; one {tick,fault,reason} in the replay body",
+    "observed": "path 1 (inject label 2 = k_p + 2, overspeed); faulting call index 1, ticks 0, n 0, Delta 10, theta*=base=theta_c True; later calls changed 0; advance status faulted (gated faulted, d2.10); fault records in replay body 1; fault {\"fault\":\"overspeed\",\"reason\":\"injected by test hook 16 (--inject-fault)\",\"tick\":2}; exit 7; k_end before fault 2; fault tick 2, faulting call k_end 2. Information, d2.10 placement: d2.10 placement (inject label 3, information); faulting call index 1, ticks 1, n 0, Delta 10, theta*=base=theta_c True; later calls changed 0; advance status faulted (gated faulted, d2.10); fault records in replay body 1; fault {\"fault\":\"overspeed\",\"reason\":\"injected by test hook 16 (--inject-fault)\",\"tick\":3}; exit 7; k_end before fault 2",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/V05k_path1, out/V05k_path1_d210_label3",
+    "note": "Tick placement set after the VR1b rev 1 result (lead ruling 1, cases d2.11); disclosed."
+  },
+  {
+    "case": "V-05",
+    "sub": "k path 2",
+    "expected": "natural overspeed: same bookkeeping as path 1 at the natural fault",
+    "observed": "path 2 (natural, pause after tick 753 above 8,500 rpm; find-run fault {\"fault\":\"overspeed\",\"reason\":\"omega above 9000 rpm\",\"tick\":816}); faulting call index 326, ticks 0, n 0, Delta 10, theta*=base=theta_c True; later calls changed 0; advance status faulted (gated faulted, d2.10); fault records in replay body 1; fault {\"fault\":\"overspeed\",\"reason\":\"omega above 9000 rpm\",\"tick\":816}; exit 7; k_end before fault 816",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/V05k_path2, out/V05k_path2_find",
+    "note": ""
+  }
+]

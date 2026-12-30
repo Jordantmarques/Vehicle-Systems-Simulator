@@ -1,0 +1,15 @@
+{
+  "format": "vss.vehicle",
+  "format_version": "0.2.0",
+  "id": "test_no_speed_source",
+  "version": "0.1.0",
+  "display_name": "Negative fixture: no crank speed source (I1b, test build only)",
+  "description": "ADR-001 §2: a package without a crank.speed_source component is refused (core.crank has no omega).",
+  "units": "SI",
+  "parameters": "../../../../data/BNR34.engine.params.json",
+  "capabilities": ["ice.cylinders:6", "ice.cycle:four_stroke"],
+  "components": [
+    { "id": "pedals", "type": "controls.pedals@1" }
+  ],
+  "initial_states": { "prescribed": "states/prescribed.json" }
+}

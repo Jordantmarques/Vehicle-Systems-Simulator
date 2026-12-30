@@ -1,7 +1,7 @@
 # ENG-001 — Corrected FX-SMOOTH definition for V-09 A (vehicle_engineer note)
 
-- Owner: vehicle_engineer (session vss-design). 2026-12-30.1. Answers VR1b V-09 A INCONCLUSIVE (lead request). For validation drafts 2.11/2.12; the spec §5.3 example sentence follows in E8.
-- Evidence: vss_cli build i1b-clean (I1b freeze 2), package bnr34_vspec2_2000 (params rev 2026-12-30.7), dt 1 ms, n_sub 8. Normal build, no test switches.
+- Owner: vehicle_engineer (session vss-design). 2026-12-30.2 (FXS1b: R3g lows FXS-L1, FXS-L2; no number of the point changes; supersedes .1, passed R3g). Answers VR1b V-09 A INCONCLUSIVE (lead request). For validation drafts 2.11/2.12; the spec §5.3 example sentence follows in E8.
+- Evidence: vss_cli build i1b-clean (I1b freeze 2), package bnr34_vspec2_2000 (params rev 2026-12-30.7), dt 1 ms, n_sub 8. Normal build, no test switches. Review R3g reproduced the point and the α_A ladder on **I1b freeze 4** (manifest 7bcea7e2…) to the printed digits, with 0 / 3,000 ticks outside the box for every step, so the numbers here hold for freeze 4 (FXS-L2).
 
 ## Why the old point leaves the box
 At α = 0.05 the six throttles barely restrict the flow: r = p_m/p_b ≈ 0.86 in VR1b. The model boosts at any positive flow (p_b ≈ 119 kPa at ṁ ≈ 0.062 kg/s), so p_m ≈ 0.86 × 119 ≈ 102 kPa > p_amb. The R4v estimate of 96.5 kPa assumed p_b ≈ p_amb. The box bound p_m < p_amb − 1 kPa is right and stays: it keeps the run away from the pumping kink at p_m = p_amb (§5.3 point 8). What has to change is the operating point. It must be throttled enough that p_m stays well below p_amb even with p_b above it.
@@ -24,7 +24,7 @@ At α = 0.05 the six throttles barely restrict the flow: r = p_m/p_b ≈ 0.86 in
 | 0.02625 | 2,995.0–3,056.2 | 67.78–69.72 kPa | 109.91 kPa | 0.621–0.638 | 0.0432 | 0 / 3,000 |
 
 The smallest margins in the worst case (α_A = 0.03) are:
-- N is 269 rpm above 2,500 and 269 rpm below 3,500;
+- N is 495 rpm above 2,500 (minimum 2,995.0) and 269 rpm below 3,500 (maximum 3,230.9). Rev .1 said 269 for both (FXS-L1);
 - p_m is 25.2 kPa below p_amb − 1 kPa and 37.98 kPa above 30 kPa;
 - r is 0.09 above choke and 0.29 below 0.98;
 - ṁ is 0.073 kg/s below the boost-saturation flow.

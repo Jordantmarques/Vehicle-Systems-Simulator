@@ -1,0 +1,362 @@
+[
+  {
+    "id": "V02a",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  },
+  {
+    "id": "V02b",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  },
+  {
+    "id": "V02c1",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  },
+  {
+    "id": "V02c2",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  },
+  {
+    "id": "V02e_repeat",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  },
+  {
+    "id": "V02e_single",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  },
+  {
+    "id": "V03a",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  },
+  {
+    "id": "V03b",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  },
+  {
+    "id": "V03b2",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  },
+  {
+    "id": "V03c",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  },
+  {
+    "id": "V03d",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  },
+  {
+    "id": "V03d2",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  },
+  {
+    "id": "V03d3",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  },
+  {
+    "id": "V03d4",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  },
+  {
+    "id": "V03e",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  },
+  {
+    "id": "V03e2",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  },
+  {
+    "id": "V03f",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  },
+  {
+    "id": "V03h1",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  },
+  {
+    "id": "V03h2",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  },
+  {
+    "id": "V03h3",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  },
+  {
+    "id": "V03h4",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  },
+  {
+    "id": "V03h5",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  },
+  {
+    "id": "V03h5_control",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  },
+  {
+    "id": "V03h6",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  },
+  {
+    "id": "V03h6_ref",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  },
+  {
+    "id": "V04",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  },
+  {
+    "id": "V04_pass1",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  },
+  {
+    "id": "V05_j1",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  },
+  {
+    "id": "V05_j2",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  },
+  {
+    "id": "V05_j2b",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  },
+  {
+    "id": "V05_phi0_A",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  },
+  {
+    "id": "V05_phi0_B",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  },
+  {
+    "id": "V05_phi0_C",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  },
+  {
+    "id": "V05_phi359.9_A",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  },
+  {
+    "id": "V05_phi359.9_B",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  },
+  {
+    "id": "V05_phi359.9_C",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  },
+  {
+    "id": "V05_phi37.5_A",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  },
+  {
+    "id": "V05_phi37.5_B",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  },
+  {
+    "id": "V05_phi37.5_C",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  },
+  {
+    "id": "V05_phi719.99_A",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  },
+  {
+    "id": "V05_phi719.99_B",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  },
+  {
+    "id": "V05_phi719.99_C",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  },
+  {
+    "id": "V07_144",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  },
+  {
+    "id": "V07_30",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  },
+  {
+    "id": "V07_60",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  },
+  {
+    "id": "V07_60_rate0.1",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  },
+  {
+    "id": "V07_headless",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  },
+  {
+    "id": "V07_jitter",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  },
+  {
+    "id": "V07_jitter_rate0.1",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  },
+  {
+    "id": "V07_uncapped1000",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  },
+  {
+    "id": "V08a_rate0.001",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  },
+  {
+    "id": "V08a_rate0.01",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  },
+  {
+    "id": "V08a_rate0.1",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  },
+  {
+    "id": "V08a_rate0.25",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  },
+  {
+    "id": "V08a_rate1",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  },
+  {
+    "id": "V08b",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  },
+  {
+    "id": "V08c",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  },
+  {
+    "id": "V12a_default",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  },
+  {
+    "id": "V12a_nsub1",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  },
+  {
+    "id": "V12a_p0",
+    "exit": 0,
+    "files_differ": "",
+    "trace_ok": true
+  }
+]

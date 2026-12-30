@@ -1,0 +1,65 @@
+{
+  "N_of_t": "round(t / dt)",
+  "command_line": "C:\\Users\\jorda\\OneDrive\\Documentos\\Claude Projects\\Vehicle Systems Simulator\\build\\vr1b4-src\\bld\\on\\cli\\vss_cli.exe run --scenario validation\\runs\\ENG-001-I1b-2\\scenarios\\V09B_dt1000us.json --out validation\\runs\\ENG-001-I1b-3\\byteid\\V09B_dt1000us --hash-every 1",
+  "core_build_id": "vss_core 0.2.0 (MSVC 194435230, Release, test_components=ON, hash_layouts 1,2)",
+  "core_version": "0.2.0",
+  "dt": 0.001,
+  "event_ring": {
+    "capacity": 1000000,
+    "dropped": 0,
+    "retained": 13131
+  },
+  "events_logged": 13131,
+  "events_lost_before_write": 0,
+  "events_written": 13131,
+  "final_hash": "cd661ee312efc7be",
+  "hash_every": 1,
+  "hash_layout": 2,
+  "initial_state_hash": "9268fe98687d0a43",
+  "initial_state_id": "idle_warm",
+  "lambda_max": 7325.420560698609,
+  "n_sub": 8,
+  "n_sub_source": "load",
+  "package": {
+    "components": [
+      {
+        "id": "pedals",
+        "type": "controls.pedals@1"
+      },
+      {
+        "id": "ecu",
+        "type": "ecu.basic_ice@1"
+      },
+      {
+        "id": "dyno",
+        "type": "dyno.absorber@1"
+      },
+      {
+        "id": "engine",
+        "type": "ice.mean_value@1"
+      },
+      {
+        "id": "vehicle",
+        "type": "vehicle.static_stub@1"
+      }
+    ],
+    "dir": "C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/build/vr1b4-src/packages/bnr34_vspec2_2000",
+    "hash": "22d0ed44b27b042d1425125054014deb890f19582034a213206fd3b445a95afa",
+    "id": "bnr34_vspec2_2000",
+    "initial_states": [
+      "engine_off",
+      "idle_warm"
+    ],
+    "parameters": "C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/build/vr1b4-src/data/BNR34.engine.params.json",
+    "parameters_revision": "2026-12-30.7",
+    "version": "0.1.0"
+  },
+  "record_hash_every": 100,
+  "scenario": "C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/validation/runs/ENG-001-I1b-2/scenarios/V09B_dt1000us.json",
+  "seed": 0,
+  "test_components": "ON",
+  "test_switches": {},
+  "ticks_completed": 10000,
+  "wall_time_s": 0.4557437,
+  "warnings": []
+}

@@ -1,0 +1,160 @@
+{
+  "cases": [
+    {
+      "errors": [
+        "no component provides crank.speed_source: core.crank needs exactly one speed source for engine.omega"
+      ],
+      "hash_unchanged": true,
+      "id_after": "test_prescribed",
+      "loaded_after": true,
+      "negative": "no_speed_source",
+      "pass": true,
+      "previous": "C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/build/vr1b4-src/core/tests/packages/prescribed",
+      "previous_hash": "f7aa863e4a463df4b62a67cb8a342f0108f1b8571384515fdff1096e4de7ebd5",
+      "previous_id": "test_prescribed",
+      "previous_load_ok": true,
+      "refused": true
+    },
+    {
+      "errors": [
+        "signal 'engine.omega' has two writers: 'component engine (ice.prescribed_speed@0)' and 'component engine2 (ice.prescribed_speed@0)'",
+        "more than one component provides crank.speed_source: 'engine' (ice.prescribed_speed@0), 'engine2' (ice.prescribed_speed@0); exactly one is allowed"
+      ],
+      "hash_unchanged": true,
+      "id_after": "test_prescribed",
+      "loaded_after": true,
+      "negative": "two_speed_sources",
+      "pass": true,
+      "previous": "C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/build/vr1b4-src/core/tests/packages/prescribed",
+      "previous_hash": "f7aa863e4a463df4b62a67cb8a342f0108f1b8571384515fdff1096e4de7ebd5",
+      "previous_id": "test_prescribed",
+      "previous_load_ok": true,
+      "refused": true
+    },
+    {
+      "errors": [
+        "package declares capability crank.speed_source, but none of its component types provides it (components: pedals (controls.pedals@1))",
+        "no component provides crank.speed_source: core.crank needs exactly one speed source for engine.omega"
+      ],
+      "hash_unchanged": true,
+      "id_after": "test_prescribed",
+      "loaded_after": true,
+      "negative": "declared_mismatch",
+      "pass": true,
+      "previous": "C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/build/vr1b4-src/core/tests/packages/prescribed",
+      "previous_hash": "f7aa863e4a463df4b62a67cb8a342f0108f1b8571384515fdff1096e4de7ebd5",
+      "previous_id": "test_prescribed",
+      "previous_load_ok": true,
+      "refused": true
+    },
+    {
+      "errors": [
+        "signal 'sim.fault' has two writers: 'core.sched' and 'component faulty (test.fault_writer@0)'"
+      ],
+      "hash_unchanged": true,
+      "id_after": "test_prescribed",
+      "loaded_after": true,
+      "negative": "fault_writer",
+      "pass": true,
+      "previous": "C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/build/vr1b4-src/core/tests/packages/prescribed",
+      "previous_hash": "f7aa863e4a463df4b62a67cb8a342f0108f1b8571384515fdff1096e4de7ebd5",
+      "previous_id": "test_prescribed",
+      "previous_load_ok": true,
+      "refused": true
+    },
+    {
+      "errors": [
+        "component(s) 'dyno' (dyno.absorber@1) need an ice.mean_value component, which the package does not have (contract C2.22)"
+      ],
+      "hash_unchanged": true,
+      "id_after": "test_prescribed",
+      "loaded_after": true,
+      "negative": "dyno_without_mv",
+      "pass": true,
+      "previous": "C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/build/vr1b4-src/core/tests/packages/prescribed",
+      "previous_hash": "f7aa863e4a463df4b62a67cb8a342f0108f1b8571384515fdff1096e4de7ebd5",
+      "previous_id": "test_prescribed",
+      "previous_load_ok": true,
+      "refused": true
+    },
+    {
+      "errors": [
+        "no component provides crank.speed_source: core.crank needs exactly one speed source for engine.omega"
+      ],
+      "hash_unchanged": true,
+      "id_after": "bnr34_vspec2_2000",
+      "loaded_after": true,
+      "negative": "no_speed_source",
+      "pass": true,
+      "previous": "C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/build/vr1b4-src/packages/bnr34_vspec2_2000",
+      "previous_hash": "22d0ed44b27b042d1425125054014deb890f19582034a213206fd3b445a95afa",
+      "previous_id": "bnr34_vspec2_2000",
+      "previous_load_ok": true,
+      "refused": true
+    },
+    {
+      "errors": [
+        "signal 'engine.omega' has two writers: 'component engine (ice.prescribed_speed@0)' and 'component engine2 (ice.prescribed_speed@0)'",
+        "more than one component provides crank.speed_source: 'engine' (ice.prescribed_speed@0), 'engine2' (ice.prescribed_speed@0); exactly one is allowed"
+      ],
+      "hash_unchanged": true,
+      "id_after": "bnr34_vspec2_2000",
+      "loaded_after": true,
+      "negative": "two_speed_sources",
+      "pass": true,
+      "previous": "C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/build/vr1b4-src/packages/bnr34_vspec2_2000",
+      "previous_hash": "22d0ed44b27b042d1425125054014deb890f19582034a213206fd3b445a95afa",
+      "previous_id": "bnr34_vspec2_2000",
+      "previous_load_ok": true,
+      "refused": true
+    },
+    {
+      "errors": [
+        "package declares capability crank.speed_source, but none of its component types provides it (components: pedals (controls.pedals@1))",
+        "no component provides crank.speed_source: core.crank needs exactly one speed source for engine.omega"
+      ],
+      "hash_unchanged": true,
+      "id_after": "bnr34_vspec2_2000",
+      "loaded_after": true,
+      "negative": "declared_mismatch",
+      "pass": true,
+      "previous": "C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/build/vr1b4-src/packages/bnr34_vspec2_2000",
+      "previous_hash": "22d0ed44b27b042d1425125054014deb890f19582034a213206fd3b445a95afa",
+      "previous_id": "bnr34_vspec2_2000",
+      "previous_load_ok": true,
+      "refused": true
+    },
+    {
+      "errors": [
+        "signal 'sim.fault' has two writers: 'core.sched' and 'component faulty (test.fault_writer@0)'"
+      ],
+      "hash_unchanged": true,
+      "id_after": "bnr34_vspec2_2000",
+      "loaded_after": true,
+      "negative": "fault_writer",
+      "pass": true,
+      "previous": "C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/build/vr1b4-src/packages/bnr34_vspec2_2000",
+      "previous_hash": "22d0ed44b27b042d1425125054014deb890f19582034a213206fd3b445a95afa",
+      "previous_id": "bnr34_vspec2_2000",
+      "previous_load_ok": true,
+      "refused": true
+    },
+    {
+      "errors": [
+        "component(s) 'dyno' (dyno.absorber@1) need an ice.mean_value component, which the package does not have (contract C2.22)"
+      ],
+      "hash_unchanged": true,
+      "id_after": "bnr34_vspec2_2000",
+      "loaded_after": true,
+      "negative": "dyno_without_mv",
+      "pass": true,
+      "previous": "C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/build/vr1b4-src/packages/bnr34_vspec2_2000",
+      "previous_hash": "22d0ed44b27b042d1425125054014deb890f19582034a213206fd3b445a95afa",
+      "previous_id": "bnr34_vspec2_2000",
+      "previous_load_ok": true,
+      "refused": true
+    }
+  ],
+  "core_build_id": "vss_core 0.2.0 (MSVC 194435230, Release, test_components=ON, hash_layouts 1,2)",
+  "pass": true
+}

@@ -1,0 +1,10 @@
+{
+  "case": "V-09",
+  "sub": "B",
+  "expected": "IN-TAP-HOLD-B (cases d2.13; --freeze-idle-pi; hold alpha_B over 2-3 s chosen by the pre-registered rule; any failure is a FAIL): ladder 1/0.5/0.25 ms: e1 > e2 (floor rule) for RPM, theta, p_m, p_b; event order identical; thresholds: RPM <= 0.5 % of peak, theta(end) <= 0.2 % of travel, torque terms <= 2 % of peak |net|, p_m and p_b <= 1 kPa, event time error x omega <= 0.1 deg",
+  "observed": "selection: alpha_B 0.2: peak rpm 8005.8/8002.1/8000.5 at t 2.954/2.952/2.898 s, limiter ticks 61/173/343, qualifies False; alpha_B 0.15: peak rpm 8001.2/8000.8/8000.5 at t 2.984/2.983/2.982 s, limiter ticks 60/118/234, qualifies False; alpha_B 0.1: peak rpm 7939.3/7939.3/7939.3 at t 3.012/3.012/3.012 s, limiter ticks 0/0/0, qualifies False; alpha_B 0.05: peak rpm 6050.3/6050.3/6050.3 at t 3.01/3.01/3.01 s, limiter ticks 0/0/0, qualifies True; chosen alpha_B 0.05. ticks 10000/20000/40000, n_sub 8/8/8, non-finite 0; rpm: e1 0.000202, e2 9.037E-05, q 1.16, ok (peak 6050.3 rpm); theta_deg: e1 0.001099, e2 0.0004331, q 1.34, ok (travel 111261.6 deg); theta(end) diffs 0.001099/0.0004331 deg; p_m_Pa: e1 7.63, e2 0.2541, q 4.91, ok; p_b_Pa: e1 0.0001373, e2 5.627E-05, q 1.29, ok; torque worst diff 0.02071 N m vs 2 % of peak |net| 4.32 (T_ind_Nm q 4.9, T_fric_Nm q 1.21, T_pump_Nm q 4.91, T_load_Nm q NaN, T_start_Nm q NaN); events 8343/8343/8343 (compared 8343), order identical True, time error x omega 0.001099/0.0004331 deg (worst e1 at dt-tick 9990); turbo shaft speed: not logged (illustrative, not gated); switches (reported, not gated): dt 1 ms: fuel_cut changes 0, idle_active changes 4; dt 0.5 ms: fuel_cut changes 0, idle_active changes 4; dt 0.25 ms: fuel_cut changes 0, idle_active changes 4",
+  "tolerance": "as stated [INT]",
+  "result": "PASS",
+  "evidence": "out/V09B3_a0.05_dt*",
+  "note": "Scenario pre-registered in cases d2.13 (V14) after the VR1b rev 2 INCONCLUSIVE; known: alpha 0.05 peaked at 7,596.4 rpm at the end of the 2 s hold (d2.12 form), its convergence figures not read. Thresholds unchanged. Any failure is a FAIL (d2.12)."
+}

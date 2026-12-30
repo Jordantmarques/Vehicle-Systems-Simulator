@@ -1,0 +1,40 @@
+{
+  "format": "vss.state_provenance",
+  "generated_by": {
+    "command_line": "vss_cli run --scenario C:\\Users\\jorda\\OneDrive\\Documentos\\Claude Projects\\Vehicle Systems Simulator\\validation\\runs\\ENG-001-I1b-2\\scenarios\\V09A_fix_dt1000us.json --out C:\\Users\\jorda\\OneDrive\\Documentos\\Claude Projects\\Vehicle Systems Simulator\\validation\\runs\\ENG-001-I1b-2\\out\\V09A_fix_dt1000us --hash-every 1 --save-state C:\\Users\\jorda\\OneDrive\\Documentos\\Claude Projects\\Vehicle Systems Simulator\\validation\\runs\\ENG-001-I1b-2\\V09A\\fx_smooth_dt1000us.json --state-id fx_smooth --state-description FX-SMOOTH (V-09 A) at dt 0.001 s: alpha 0.025, fan T_ref 195.625 N m, 10 s from FX-IDLE",
+    "core_build_id": "vss_core 0.2.0 (MSVC 194435230, Release, test_components=ON, hash_layouts 1,2)",
+    "core_version": "0.2.0",
+    "dt": 0.001,
+    "final_hash": "648135599be75cd1",
+    "final_theta": {
+      "deg": 173269.03632399865,
+      "frac": 1.9030428580476917,
+      "rev": 481
+    },
+    "initial_state_hash": "9268fe98687d0a43",
+    "initial_state_id": "idle_warm",
+    "n_sub": 8,
+    "package_hash_at_generation": "22d0ed44b27b042d1425125054014deb890f19582034a213206fd3b445a95afa",
+    "package_id": "bnr34_vspec2_2000",
+    "scenario": "V09A_fix_dt1000us.json",
+    "ticks": 10000
+  },
+  "hash_layout": 2,
+  "normalisation": "tick := 0, theta.rev := theta.rev mod 2 (crank and cam phase kept)",
+  "state": "fx_smooth_dt1000us.json",
+  "state_hash": "1eb31807ffa7f41f",
+  "state_id": "fx_smooth",
+  "steady_criterion": "validation_engineer's: 5 rpm and 0.1 kPa (ADR-001 §3, C2.15 §7 B5); reported, not judged here",
+  "steady_last_1s": {
+    "p_b_end_Pa": 109161.6629769667,
+    "p_m_end_Pa": 68550.03617785606,
+    "p_m_max_Pa": 68550.03617785606,
+    "p_m_min_Pa": 68548.07062253082,
+    "p_m_range_Pa": 1.9655553252378013,
+    "rpm_end": 2950.6865482746935,
+    "rpm_max": 2950.6865482746935,
+    "rpm_min": 2950.586670102365,
+    "rpm_range": 0.0998781723283173,
+    "window_ticks": 1000
+  }
+}

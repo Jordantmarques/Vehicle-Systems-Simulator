@@ -1,0 +1,22 @@
+[
+  {
+    "case": "V-09",
+    "sub": "A (1 ms ladder, information)",
+    "expected": "floor fallback triggered (some e2 <= 100 eps_x): reported for information only",
+    "observed": "FX-SMOOTH: T_ref 195.625 N m (k_fan stored 0.000921428765239106), steady 2950.64 rpm at 10 s (spans 0.1 rpm, 1.97 Pa), state sha256 06850678a451fee41708d1b2104817a17a408400e674c9e4e7a7aeb85f8860a0; bisection 5 runs; alpha_A 0.03 (alpha_A 0.03: ticks outside the box (3 runs) 0); local rule failures 0; max c_k (n_sub 1): mdot 0.0001517, N 0.7365, r 0.002305, p_m 252; max |lambda| 34.93 1/s at tick 114, |lambda| h 0.0349 (limit 0.5); rpm: e1 7.071E-08, e2 4.359E-09, eps 3.17E-09, q 4.02; theta_deg: e1 5.703E-08, e2 3.529E-09, eps 3.76E-08, q 4.014; p_m_Pa: e1 2.512E-05, e2 1.55E-06, eps 7.59E-08, q 4.019; p_b_Pa: e1 1.626E-07, e2 1.006E-08, eps 1.12E-07, q 4.015",
+    "tolerance": "-",
+    "result": "INFO",
+    "evidence": "out/V09A_dt1000us_*, V09A/",
+    "note": ""
+  },
+  {
+    "case": "V-09",
+    "sub": "A (2 ms ladder)",
+    "expected": "FX-SMOOTH at 2 ms; alpha_A in the box; local rule; |lambda| h <= 0.6 at h = 2 ms; for RPM, theta, p_m, p_b: e2 > eps_x and q >= 3.2",
+    "observed": "FX-SMOOTH: T_ref 195.625 N m (k_fan stored 0.000921428765239106), steady 2950.64 rpm at 10 s (spans 0.1 rpm, 1.96 Pa), state sha256 90a1b5df567ed95f7803c5c30beee5b936bb5cf4d709695dc8c5138519ea3af8; bisection 5 runs; alpha_A 0.03 (alpha_A 0.03: ticks outside the box (3 runs) 0); local rule failures 0; max c_k (n_sub 1): mdot 0.0002917, N 1.475, r 0.004409, p_m 482; max |lambda| 34.93 1/s at tick 57, |lambda| h 0.0699 (limit 0.6); rpm: e1 1.165E-06, e2 7.082E-08, eps 3.17E-09, q 4.04; theta_deg: e1 9.316E-07, e2 5.701E-08, eps 3.76E-08, q 4.03; p_m_Pa: e1 0.0004126, e2 2.513E-05, eps 7.58E-08, q 4.037; p_b_Pa: e1 2.673E-06, e2 1.626E-07, eps 1.12E-07, q 4.039",
+    "tolerance": "q >= 0.8 p = 3.2",
+    "result": "PASS",
+    "evidence": "out/V09A_dt2000us_*, V09A/",
+    "note": ""
+  }
+]

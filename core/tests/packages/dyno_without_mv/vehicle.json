@@ -1,0 +1,20 @@
+{
+  "format": "vss.vehicle",
+  "format_version": "0.2.0",
+  "id": "test_dyno_without_mv",
+  "version": "0.1.0",
+  "display_name": "Negative fixture: dyno without ice.mean_value (test build only)",
+  "description": "Contract C2.22 (R11 L-4): the prescribed test package plus dyno.absorber@1. ecu.* and dyno.* components need ice.mean_value, so the loader must refuse this package.",
+  "units": "SI",
+  "parameters": "../../../../data/BNR34.engine.params.json",
+  "capabilities": ["crank.speed_source", "test.prescribed_speed", "ice.cylinders:6", "ice.cycle:four_stroke"],
+  "components": [
+    { "id": "pedals", "type": "controls.pedals@1" },
+    { "id": "engine", "type": "ice.prescribed_speed@0" },
+    { "id": "dyno", "type": "dyno.absorber@1" }
+  ],
+  "initial_states": {
+    "prescribed": "states/prescribed.json"
+  },
+  "sources": "../../../../data/BNR34.engine.params.json#/sources"
+}

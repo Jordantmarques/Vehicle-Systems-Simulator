@@ -1,0 +1,39 @@
+{
+  "description": "FX-SMOOTH (V-09 A) at dt 0.001 s: alpha 0.025, fan T_ref 195.625 N m, 10 s from FX-IDLE",
+  "dyno": {
+    "integrator": 0.0,
+    "mode": "fan",
+    "ramp": 0.0,
+    "setpoint": 0.0009214287652391062
+  },
+  "ecu": {
+    "I_idle": -3.944873527727002e-08,
+    "engine_on": true,
+    "fuel_cut": false,
+    "limiter_cutting": false
+  },
+  "format": "vss.state",
+  "format_version": "0.2.0",
+  "hash_layout": 2,
+  "id": "fx_smooth",
+  "ignition": "run",
+  "omega": 308.99517277020004,
+  "p_b": 109161.6629769667,
+  "p_m": 68550.03617785606,
+  "pedals": {
+    "analog_applied": 0.025,
+    "analog_carry": 0.025,
+    "analog_latched": false,
+    "deferred_release": 0,
+    "key_down": false,
+    "key_latched": false,
+    "key_raw": false,
+    "ramp": 0.0
+  },
+  "rng_state": 0,
+  "theta": {
+    "frac": 1.9030428580476917,
+    "rev": 1
+  },
+  "tick": 0
+}

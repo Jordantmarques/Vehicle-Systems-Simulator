@@ -1,4 +1,4 @@
-# vss_core: headless simulation core (contract C2.7 §1, §5 I1a).
+# vss_core: headless simulation core (contract C2.7 §1, §5 I1a; I1b: BNR34 mean-value engine, C2.15-C2.20).
 set(VSS_CORE_SOURCES
   src/kinematics.cpp
   src/params.cpp
@@ -10,6 +10,9 @@ set(VSS_CORE_SOURCES
   src/sim.cpp
   src/timecontrol.cpp
   src/replay.cpp
+  src/mv_engine.cpp
+  src/controllers.cpp
+  src/mv_model.cpp
 )
 
 # Embed the JSON schemas into the library so a package is validated without extra files.

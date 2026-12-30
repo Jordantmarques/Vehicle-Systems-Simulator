@@ -1,0 +1,112 @@
+[
+  {
+    "case": "V-01",
+    "sub": "a",
+    "expected": "vehicle.speed == 0 every tick; same for any wheel/driveline speed (regression guard only, R1b m1)",
+    "observed": "snapshots 10000, nonzero vehicle.speed 0; other vehicle/wheel/driveline signals: none; snapshot-run H equals the trace run H: True",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/V01_a_snap",
+    "note": "Holds by construction (vehicle.static_stub@1); not evidence of decoupling."
+  },
+  {
+    "case": "V-01",
+    "sub": "a2",
+    "expected": "ignition == run and T_start == 0 every tick",
+    "observed": "ticks not run 0; ticks T_start != 0 0",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/V01",
+    "note": ""
+  },
+  {
+    "case": "V-01",
+    "sub": "b",
+    "expected": "p == 1.0 on every tick in [0.5, 0.6) s",
+    "observed": "ticks 100, wrong 0",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/V01",
+    "note": ""
+  },
+  {
+    "case": "V-01",
+    "sub": "d",
+    "expected": "p == 0.3 on every tick in [2.0, 4.0) s",
+    "observed": "ticks 2000, wrong 0",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/V01",
+    "note": ""
+  },
+  {
+    "case": "V-01",
+    "sub": "c",
+    "expected": "max RPM in 0.5-1.0 s >= mean RPM in 0-0.5 s + 100",
+    "observed": "mean 0-0.5 s 950; max 0.5-1.0 s 2251.1; rise 1301.1",
+    "tolerance": "100 rpm",
+    "result": "PASS",
+    "evidence": "out/V01",
+    "note": ""
+  },
+  {
+    "case": "V-01",
+    "sub": "e",
+    "expected": "sign(omega(k+1)-omega(k)) == sign of net torque at both ends; >= 1,000 evaluated; exclusions <= 10 % of eligible",
+    "observed": "evaluated 8185, violations 0; eligible 8230, excluded 45 (0.55 %); dead band 1769",
+    "tolerance": "0 violations; 1,000; 10 %",
+    "result": "PASS",
+    "evidence": "out/V01",
+    "note": ""
+  },
+  {
+    "case": "V-01",
+    "sub": "f",
+    "expected": "|RPM(10 s) - N_idle| <= 50; RPM >= 0.8 N_idle every tick after 0.6 s",
+    "observed": "RPM(10 s) 949.354 (N_idle 950); ticks below 0.8 N_idle after 0.6 s 0; min after 0.6 s 889.3",
+    "tolerance": "50 rpm; 0.8 N_idle",
+    "result": "PASS",
+    "evidence": "out/V01",
+    "note": ""
+  },
+  {
+    "case": "V-01",
+    "sub": "g",
+    "expected": "RPM <= 1.01 N_lim; no NaN or Inf in any signal",
+    "observed": "max RPM 8007.2 (1.01 N_lim 8080); NaN/Inf fields 0",
+    "tolerance": "as stated",
+    "result": "PASS",
+    "evidence": "out/V01",
+    "note": ""
+  },
+  {
+    "case": "V-01",
+    "sub": "h",
+    "expected": "RPM standard deviation <= 25 rpm over 0-0.5 s and 8-10 s",
+    "observed": "sd 0-0.5 s 0; sd 8-10 s 4.995125",
+    "tolerance": "25 rpm",
+    "result": "PASS",
+    "evidence": "out/V01",
+    "note": ""
+  },
+  {
+    "case": "V-10",
+    "sub": "4400 [CAL]",
+    "expected": "brake torque 392 N m +- 1 % (mean of the last 2 s of 5 s); |P - T w| <= 1e-9 |P| every tick",
+    "observed": "mean rpm 4400.002; T 391.965 N m; P 180.605 kW; error -0.009 %; P-T*w violations 0",
+    "tolerance": "1 % [INT]; 1e-9",
+    "result": "PASS",
+    "evidence": "out/V10_4400",
+    "note": "CALIBRATION, not validation (C2.20 Q4b)."
+  },
+  {
+    "case": "V-10",
+    "sub": "6800 [CAL]",
+    "expected": "brake power 206 kW +- 1 % (mean of the last 2 s of 5 s); |P - T w| <= 1e-9 |P| every tick",
+    "observed": "mean rpm 6800.001; T 289.269 N m; P 205.987 kW; error -0.006 %; P-T*w violations 0",
+    "tolerance": "1 % [INT]; 1e-9",
+    "result": "PASS",
+    "evidence": "out/V10_6800",
+    "note": "CALIBRATION, not validation (C2.20 Q4b)."
+  }
+]

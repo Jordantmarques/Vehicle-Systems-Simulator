@@ -3,10 +3,12 @@
 //                   package_hash, hash_layout, dt, n_sub, n_sub_source, lambda_max, test_switches, initial_state_id,
 //                   initial_state_hash, seed, start_tick}
 //   body:   {"tick":k,"channel":"...","value":v} for every command, in submission order
-//           {"tick":k,"hash_layout":1,"hash":"<16 hex>"} = H(k) after tick k, when (k + 1) % hash_every == 0
+//           {"tick":k,"hash_layout":L,"hash":"<16 hex>"} = H(k) after tick k, when (k + 1) % hash_every == 0
+//           {"tick":k,"fault":"<nonfinite|plenum_floor|overspeed>","reason":"..."} if the fault guard rejected tick k
+//           (ADR-001 §7.1; replay body only, not the event log). No tick runs after it.
 //   last:   {"end_tick":N} = ticks completed when recording stopped
-// Compatibility (ADR-001 §7.2, R6 M2): refused on a different hash_layout, replay format major, core major version,
-// package id, package major version or package hash, naming both values; a different core_build_id is a warning.
+// Compatibility (contract C2.20 (2)): checked in the order format, format_version major, core major, package_id,
+// hash_layout, package major, package_hash; each refusal names both values. A different core_build_id is a warning.
 #pragma once
 #include <cstdint>
 #include <fstream>
@@ -32,6 +34,7 @@ public:
 
     void on_commands(std::int64_t tick, const std::vector<InputCommand>& cmds) override;
     void on_tick_end(std::int64_t tick) override;
+    void on_fault(std::int64_t tick, Fault f, const std::string& reason) override;
 
 private:
     Sim* sim_ = nullptr;
@@ -44,6 +47,8 @@ struct ReplayFile {
     std::vector<InputCommand> commands;            // in recorded order
     std::map<std::int64_t, std::uint64_t> hashes;  // tick -> H(tick)
     std::int64_t end_tick = -1;
+    std::int64_t fault_tick = -1;  // recorded fault, if any
+    std::string fault;             // fault name ("" if none)
     std::int64_t start_tick() const { return header.value("start_tick", std::int64_t{0}); }
 };
 
@@ -86,6 +91,9 @@ struct ReplayResult {
 
 // Fails a replay that ran ticks but checked no hash (R6 L1). Appends to r.errors.
 void require_hashes(ReplayResult& r);
+// Compares the replay's fault outcome with the recording's: a recorded fault must recur at the same tick with the
+// same name, and an unrecorded fault fails the replay. Appends to r.errors.
+void check_fault(const Sim& sim, const ReplayFile& f, ReplayResult& r);
 
 // Headless replay: prepare, run to end_tick, verify.
 ReplayResult replay_headless(Sim& sim, const std::string& path);

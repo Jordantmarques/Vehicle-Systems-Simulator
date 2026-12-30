@@ -1,0 +1,17 @@
+{
+  "format": "vss.vehicle",
+  "format_version": "0.2.0",
+  "id": "test_fault_writer",
+  "version": "0.1.0",
+  "display_name": "Negative fixture: a component writes sim.fault (I1b, test build only)",
+  "description": "ADR-001 §4: sim.fault is in core.sched's writer list, so no package component may write it. test.fault_writer@0 claims it; the loader must refuse naming core.sched and the component (V-14 d).",
+  "units": "SI",
+  "parameters": "../../../../data/BNR34.engine.params.json",
+  "capabilities": ["crank.speed_source", "test.prescribed_speed", "ice.cylinders:6", "ice.cycle:four_stroke"],
+  "components": [
+    { "id": "pedals", "type": "controls.pedals@1" },
+    { "id": "engine", "type": "ice.prescribed_speed@0" },
+    { "id": "faulty", "type": "test.fault_writer@0" }
+  ],
+  "initial_states": { "prescribed": "states/prescribed.json" }
+}

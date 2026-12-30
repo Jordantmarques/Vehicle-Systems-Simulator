@@ -1,0 +1,20 @@
+# Addendum to RUN.manifest of ENG-001-I1b-1 under contract C2.27 (R14v F-6), 2026-12-30, validation_engineer. RUN.manifest is not rewritten (C2.25). Copies of the scripts this run ran, each matching the hash RUN.manifest lists for validation/scripts/I1b/<name>. Eight were rebuilt by reversing post-run edits (recovered from the session transcript) and verified against those hashes. sha256, path, bytes.
+e2e3b2c4807f82fd00dd44ca97caf3dcbcd44c1a3169311b99f0938392f177c6  validation/runs/ENG-001-I1b-1/scripts/RESULTS_header.md  9995
+f00092bfe178d76c5bf6eb24b8d9f784d7d99d6995fa557c8956ee13033bf5fe  validation/runs/ENG-001-I1b-1/scripts/hashcov2.cpp  4270
+2ebd1089d4d9a42fee94c76f161d9dbe4696b7066b078c9a8dacd5a4a3d9899d  validation/runs/ENG-001-I1b-1/scripts/lib1b.ps1  4070
+571e126eb6c8d82412513f095a7f974ffc0d145f48329479f7ea26c870de179d  validation/runs/ENG-001-I1b-1/scripts/libport.ps1  6487
+23e4058aabf9d5f1b8ca3befaa97ca2974617bf0d6af5e42e86cf8fceba2e4c3  validation/runs/ENG-001-I1b-1/scripts/make_results.ps1  2516
+584d247529af36f81ba2e3ee2178713df629bc42a32296ee2473d01ab57a325e  validation/runs/ENG-001-I1b-1/scripts/pkgkeep.cpp  2875
+3c193bda84ead1b8b844287ae7b075cb6d144d8be4c010427c70b8d50f360f8d  validation/runs/ENG-001-I1b-1/scripts/rerun_core.ps1  18343
+969dae01ba9e4796ce52602c6b0ab7440fcd8dc8a72e4cd25022ce3d035601bf  validation/runs/ENG-001-I1b-1/scripts/rerun_pedals.ps1  16374
+7e13364151fa153588846b691212933f4c52eb2694730fd8ac4d74bd9dc5680c  validation/runs/ENG-001-I1b-1/scripts/rerun_v05.ps1  19765
+0024d85cbca662e44c5ee7f63d24c60137ac7fab3a12d8adfaf4e84be9cf0610  validation/runs/ENG-001-I1b-1/scripts/run_engine.ps1  7556
+19d597ccfe203ca4544b0588b7dd08b5c5f7a7d06861a698af7ea6dfca65064c  validation/runs/ENG-001-I1b-1/scripts/run_fxidle.ps1  4503
+f85d6c0c1bf18312fc02052f5c7e6675cccf03fc33108daeed0cc8d235fe2d73  validation/runs/ENG-001-I1b-1/scripts/run_v05k.ps1  4861
+c6ef4b218ab686157a77ed193325ebf052fadd883e2ac74cf46d49a26c48f111  validation/runs/ENG-001-I1b-1/scripts/run_v07.ps1  4429
+8d6f5ec5a3fcd32831a81a86509bef035c01f2fba43dd44ee504800501f44b84  validation/runs/ENG-001-I1b-1/scripts/run_v09.ps1  15982
+59fdbb0d1af9835bf61843ed0512172c1c368f02daa438ca8a4d407dd5c8c5bc  validation/runs/ENG-001-I1b-1/scripts/run_v09a.ps1  14115
+1536f41b8c2976d570b095ff3ae2e44bf7cb99aa35265046f189b7f8b79dc6a1  validation/runs/ENG-001-I1b-1/scripts/run_v12ef.ps1  7429
+efab791a47e7127191f95ef344dc11e7d35b7a4de2330dceb41bd0a56235ba62  validation/runs/ENG-001-I1b-1/scripts/run_v13.ps1  6092
+fd1017ae06cba3ca72aa6eeb9e1f60f04461cec45e83982f807af511611e2ef6  validation/runs/ENG-001-I1b-1/scripts/run_v14.ps1  10992
+1743f6bda1bf0f83f549ec5d3884e940d8510e84f45e7c722cb2fd5b75eca849  validation/runs/ENG-001-I1b-1/scripts/run_v15.ps1  13136

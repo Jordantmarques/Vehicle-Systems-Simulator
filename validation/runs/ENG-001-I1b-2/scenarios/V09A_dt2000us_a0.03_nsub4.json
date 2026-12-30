@@ -1,0 +1,13 @@
+{
+  "inputs": [
+    {
+      "t": 0.0,
+      "channel": "in.accelerator_analog",
+      "value": 0.03
+    }
+  ],
+  "package": "C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/validation/runs/ENG-001-I1b-2/V09A/dt2000us/packages/bnr34_vspec2_2000",
+  "dt": 0.002,
+  "duration_s": 2,
+  "initial_state": "fx_smooth"
+}

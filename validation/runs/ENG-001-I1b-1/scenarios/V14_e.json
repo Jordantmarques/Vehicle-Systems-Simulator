@@ -1,0 +1,40 @@
+{
+  "package": "C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/build/vr1b3-src/packages/bnr34_vspec2_2000",
+  "ops": [
+    {
+      "op": "advance",
+      "ticks": 100
+    },
+    {
+      "value": 0.25,
+      "op": "rate"
+    },
+    {
+      "op": "pause"
+    },
+    {
+      "op": "snapshot"
+    },
+    {
+      "hz": 60,
+      "seconds": 1.6667,
+      "op": "frames"
+    },
+    {
+      "op": "snapshot"
+    },
+    {
+      "op": "resume"
+    },
+    {
+      "hz": 60,
+      "seconds": 1.0,
+      "op": "frames"
+    },
+    {
+      "op": "snapshot"
+    }
+  ],
+  "initial_state": "idle_warm",
+  "dt": 0.001
+}

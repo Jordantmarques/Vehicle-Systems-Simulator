@@ -1,0 +1,22 @@
+[
+  {
+    "case": "FX-IDLE",
+    "sub": "reproduce",
+    "expected": "the provenance generation on the freeze-3 package reproduces states/idle_warm.json (all fields but description, after the stated normalisation)",
+    "observed": "regen ticks 21500, final H 46a4a95b7d1423b9 (provenance 46a4a95b7d1423b9); differing fields 0; fields only in regen: ",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/FXIDLE_regen, FXIDLE_regen_state.json",
+    "note": "stored idle_warm.json sha256 6bfc3696940ec066af7da31f5ebfee02c06be5d51d29d15b6938a7f11f2cdde2; provenance package hash at generation e7cefb4b (freeze 2), this run on 22d0ed44 (freeze 3)."
+  },
+  {
+    "case": "FX-IDLE",
+    "sub": "§2 generation",
+    "expected": "engine_off, start at 0, run at first tick RPM >= 400 or 2.0 s; steady (5 rpm, 0.1 kPa over the last 1 s of a 10 s block) within 60 s",
+    "observed": "run stamped at tick 40 (first RPM >= 400 at row 39); steady at block 1 (10 s): RPM 949.99999 (stored 950), p_m 26129.13 Pa (stored 26129.13), I_idle -3.9454758016441916e-08 (stored -3.944873527727E-08)",
+    "tolerance": "as stated",
+    "result": "PASS",
+    "evidence": "out/FXIDLE_s2, out/FXIDLE_s2_probe",
+    "note": "The stored idle_warm was generated with run at a fixed 1.5 s and 21.5 s (its scenario), not by the §2 rule; reported for the lead."
+  }
+]

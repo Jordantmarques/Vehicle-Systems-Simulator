@@ -1,0 +1,38 @@
+{
+  "ticks": 4000,
+  "initial_state": "prescribed",
+  "dt": 0.001,
+  "inputs": [
+    {
+      "value": 0.6,
+      "tick": 500,
+      "channel": "in.accelerator_analog"
+    },
+    {
+      "value": 1.0,
+      "tick": 1500,
+      "channel": "release_all"
+    },
+    {
+      "value": 0.6,
+      "tick": 1600,
+      "channel": "in.accelerator_analog"
+    },
+    {
+      "value": 0.7,
+      "tick": 1700,
+      "channel": "in.accelerator_analog"
+    },
+    {
+      "value": 0.04,
+      "tick": 1800,
+      "channel": "in.accelerator_analog"
+    },
+    {
+      "value": 0.6,
+      "tick": 1900,
+      "channel": "in.accelerator_analog"
+    }
+  ],
+  "package": "C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/build/vr1b4-src/core/tests/packages/prescribed"
+}

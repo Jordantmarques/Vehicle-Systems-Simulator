@@ -1,0 +1,6 @@
+046d6a25e8b7b6c46bb9fdb4138072e69c42f9452fbcfa589848c1b9e503311d  design/ENG-001_sound.md  18405
+47806a8da1044f748ae21dcefb54eaf5359cd09ac45dc8f147c6071aac93ad36  design/sound/D7_demo_checks.txt  684
+c59ffd83ce8059875c50c423e6d65bd574960e60b06b40c12a5f8c30443e14dd  design/sound/D7_demo_in_car.wav  1248044
+d687a1aa9a430ccedec0d110816f5fbc67cac56192f3d0aa4b6cf6de65614d73  design/sound/D7_demo_outside.wav  1248044
+c4cc59eb134d778da65e5346f377a855cf75c381afc33f2ddce9aad0ba646f10  design/sound/src/demo_scenario.json  524
+25bf8671e41e8e23dbc16b15a65430e92d1db7f6f6db6fe8982e1b4bb13bf168  design/sound/src/render_demo.py  12417

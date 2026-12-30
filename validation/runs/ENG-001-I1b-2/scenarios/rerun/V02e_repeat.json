@@ -1,0 +1,93 @@
+{
+  "package": "C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/build/vr1b4-src/packages/bnr34_vspec2_2000",
+  "inputs": [
+    {
+      "channel": "in.key_w",
+      "tick": 100,
+      "value": 1
+    },
+    {
+      "channel": "in.key_w",
+      "tick": 133,
+      "value": 1
+    },
+    {
+      "channel": "in.key_w",
+      "tick": 166,
+      "value": 1
+    },
+    {
+      "channel": "in.key_w",
+      "tick": 199,
+      "value": 1
+    },
+    {
+      "channel": "in.key_w",
+      "tick": 232,
+      "value": 1
+    },
+    {
+      "channel": "in.key_w",
+      "tick": 265,
+      "value": 1
+    },
+    {
+      "channel": "in.key_w",
+      "tick": 298,
+      "value": 1
+    },
+    {
+      "channel": "in.key_w",
+      "tick": 331,
+      "value": 1
+    },
+    {
+      "channel": "in.key_w",
+      "tick": 364,
+      "value": 1
+    },
+    {
+      "channel": "in.key_w",
+      "tick": 397,
+      "value": 1
+    },
+    {
+      "channel": "in.key_w",
+      "tick": 430,
+      "value": 1
+    },
+    {
+      "channel": "in.key_w",
+      "tick": 463,
+      "value": 1
+    },
+    {
+      "channel": "in.key_w",
+      "tick": 496,
+      "value": 1
+    },
+    {
+      "channel": "in.key_w",
+      "tick": 529,
+      "value": 1
+    },
+    {
+      "channel": "in.key_w",
+      "tick": 562,
+      "value": 1
+    },
+    {
+      "channel": "in.key_w",
+      "tick": 595,
+      "value": 1
+    },
+    {
+      "channel": "in.key_w",
+      "tick": 600,
+      "value": 0
+    }
+  ],
+  "dt": 0.001,
+  "ticks": 1000,
+  "initial_state": "idle_warm"
+}

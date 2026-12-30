@@ -1,0 +1,142 @@
+[
+  {
+    "case": "V-04",
+    "sub": "d(ii) layout 2",
+    "expected": "perturbing each layout-2 hashed field changes H (hook 11), FX-IDLE at 0, 1,000 (pedal, dyno, key) and 3,000 ticks (after ignition off)",
+    "observed": "after 0 ticks: 78/78 changed, 78 distinct; after 1000 ticks: 78/78 changed, 78 distinct; after 3000 ticks: 78/78 changed, 78 distinct",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "V04_hashcov2.json, tools/hashcov2.exe",
+    "note": ""
+  },
+  {
+    "case": "V-04",
+    "sub": "a",
+    "expected": "10,000 snapshot()/state_hash() reads while paused: tick, H, snapshot, event log unchanged",
+    "observed": "reads op unchanged=True; tick 2500->2500; H 010606cfe84c5694->010606cfe84c5694",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/V04",
+    "note": "Snapshot bytes are compared through snapshot().hash by the CLI reads op; no snapshot serialisation is exposed. No tick ran, so no event can be added."
+  },
+  {
+    "case": "V-04",
+    "sub": "b",
+    "expected": "rate 1/4,1/10,1/100,1/1000,1 while paused: H and tick unchanged",
+    "observed": "all 5 accepted and unchanged: True",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/V04",
+    "note": ""
+  },
+  {
+    "case": "V-04",
+    "sub": "c",
+    "expected": "zero-tick step after 1 x 1 deg: status ok, 0 ticks, H/tick unchanged, theta* changed; queued 0.8 applies at first tick after baseline",
+    "observed": "steps of 1 deg needed: 1; zero-tick step status=ok ticks=0; H 404875193f258225->404875193f258225; theta* 25798.5306635721->25813.1301746733 deg; p(tick 2501)=0.8 (previous tick 0.3)",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/V04_pass1, out/V04",
+    "note": ""
+  },
+  {
+    "case": "V-04",
+    "sub": "d(i)",
+    "expected": "one advance(1) changes H",
+    "observed": "H 404875193f258225->8fc670b5fc28f6a4, tick 2501->2502",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/V04",
+    "note": ""
+  },
+  {
+    "case": "V-04",
+    "sub": "d(iii)",
+    "expected": "pause, rate, theta* (zero-tick step) and a queued future command leave H unchanged",
+    "observed": "pause H same: True; queued tick-9000 command H same: True; rates: True; theta* change: True",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/V04",
+    "note": ""
+  },
+  {
+    "case": "V-08",
+    "sub": "a",
+    "expected": "ticks = floor(rate*10 s/dt) +/- 1; contiguous; H(k) a bitwise prefix of the rate-1 headless run",
+    "observed": "rate 1 -> ticks 10000 (exp 10000), contiguous True, H prefix True; rate 0.25 -> ticks 2500 (exp 2500), contiguous True, H prefix True; rate 0.1 -> ticks 1000 (exp 1000), contiguous True, H prefix True; rate 0.01 -> ticks 100 (exp 100), contiguous True, H prefix True; rate 0.001 -> ticks 10 (exp 10), contiguous True, H prefix True",
+    "tolerance": "+/- 1 tick; exact",
+    "result": "PASS",
+    "evidence": "out/V08a_rate*",
+    "note": ""
+  },
+  {
+    "case": "V-08",
+    "sub": "b",
+    "expected": "rate 1/1000 at 60 Hz: one tick per 60 frames +/- 1",
+    "observed": "frames 1500, ticks 24, frames per tick: min 59 max 61; outside 59..61: 0",
+    "tolerance": "+/- 1 frame",
+    "result": "PASS",
+    "evidence": "out/V08b",
+    "note": "Interpolation between ticks is not observable headless (no display-theta output in the CLI frames op); that half of b is not checked here."
+  },
+  {
+    "case": "V-08",
+    "sub": "c",
+    "expected": "one 1.0 s frame: <= 250 ticks, behind_realtime raised, tick size unchanged",
+    "observed": "frames 1, ticks 250, behind_realtime_seen True, dt constant True",
+    "tolerance": "as stated",
+    "result": "PASS",
+    "evidence": "out/V08c",
+    "note": ""
+  },
+  {
+    "case": "V-07",
+    "sub": "a1",
+    "expected": "H(k) identical to the headless run at every tick, synthetic-clock frames 30/60/144/1000 Hz and jittered 5-50 ms, rates 1 and 0.1 (I1a render-rate stand-in)",
+    "observed": "V07_30 -> 10033 ticks (compared 10000), first H diff -1; V07_60 -> 10000 ticks (compared 10000), first H diff -1; V07_144 -> 10000 ticks (compared 10000), first H diff -1; V07_uncapped1000 -> 10000 ticks (compared 10000), first H diff -1; V07_jitter -> 10030 ticks (compared 10000), first H diff -1; V07_60_rate0.1 -> 1000 ticks (compared 1000), first H diff -1; V07_jitter_rate0.1 -> 1003 ticks (compared 1003), first H diff -1",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/V07_*",
+    "note": ""
+  },
+  {
+    "case": "V-07",
+    "sub": "a2",
+    "expected": "replay of the recording (headless, and through synthetic-clock frames 30/60/144 Hz, uncapped, jitter 5-50 ms, rates 1 and 0.1) reproduces H(k) at every tick of the headless run",
+    "observed": "headless: exit 0, 10000 ticks (compared 10000), hashes checked 100, mismatches 0, first H diff -1, first theta diff -1, first event diff -1; fps30: exit 0, 10000 ticks (compared 10000), hashes checked 100, mismatches 0, first H diff -1, first theta diff -1, first event diff -1; fps60: exit 0, 10000 ticks (compared 10000), hashes checked 100, mismatches 0, first H diff -1, first theta diff -1, first event diff -1; fps144: exit 0, 10000 ticks (compared 10000), hashes checked 100, mismatches 0, first H diff -1, first theta diff -1, first event diff -1; uncapped: exit 0, 10000 ticks (compared 10000), hashes checked 100, mismatches 0, first H diff -1, first theta diff -1, first event diff -1; jitter: exit 0, 10000 ticks (compared 10000), hashes checked 100, mismatches 0, first H diff -1, first theta diff -1, first event diff -1; fps60_rate0.1: exit 0, 10000 ticks (compared 10000), hashes checked 100, mismatches 0, first H diff -1, first theta diff -1, first event diff -1; jitter_rate0.1: exit 0, 10000 ticks (compared 10000), hashes checked 100, mismatches 0, first H diff -1, first theta diff -1, first event diff -1",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/V07_replay_*",
+    "note": "replay --out --hash-every 1 (frozen I1a). Replay also checks the 100-tick hashes stored in the recording (hashes checked / mismatches)."
+  },
+  {
+    "case": "V-07",
+    "sub": "b",
+    "expected": "event logs identical in entries, crossing angles and order (frame-rate variants vs headless)",
+    "observed": "V07_30 -> 13131 events, first diff -1, count ok True; V07_60 -> 13131 events, first diff -1, count ok True; V07_144 -> 13131 events, first diff -1, count ok True; V07_uncapped1000 -> 13131 events, first diff -1, count ok True; V07_jitter -> 13131 events, first diff -1, count ok True; V07_60_rate0.1 -> 659 events, first diff -1, count ok True; V07_jitter_rate0.1 -> 659 events, first diff -1, count ok True",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/V07_*, out/V07_replay_*",
+    "note": "recorded replays: events identical True"
+  },
+  {
+    "case": "V-07",
+    "sub": "c",
+    "expected": "unwrapped theta identical; cycle phase only jumps 720 -> 0",
+    "observed": "V07_30 -> first theta diff -1; V07_60 -> first theta diff -1; V07_144 -> first theta diff -1; V07_uncapped1000 -> first theta diff -1; V07_jitter -> first theta diff -1; V07_60_rate0.1 -> first theta diff -1; V07_jitter_rate0.1 -> first theta diff -1; headless wraps 243, phase violations 0",
+    "tolerance": "exact; 1e-9 deg",
+    "result": "PASS",
+    "evidence": "out/V07_*, out/V07_replay_*",
+    "note": "recorded replays: theta identical True"
+  },
+  {
+    "case": "V-07",
+    "sub": "d",
+    "expected": "header holds build id, package id/version/hash, dt, initial state id/hash, seed, hash_layout; mismatch in package hash, major version or hash_layout refused naming both values; a consistent layout-1 recording refused with \"hash_layout differs: replay has 1, package bnr34_vspec2_2000 uses 2\" (I1b)",
+    "observed": "missing header fields: 0; refusals: package_hash exit 3 names both True: package hash differs: replay 0000000000000000000000000000000000000000000000000000000000000000, loaded 22d0ed44b27b042d1425125054014deb890f19582034a213206fd3b445a95afa {   \"N_of_t\": \"round(t / dt)\",   \"command_line\": \"C:\\\\Users\\\\jorda\\\\OneDrive\\\\Documentos\\\\Claude Projects\\\\Vehicle Systems Simulator\\\\build\\\\vr1b3-src\\\\bld\\\\on\\\\cli\\\\vss_cli.exe replay --package C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/build/vr1b3-src/packages/bnr34_vspec2_2000 --replay C:\\\\Users\\\\jorda\\\\OneDrive\\\\Documentos\\\\Claude Projects\\\\Vehicle Systems Simulator\\\\validation\\\\runs\\\\ENG-001-I1b-1\\\\out\\\\rerun\\\\V07_replay_headless\\\\recording_bad_package_hash.jsonl\",   \"core_build_id\": \"vss_core 0.2.0 (MSVC 194435230, Release, test_components=ON, hash_layouts 1,2)\",   \"core_version\": \"0.2.0\",   \"dt\": 0.001,   \"hash_layout\": 2,   \"lambda_max\": 7325.420560698609,   \"n_sub\": 8,   \"n_sub_source\": \"load\",   \"package\": {     \"components\": [       {         \"id\": \"pedals\",         \"type\": \"controls.pedals@1\"       },       {         \"id\": \"ecu\",         \"type\": \"ecu.basic_ice@1\"       },       {         \"id\": \"dyno\",         \"type\": \"dyno.absorber@1\"       },       {         \"id\": \"engine\",         \"type\": \"ice.mean_value@1\"       },       {         \"id\": \"vehicle\",         \"type\": \"vehicle.static_stub@1\"       }     ],     \"dir\": \"C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/build/vr1b3-src/packages/bnr34_vspec2_2000\",     \"hash\": \"22d0ed44b27b042d1425125054014deb890f19582034a213206fd3b445a95afa\",     \"id\": \"bnr34_vspec2_2000\",     \"initial_states\": [       \"engine_off\",       \"idle_warm\"     ],     \"parameters\": \"C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/build/vr1b3-src/data/BNR34.engine.params.json\",     \"parameters_revision\": \"2026-12-30.7\",     \"version\": \"0.1.0\"   },   \"refused\": [     \"package hash differs: replay 0000000000000000000000000000000000000000000000000000000000000000, loaded 22d0ed44b27b042d1425125054014deb890f19582034a213206fd3b445a95afa\"   ],   \"replay\": \"C:\\\\Users\\\\jorda\\\\OneDrive\\\\Documentos\\\\Claude Projects\\\\Vehicle Systems Simulator\\\\validation\\\\runs\\\\ENG-001-I1b-1\\\\out\\\\rerun\\\\V07_replay_headless\\\\recording_bad_package_hash.jsonl\",   \"seed\": 0,   \"test_components\": \"ON\",   \"warnings\": [] }; package_version exit 3 names both True: package major version differs: replay 1.0.0, loaded 0.1.0 {   \"N_of_t\": \"round(t / dt)\",   \"command_line\": \"C:\\\\Users\\\\jorda\\\\OneDrive\\\\Documentos\\\\Claude Projects\\\\Vehicle Systems Simulator\\\\build\\\\vr1b3-src\\\\bld\\\\on\\\\cli\\\\vss_cli.exe replay --package C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/build/vr1b3-src/packages/bnr34_vspec2_2000 --replay C:\\\\Users\\\\jorda\\\\OneDrive\\\\Documentos\\\\Claude Projects\\\\Vehicle Systems Simulator\\\\validation\\\\runs\\\\ENG-001-I1b-1\\\\out\\\\rerun\\\\V07_replay_headless\\\\recording_bad_package_version.jsonl\",   \"core_build_id\": \"vss_core 0.2.0 (MSVC 194435230, Release, test_components=ON, hash_layouts 1,2)\",   \"core_version\": \"0.2.0\",   \"dt\": 0.001,   \"hash_layout\": 2,   \"lambda_max\": 7325.420560698609,   \"n_sub\": 8,   \"n_sub_source\": \"load\",   \"package\": {     \"components\": [       {         \"id\": \"pedals\",         \"type\": \"controls.pedals@1\"       },       {         \"id\": \"ecu\",         \"type\": \"ecu.basic_ice@1\"       },       {         \"id\": \"dyno\",         \"type\": \"dyno.absorber@1\"       },       {         \"id\": \"engine\",         \"type\": \"ice.mean_value@1\"       },       {         \"id\": \"vehicle\",         \"type\": \"vehicle.static_stub@1\"       }     ],     \"dir\": \"C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/build/vr1b3-src/packages/bnr34_vspec2_2000\",     \"hash\": \"22d0ed44b27b042d1425125054014deb890f19582034a213206fd3b445a95afa\",     \"id\": \"bnr34_vspec2_2000\",     \"initial_states\": [       \"engine_off\",       \"idle_warm\"     ],     \"parameters\": \"C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/build/vr1b3-src/data/BNR34.engine.params.json\",     \"parameters_revision\": \"2026-12-30.7\",     \"version\": \"0.1.0\"   },   \"refused\": [     \"package major version differs: replay 1.0.0, loaded 0.1.0\"   ],   \"replay\": \"C:\\\\Users\\\\jorda\\\\OneDrive\\\\Documentos\\\\Claude Projects\\\\Vehicle Systems Simulator\\\\validation\\\\runs\\\\ENG-001-I1b-1\\\\out\\\\rerun\\\\V07_replay_headless\\\\recording_bad_package_version.jsonl\",   \"seed\": 0,   \"test_components\": \"ON\",   \"warnings\": [] }; hash_layout exit 3 names both True: hash record on line 3 has hash_layout 2, header has 1 {   \"N_of_t\": \"round(t / dt)\",   \"command_line\": \"C:\\\\Users\\\\jorda\\\\OneDrive\\\\Documentos\\\\Claude Projects\\\\Vehicle Systems Simulator\\\\build\\\\vr1b3-src\\\\bld\\\\on\\\\cli\\\\vss_cli.exe replay --package C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/build/vr1b3-src/packages/bnr34_vspec2_2000 --replay C:\\\\Users\\\\jorda\\\\OneDrive\\\\Documentos\\\\Claude Projects\\\\Vehicle Systems Simulator\\\\validation\\\\runs\\\\ENG-001-I1b-1\\\\out\\\\rerun\\\\V07_replay_headless\\\\recording_bad_hash_layout.jsonl\",   \"core_build_id\": \"vss_core 0.2.0 (MSVC 194435230, Release, test_components=ON, hash_layouts 1,2)\",   \"core_version\": \"0.2.0\",   \"dt\": 0.001,   \"hash_layout\": 2,   \"lambda_max\": 7325.420560698609,   \"n_sub\": 8,   \"n_sub_source\": \"load\",   \"package\": {     \"components\": [       {         \"id\": \"pedals\",         \"type\": \"controls.pedals@1\"       },       {         \"id\": \"ecu\",         \"type\": \"ecu.basic_ice@1\"       },       {         \"id\": \"dyno\",         \"type\": \"dyno.absorber@1\"       },       {         \"id\": \"engine\",         \"type\": \"ice.mean_value@1\"       },       {         \"id\": \"vehicle\",         \"type\": \"vehicle.static_stub@1\"       }     ],     \"dir\": \"C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/build/vr1b3-src/packages/bnr34_vspec2_2000\",     \"hash\": \"22d0ed44b27b042d1425125054014deb890f19582034a213206fd3b445a95afa\",     \"id\": \"bnr34_vspec2_2000\",     \"initial_states\": [       \"engine_off\",       \"idle_warm\"     ],     \"parameters\": \"C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/build/vr1b3-src/data/BNR34.engine.params.json\",     \"parameters_revision\": \"2026-12-30.7\",     \"version\": \"0.1.0\"   },   \"refused\": [     \"hash record on line 3 has hash_layout 2, header has 1\"   ],   \"replay\": \"C:\\\\Users\\\\jorda\\\\OneDrive\\\\Documentos\\\\Claude Projects\\\\Vehicle Systems Simulator\\\\validation\\\\runs\\\\ENG-001-I1b-1\\\\out\\\\rerun\\\\V07_replay_headless\\\\recording_bad_hash_layout.jsonl\",   \"seed\": 0,   \"test_components\": \"ON\",   \"warnings\": [] }; hash_layout (consistent layout-1 recording, header + all body records) exit 3 names both True: hash_layout differs: replay has 1, package bnr34_vspec2_2000 uses 2 {   \"N_of_t\": \"round(t / dt)\",   \"command_line\": \"C:\\\\Users\\\\jorda\\\\OneDrive\\\\Documentos\\\\Claude Projects\\\\Vehicle Systems Simulator\\\\build\\\\vr1b3-src\\\\bld\\\\on\\\\cli\\\\vss_cli.exe replay --package C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/build/vr1b3-src/packages/bnr34_vspec2_2000 --replay C:\\\\Users\\\\jorda\\\\OneDrive\\\\Documentos\\\\Claude Projects\\\\Vehicle Systems Simulator\\\\validation\\\\runs\\\\ENG-001-I1b-1\\\\out\\\\rerun\\\\V07_replay_headless\\\\recording_layout1_consistent.jsonl\",   \"core_build_id\": \"vss_core 0.2.0 (MSVC 194435230, Release, test_components=ON, hash_layouts 1,2)\",   \"core_version\": \"0.2.0\",   \"dt\": 0.001,   \"hash_layout\": 2,   \"lambda_max\": 7325.420560698609,   \"n_sub\": 8,   \"n_sub_source\": \"load\",   \"package\": {     \"components\": [       {         \"id\": \"pedals\",         \"type\": \"controls.pedals@1\"       },       {         \"id\": \"ecu\",         \"type\": \"ecu.basic_ice@1\"       },       {         \"id\": \"dyno\",         \"type\": \"dyno.absorber@1\"       },       {         \"id\": \"engine\",         \"type\": \"ice.mean_value@1\"       },       {         \"id\": \"vehicle\",         \"type\": \"vehicle.static_stub@1\"       }     ],     \"dir\": \"C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/build/vr1b3-src/packages/bnr34_vspec2_2000\",     \"hash\": \"22d0ed44b27b042d1425125054014deb890f19582034a213206fd3b445a95afa\",     \"id\": \"bnr34_vspec2_2000\",     \"initial_states\": [       \"engine_off\",       \"idle_warm\"     ],     \"parameters\": \"C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/build/vr1b3-src/data/BNR34.engine.params.json\",     \"parameters_revision\": \"2026-12-30.7\",     \"version\": \"0.1.0\"   },   \"refused\": [     \"hash_layout differs: replay has 1, package bnr34_vspec2_2000 uses 2\"   ],   \"replay\": \"C:\\\\Users\\\\jorda\\\\OneDrive\\\\Documentos\\\\Claude Projects\\\\Vehicle Systems Simulator\\\\validation\\\\runs\\\\ENG-001-I1b-1\\\\out\\\\rerun\\\\V07_replay_headless\\\\recording_layout1_consistent.jsonl\",   \"seed\": 0,   \"test_components\": \"ON\",   \"warnings\": [] }",
+    "tolerance": "present; refusal",
+    "result": "PASS",
+    "evidence": "out/V07_headless/recording.jsonl, out/V07_replay/refusals.json",
+    "note": ""
+  }
+]

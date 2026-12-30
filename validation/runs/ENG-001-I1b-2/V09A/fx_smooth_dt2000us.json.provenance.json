@@ -1,0 +1,40 @@
+{
+  "format": "vss.state_provenance",
+  "generated_by": {
+    "command_line": "vss_cli run --scenario C:\\Users\\jorda\\OneDrive\\Documentos\\Claude Projects\\Vehicle Systems Simulator\\validation\\runs\\ENG-001-I1b-2\\scenarios\\V09A_fix_dt2000us.json --out C:\\Users\\jorda\\OneDrive\\Documentos\\Claude Projects\\Vehicle Systems Simulator\\validation\\runs\\ENG-001-I1b-2\\out\\V09A_fix_dt2000us --hash-every 1 --save-state C:\\Users\\jorda\\OneDrive\\Documentos\\Claude Projects\\Vehicle Systems Simulator\\validation\\runs\\ENG-001-I1b-2\\V09A\\fx_smooth_dt2000us.json --state-id fx_smooth --state-description FX-SMOOTH (V-09 A) at dt 0.002 s: alpha 0.025, fan T_ref 195.625 N m, 10 s from FX-IDLE",
+    "core_build_id": "vss_core 0.2.0 (MSVC 194435230, Release, test_components=ON, hash_layouts 1,2)",
+    "core_version": "0.2.0",
+    "dt": 0.002,
+    "final_hash": "ca322483f2e539ff",
+    "final_theta": {
+      "deg": 173271.575084347,
+      "frac": 1.947352585045126,
+      "rev": 481
+    },
+    "initial_state_hash": "9268fe98687d0a43",
+    "initial_state_id": "idle_warm",
+    "n_sub": 15,
+    "package_hash_at_generation": "22d0ed44b27b042d1425125054014deb890f19582034a213206fd3b445a95afa",
+    "package_id": "bnr34_vspec2_2000",
+    "scenario": "V09A_fix_dt2000us.json",
+    "ticks": 5000
+  },
+  "hash_layout": 2,
+  "normalisation": "tick := 0, theta.rev := theta.rev mod 2 (crank and cam phase kept)",
+  "state": "fx_smooth_dt2000us.json",
+  "state_hash": "d08114f0b00abec5",
+  "state_id": "fx_smooth",
+  "steady_criterion": "validation_engineer's: 5 rpm and 0.1 kPa (ADR-001 §3, C2.15 §7 B5); reported, not judged here",
+  "steady_last_1s": {
+    "p_b_end_Pa": 109161.66387302922,
+    "p_m_end_Pa": 68550.036048129,
+    "p_m_max_Pa": 68550.036048129,
+    "p_m_min_Pa": 68548.07311739314,
+    "p_m_range_Pa": 1.9629307358554797,
+    "rpm_end": 2950.686582987044,
+    "rpm_max": 2950.686582987044,
+    "rpm_min": 2950.586883143879,
+    "rpm_range": 0.09969984316512637,
+    "window_ticks": 500
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "package": "C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/build/vr1b3-src/packages/bnr34_vspec2_2000",
+  "inputs": [
+    {
+      "channel": "in.key_w",
+      "value": 1,
+      "tick": 500
+    },
+    {
+      "channel": "device_disconnected",
+      "value": 1.0,
+      "tick": 1500
+    },
+    {
+      "channel": "release_all",
+      "value": 1.0,
+      "tick": 1500
+    }
+  ],
+  "dt": 0.001,
+  "initial_state": "idle_warm",
+  "ticks": 4000
+}

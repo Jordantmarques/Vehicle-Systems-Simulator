@@ -1,0 +1,182 @@
+[
+  {
+    "case": "V-15",
+    "sub": "a",
+    "expected": "F-1 sequence runs 10 s, no fault; p_m >= 2200 Pa every tick",
+    "observed": "ticks 10000, fault False, ticks below p_gate 0, min p_m 9457.8 Pa at tick 2786, min rpm 0",
+    "tolerance": "p_gate 2200 Pa",
+    "result": "PASS",
+    "evidence": "out/V15_a",
+    "note": ""
+  },
+  {
+    "case": "V-15",
+    "sub": "a2",
+    "expected": "ignition-off sweep 3.0-5.0 s step 0.05 s (41 runs): every run no fault and p_m >= p_gate",
+    "observed": "runs failing 0 of 41; worst t_off 3 s: ticks 10000, fault False, ticks below p_gate 0, min p_m 9457.8 Pa at tick 2786, min rpm 0",
+    "tolerance": "p_gate 2200 Pa",
+    "result": "PASS",
+    "evidence": "out/V15_a2_*",
+    "note": ""
+  },
+  {
+    "case": "V-15",
+    "sub": "b",
+    "expected": "D1 overrun: no fault; p_m >= 2200 Pa every tick",
+    "observed": "ticks 10000, fault False, ticks below p_gate 0, min p_m 10746 Pa at tick 1588, min rpm 889.3",
+    "tolerance": "p_gate 2200 Pa",
+    "result": "PASS",
+    "evidence": "out/V15_b",
+    "note": ""
+  },
+  {
+    "case": "V-15",
+    "sub": "c",
+    "expected": "D2 overrun: no fault; p_m >= 2200 Pa every tick",
+    "observed": "ticks 10000, fault False, ticks below p_gate 0, min p_m 5639.7 Pa at tick 2764, min rpm 900.7",
+    "tolerance": "p_gate 2200 Pa",
+    "result": "PASS",
+    "evidence": "out/V15_c",
+    "note": ""
+  },
+  {
+    "case": "V-15",
+    "sub": "d",
+    "expected": "D3 overrun: no fault; p_m >= 2200 Pa every tick",
+    "observed": "ticks 10000, fault False, ticks below p_gate 0, min p_m 5653.8 Pa at tick 4275, min rpm 900.8",
+    "tolerance": "p_gate 2200 Pa",
+    "result": "PASS",
+    "evidence": "out/V15_d",
+    "note": ""
+  },
+  {
+    "case": "V-15",
+    "sub": "e/a",
+    "expected": "F-1 sequence runs 10 s, no fault; p_m >= 2200 Pa every tick",
+    "observed": "ticks 10000, fault False, ticks below p_gate 0, min p_m 9461.6 Pa at tick 2784, min rpm 0",
+    "tolerance": "p_gate 2200 Pa",
+    "result": "PASS",
+    "evidence": "out/V15_a_nsub1",
+    "note": ""
+  },
+  {
+    "case": "V-15",
+    "sub": "e/a2",
+    "expected": "ignition-off sweep 3.0-5.0 s step 0.05 s (41 runs): every run no fault and p_m >= p_gate",
+    "observed": "runs failing 0 of 41; worst t_off 3 s: ticks 10000, fault False, ticks below p_gate 0, min p_m 9461.6 Pa at tick 2784, min rpm 0",
+    "tolerance": "p_gate 2200 Pa",
+    "result": "PASS",
+    "evidence": "out/V15_a2_*_nsub1",
+    "note": ""
+  },
+  {
+    "case": "V-15",
+    "sub": "e/b",
+    "expected": "D1 overrun: no fault; p_m >= 2200 Pa every tick",
+    "observed": "ticks 10000, fault False, ticks below p_gate 0, min p_m 10748.2 Pa at tick 1546, min rpm 889.2",
+    "tolerance": "p_gate 2200 Pa",
+    "result": "PASS",
+    "evidence": "out/V15_b_nsub1",
+    "note": ""
+  },
+  {
+    "case": "V-15",
+    "sub": "e/c",
+    "expected": "D2 overrun: no fault; p_m >= 2200 Pa every tick",
+    "observed": "ticks 10000, fault False, ticks below p_gate 0, min p_m 5639.7 Pa at tick 2764, min rpm 900.7",
+    "tolerance": "p_gate 2200 Pa",
+    "result": "PASS",
+    "evidence": "out/V15_c_nsub1",
+    "note": ""
+  },
+  {
+    "case": "V-15",
+    "sub": "e/d",
+    "expected": "D3 overrun: no fault; p_m >= 2200 Pa every tick",
+    "observed": "ticks 10000, fault False, ticks below p_gate 0, min p_m 5674.6 Pa at tick 4266, min rpm 900.8",
+    "tolerance": "p_gate 2200 Pa",
+    "result": "PASS",
+    "evidence": "out/V15_d_nsub1",
+    "note": ""
+  },
+  {
+    "case": "V-15",
+    "sub": "f",
+    "expected": "D7: no fault; p_m >= 5 kPa and A_idle >= A_min every tick; shape",
+    "observed": "ticks 12000, fault False; ticks p_m < 5 kPa 0; ticks A_idle < A_min 0; min p_m 9.458 kPa at tick 2786 (calculator 9.46 kPa), rpm there 2654; min A_idle 1E-05; rpm reaches 0: True, negative rpm ticks 0",
+    "tolerance": "5 kPa, A_min exact; rpm shape",
+    "result": "PASS",
+    "evidence": "out/V15_f",
+    "note": ""
+  },
+  {
+    "case": "V-15",
+    "sub": "f2",
+    "expected": "D7: no fault; p_m >= 5 kPa and A_idle >= A_min every tick; shape",
+    "observed": "ticks 12000, fault False; ticks p_m < 5 kPa 0; ticks A_idle < A_min 0; min p_m 9.458 kPa at tick 2786 (calculator 9.46 kPa), rpm there 2654; min A_idle 1E-05; last 1 s outside 950 +- 50: 0 ticks; lowest rpm after 0.5 s 898.4 (calculator 898)",
+    "tolerance": "5 kPa, A_min exact; rpm shape",
+    "result": "PASS",
+    "evidence": "out/V15_f2",
+    "note": ""
+  },
+  {
+    "case": "V-15",
+    "sub": "f3",
+    "expected": "D7: no fault; p_m >= 5 kPa and A_idle >= A_min every tick; shape",
+    "observed": "ticks 12000, fault False; ticks p_m < 5 kPa 0; ticks A_idle < A_min 0; min p_m 10.746 kPa at tick 1588 (calculator 10.75 kPa), rpm there 1204; min A_idle 1E-05; last 1 s outside 950 +- 50: 0 ticks; lowest rpm after 0.5 s 889.3 (calculator 889)",
+    "tolerance": "5 kPa, A_min exact; rpm shape",
+    "result": "PASS",
+    "evidence": "out/V15_f3",
+    "note": ""
+  },
+  {
+    "case": "V-15",
+    "sub": "f4",
+    "expected": "D7: no fault; p_m >= 5 kPa and A_idle >= A_min every tick; shape",
+    "observed": "ticks 12000, fault False; ticks p_m < 5 kPa 0; ticks A_idle < A_min 0; min p_m 5.64 kPa at tick 2764 (calculator 5.64 kPa), rpm there 6697; min A_idle 1E-05; last 1 s outside 950 +- 50: 0 ticks; lowest rpm after 0.5 s 900.7 (calculator 901)",
+    "tolerance": "5 kPa, A_min exact; rpm shape",
+    "result": "PASS",
+    "evidence": "out/V15_f4",
+    "note": ""
+  },
+  {
+    "case": "V-15",
+    "sub": "f5",
+    "expected": "D7: no fault; p_m >= 5 kPa and A_idle >= A_min every tick; shape",
+    "observed": "ticks 12000, fault False; ticks p_m < 5 kPa 0; ticks A_idle < A_min 0; min p_m 5.665 kPa at tick 3770 (calculator 5.67 kPa), rpm there 6702; min A_idle 1E-05; last 1 s outside 950 +- 50: 0 ticks; lowest rpm after 0.5 s 900.8 (calculator 901)",
+    "tolerance": "5 kPa, A_min exact; rpm shape",
+    "result": "PASS",
+    "evidence": "out/V15_f5",
+    "note": ""
+  },
+  {
+    "case": "V-15",
+    "sub": "g",
+    "expected": "hand-back: I_idle==0 and A_idle==A_max on the first tick with start-of-tick N >= 300; I==0 before; peak < 1,450 rpm; end 950 +- 1",
+    "observed": "hand-back tick 30 (start-of-tick rpm 304.54; calculator 31), I_idle 0, A_idle 0.00012; ticks before with I != 0: 0; peak 1402.3 rpm at tick 306 (calculator 1,402.2; vss-build 1,402.30 at 306); end rpm 950, p_m 26.129 kPa (calculator 26.129)",
+    "tolerance": "exact; 1,450 rpm; 1 rpm",
+    "result": "PASS",
+    "evidence": "out/V15_g",
+    "note": ""
+  },
+  {
+    "case": "V-15",
+    "sub": "h",
+    "expected": "A_min <= A_idle <= A_max and A_min-A0 <= I_idle <= A_max-A0 on every tick of every run a-g",
+    "observed": "runs checked 96; runs with violations 0 ",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/V15_*",
+    "note": ""
+  },
+  {
+    "case": "V-15",
+    "sub": "i",
+    "expected": "idle-PI rule per tick (stall, hold, integrate, inactive) with N = start-of-tick rpm; both hold kinds occur",
+    "observed": "N sampled at tick start; holds by run: hi g 16, lo f2 398, lo f3 374, lo g 556; active class vs trace idle_active (informative): agree 45497, disagree 0; tick 0 (reported separately): f2 I -3.9448735275642384e-08 A 1.8660551265538173e-05 idle_active 1; f3 I -3.9448735275642384e-08 A 1.8660551265538173e-05 idle_active 1; g I 0 A 1.8700000000000001e-05 idle_active 0; classes stall 29, hold_hi 16, hold_lo 1328, integrate 40032, inactive 4092, excluded 0; failing ticks 0. Control with N at tick end (informative): N sampled at tick end; holds by run: hi g 16, lo f2 398, lo f3 374, lo g 556; active class vs trace idle_active (informative): agree 45494, disagree 3; tick 0 (reported separately): f2 I -3.9448735275642384e-08 A 1.8660551265538173e-05 idle_active 1; f3 I -3.9448735275642384e-08 A 1.8660551265538173e-05 idle_active 1; g I 0 A 1.8700000000000001e-05 idle_active 0; classes stall 28, hold_hi 16, hold_lo 1328, integrate 40035, inactive 4090, excluded 0; failing ticks 48000; first: f2 k=3705 A 1.86605512654161E-05 ref 1E-05 | f2 k=4103 integrate I -3.94487345838817E-08 ref -5.65159822601657E-08 | f2 k=4103 A 1E-05 ref 1.01269274272741E-05 | f2 k=4104 integrate I -5.65159822601657E-08 ref -5.60761277989086E-08 | f2 k=4104 A 1.01098601795978E-05 ref 1.03297874102264E-05",
+    "tolerance": "1e-15 m2; exact for holds",
+    "result": "PASS",
+    "evidence": "out/V15_f2, f3, g",
+    "note": ""
+  }
+]

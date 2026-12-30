@@ -4,42 +4,57 @@ Last updated: 2026-12-30 by the lead (Claude Code main session "Vehicle Systems 
 
 ## Last verified behaviour
 
-The I1a headless C++ core (crank driven by a test-only prescribed-speed source) PASSED its gate: independent code review R6b, validation VR1a-2 53/53 PASS on manifest 9768463f…, evidence review R7vb. Committed as 0.1.0.
+I1b, the BNR34 RB26DETT mean-value engine model in the headless C++ core, PASSED its gate. It covers throttle flow, η_v, boost, friction, starter, idle PI with A_min and anti-windup, the limiter, the dyno absorber and the per-stage fault guard.
+- Code review: R11 → R11b → R11c PASS on freeze 4 (project/changes/manifests/ENG-001-I1b-4.manifest, 7bcea7e2…).
+- Validation:
+  - VR1b rev 2 (validation/runs/ENG-001-I1b-2): 117 PASS, 4 INFO, V-09 B INCONCLUSIVE.
+  - Rev 3 (ENG-001-I1b-3): V-09 B PASS.
+  - Rev 4 (ENG-001-I1b-4): params .8 byte-identical, 8/8.
+- Evidence review: R15v PASS.
+- Committed as 0.2.0.
+
+Demo: `pwsh -NoProfile -File tools/build.ps1`, then `build/test/cli/vss_cli run --package packages/bnr34_vspec2_2000 --scenario packages/bnr34_vspec2_2000/scenarios/idle_warm.json --out <dir>`. Writes trace.csv (rpm, p_m, p_b, …), events.jsonl and hashes.csv.
 
 ## Current task | ENG-001 (first running engine path, R34 BNR34 V·spec II 2000)
 
-Task record: project/changes/ENG-001.md. Binding spec: project/changes/ENG-001.contract.md (revision C2.11). Reviews (verbatim verdicts): project/changes/ENG-001.reviews.md. Decisions: project/DECISIONS.md.
+Task record: project/changes/ENG-001.md. Binding spec: project/changes/ENG-001.contract.md (revision C2.28). Reviews: project/changes/ENG-001.reviews.md. Decisions: project/DECISIONS.md.
 
 | Item | Owner (session) | State |
 |---|---|---|
-| Stack: C++20 core + Godot 4.8 GDExtension + Blender | user approved | toolchain installed and verified (ENG-001.md "Toolchain") |
-| Engineering spec rev 5 + data 2026-12-29.3 | vehicle_engineer (vss-design) | PASS (R3d); E6 lows next (adds idle_pi_stall_rpm) |
-| ADR-001 rev 5 | systems_architect (vss-design) | PASS (R3d); H1 closed; A6 lows next |
-| UI design / 3D mockup | product_designer (vss-design) | user APPROVED; D4b PASS (R4c); 3 LOWs carried to I2 |
-| Validation cases | validation_engineer (vss-review) | draft 2.6 (R8v CHANGES REQUIRED, no I1a gate affected); draft 2.7 next |
-| I1a core | implementation_engineer (vss-build) | PASSED (R6b, VR1a-2 53/53, R7vb); committed 0.1.0 |
-| I2 toolchain | implementation_engineer | godot-cpp 10.0.1-stable (7d69bf2) built; export templates installed; Python 3.13 installed |
-| Car model | technical_artist (in-session subagent) | BlendSwap #92438 by tikiteyboo, CC BY 3.0; user chose NISMO S-tune look + cleanup; cleaned body art/export/bnr34_body.glb APPROVED by the user 2026-12-30 |
+| Engineering spec rev 10 + params 2026-12-30.8 | vehicle_engineer (design pane) | PASS (R3g, R3h); package hash 945f606b… |
+| ADR-001 rev 10 | systems_architect (design pane) | PASS (R16); A10-L1 + nits for next revision |
+| UI + engine visual design | product_designer (design pane) | user decisions recorded; D6e CHANGES REQUIRED (R16 LOWs) → D6f (Schematic turns off when engine hidden, ui §6 item 6, non-colour greyed cue) |
+| Engine sound | product_designer + vehicle_engineer | synthesized D7 demo rejected by user ("too smooth"); D8 sample-based concept frozen, not reviewed; waiting for downloads (A1 confirmed CC BY by the user; B1, B3, B6 from Freesound) |
+| Validation cases | validation_engineer (vss-review) | V14 (d2.13) passed with I1b evidence (R15v); next draft: R15v F-2/F-3/F-4/F-6 + merge I2 draft |
+| I1a core | implementation_engineer (vss-build) | PASSED; 0.1.0 |
+| I1b engine model | implementation_engineer (vss-build) | PASSED; 0.2.0 |
+| I2 (Godot app, engine visual, audio) | implementation_engineer + technical_artist | next; queued in the first I2 freeze: C2.26 load checks + hook 18, hooks 13a and 19 (C2.28) |
+| Car model | technical_artist | cleaned body art/export/bnr34_body.glb, user approved |
 
 ## Open review blockers
 
-- I1b (engine model): steps 1–3 done in staging (C1/C2 +0.006 %, energy residual 4e-6 J, idle 950 rpm); step 4 (wiring into the frozen core files) starts after the 0.1.0 commit; then freeze, validation and review.
-- I2: starts after I1 passes.
+- D6e → D6f recheck.
+- D8 sound: samples, then a demo for the user, then review.
+- Process: the lead twice let frozen paths change during an open run (freeze 3 over freeze 2; E8c during R15v). Rules C2.24, C2.25 and C2.27 now apply. The lead gives go-aheads only after confirming that no run or review is open.
 
 ## Known limitations (carry forward)
 
-- No factory service manual; secondary sources only, several single-source values (rod length, R34 cam centrelines, idle, limiter); cylinder numbering/rotation estimated.
-- Reduced-order mean-value engine model; turbo shaft speed illustrative; p_b lag not mass-conserving; dynamic accuracy unsupported (no independent traces).
-- Car body is a modified CC BY model with NISMO S-tune bodywork (visual only); no engine bay or real interior yet.
+- No factory service manual. Engine data comes from secondary sources only, and several values have a single source. Cylinder numbering and rotation are estimated. The RB26 intake side and bore pitch rest on enthusiast sources (engineering/ENG-001_rb26_geometry_sources.md, not frozen).
+- The engine model is reduced-order (mean-value). Turbo shaft speed is illustrative, and dynamic accuracy is unsupported. The starter is on for only about 39 ms, because the engine fires at once (no cranking-enrichment model).
+- V-09 B observed order is about 1.2–1.3 at the gated step sizes. This is pre-asymptotic, caused by the full-pedal tap. Under refinement it rises to about 2.4–3.5 (R15v).
+- The car body is a modified CC BY model, visual only. There is no engine model in 3D yet.
 
 ## Version control
 
-Repository https://github.com/Jordantmarques/Vehicle-Systems-Simulator, branch main. 0.1.0 = I1a gate passed (reviewed files only; I1b work in progress stays uncommitted until reviewed). Rule since R8v: commit each revision as soon as it passes review. third_party/godot-cpp is a submodule at 7d69bf2. art/source/, build/ and preliminary validation outputs are git-ignored.
-
-## Build and launch (I1a)
-
-`pwsh -NoProfile -File tools/build.ps1` (configure + build + ctest, build/test). CLI: `build/test/cli/vss_cli --describe --package core/tests/packages/prescribed`.
+Repository https://github.com/Jordantmarques/Vehicle-Systems-Simulator, branch main.
+- Current version: 0.2.0, I1b passed.
+- Run-folder bulk outputs (out/) are git-ignored, except for I1a-2. RESULTS, RUN.manifest, scripts, inputs and results JSON are committed.
+- third_party/godot-cpp is a submodule at 7d69bf2.
+- art/source/ (including art/source/sound/) and build/ are git-ignored.
 
 ## Next task
 
-Give vss-build the step-4 go for I1b; design applies A6/E6 lows; validation writes draft 2.7; then I1b freeze, validation run and independent reviews.
+Walk the user through the Freesound downloads. Then:
+- the design pane builds the D8 sample demo for user approval;
+- D6f and its recheck;
+- vss-build starts the I2 freeze plan (Godot app shell, engine visual, C2.26/C2.28 hooks).

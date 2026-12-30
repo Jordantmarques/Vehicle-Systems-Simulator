@@ -1,0 +1,36 @@
+{
+  "dt": 0.001,
+  "ops": [
+    {
+      "op": "pause"
+    },
+    {
+      "deg": 10,
+      "log": "each",
+      "op": "step_angle",
+      "repeat": 1
+    },
+    {
+      "deg": 10,
+      "log": "each",
+      "op": "step_angle",
+      "repeat": 1
+    },
+    {
+      "deg": 10,
+      "log": "each",
+      "op": "step_angle",
+      "repeat": 1
+    },
+    {
+      "ticks": 1,
+      "op": "advance"
+    },
+    {
+      "op": "advance_until_angle",
+      "delta_deg": 10
+    }
+  ],
+  "initial_state": "idle_warm",
+  "package": "C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/build/vr1b3-src/packages/bnr34_vspec2_2000"
+}

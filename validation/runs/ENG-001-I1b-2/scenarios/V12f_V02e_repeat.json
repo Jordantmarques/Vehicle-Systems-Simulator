@@ -1,0 +1,93 @@
+{
+  "ticks": 1000,
+  "initial_state": "prescribed",
+  "dt": 0.001,
+  "inputs": [
+    {
+      "value": 1,
+      "tick": 100,
+      "channel": "in.key_w"
+    },
+    {
+      "value": 1,
+      "tick": 133,
+      "channel": "in.key_w"
+    },
+    {
+      "value": 1,
+      "tick": 166,
+      "channel": "in.key_w"
+    },
+    {
+      "value": 1,
+      "tick": 199,
+      "channel": "in.key_w"
+    },
+    {
+      "value": 1,
+      "tick": 232,
+      "channel": "in.key_w"
+    },
+    {
+      "value": 1,
+      "tick": 265,
+      "channel": "in.key_w"
+    },
+    {
+      "value": 1,
+      "tick": 298,
+      "channel": "in.key_w"
+    },
+    {
+      "value": 1,
+      "tick": 331,
+      "channel": "in.key_w"
+    },
+    {
+      "value": 1,
+      "tick": 364,
+      "channel": "in.key_w"
+    },
+    {
+      "value": 1,
+      "tick": 397,
+      "channel": "in.key_w"
+    },
+    {
+      "value": 1,
+      "tick": 430,
+      "channel": "in.key_w"
+    },
+    {
+      "value": 1,
+      "tick": 463,
+      "channel": "in.key_w"
+    },
+    {
+      "value": 1,
+      "tick": 496,
+      "channel": "in.key_w"
+    },
+    {
+      "value": 1,
+      "tick": 529,
+      "channel": "in.key_w"
+    },
+    {
+      "value": 1,
+      "tick": 562,
+      "channel": "in.key_w"
+    },
+    {
+      "value": 1,
+      "tick": 595,
+      "channel": "in.key_w"
+    },
+    {
+      "value": 0,
+      "tick": 600,
+      "channel": "in.key_w"
+    }
+  ],
+  "package": "C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/build/vr1b4-src/core/tests/packages/prescribed"
+}

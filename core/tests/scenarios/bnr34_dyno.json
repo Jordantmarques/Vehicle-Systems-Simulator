@@ -1,0 +1,16 @@
+{
+  "description": "I1b CLI fixture and D7 / F-1 regression (engineering rev 7 §7): BNR34 from idle_warm; constant_speed dyno at 3,000 rpm (mode sent before setpoint, C2.18) with alpha 0.6 from 0.5 to 2.5 s, dyno none at 3.0 s, ignition off at 4.0 s; 8 s. Under the rev-6 idle PI this tripped plenum_floor at tick 4,089 (I1b finding F-1); rev 7 must coast to 0 without a fault.",
+  "package": "../../../packages/bnr34_vspec2_2000",
+  "initial_state": "idle_warm",
+  "dt": 0.001,
+  "seed": 0,
+  "duration_s": 8.0,
+  "inputs": [
+    { "t": 0.5, "channel": "in.dyno_mode", "value": 2 },
+    { "t": 0.5, "channel": "in.dyno_setpoint", "value": 3000 },
+    { "t": 0.5, "channel": "in.accelerator_analog", "value": 0.6 },
+    { "t": 2.5, "channel": "in.accelerator_analog", "value": 0.0 },
+    { "t": 3.0, "channel": "in.dyno_mode", "value": 0 },
+    { "t": 4.0, "channel": "in.ignition", "value": 0 }
+  ]
+}

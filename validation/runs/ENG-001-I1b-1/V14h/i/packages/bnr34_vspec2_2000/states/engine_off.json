@@ -1,0 +1,17 @@
+{
+  "format": "vss.state",
+  "format_version": "0.2.0",
+  "id": "engine_off",
+  "description": "engineering rev 7 §4.6: tick 0, theta = 0 (cylinder 1 firing TDC), omega = 0, p_m = p_b = p_amb, I_idle = 0, ignition off, engine_on false, fuel cut, limiter off, dyno none, pedal sources 0.",
+  "hash_layout": 2,
+  "tick": 0,
+  "theta": { "rev": 0, "frac": 0.0 },
+  "omega": 0.0,
+  "p_m": 101325.0,
+  "p_b": 101325.0,
+  "ecu": { "I_idle": 0.0, "limiter_cutting": false, "fuel_cut": true, "engine_on": false },
+  "dyno": { "mode": "none", "setpoint": 0.0, "integrator": 0.0, "ramp": 0.0 },
+  "ignition": "off",
+  "pedals": { "key_raw": false, "key_down": false, "ramp": 0.0, "deferred_release": 0, "analog_applied": 0.0, "analog_carry": 0.0, "analog_latched": false, "key_latched": false },
+  "rng_state": 0
+}

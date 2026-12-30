@@ -1,0 +1,15 @@
+{
+  "format": "vss.vehicle",
+  "format_version": "0.2.0",
+  "id": "test_declared_mismatch",
+  "version": "0.1.0",
+  "display_name": "Negative fixture: declared crank.speed_source without a source component (I1b, test build only)",
+  "description": "Contract (lead ruling on capabilities): the package declares crank.speed_source but no component type provides it; the loader must refuse, naming the declared capability and the component types.",
+  "units": "SI",
+  "parameters": "../../../../data/BNR34.engine.params.json",
+  "capabilities": ["crank.speed_source", "ice.cylinders:6", "ice.cycle:four_stroke"],
+  "components": [
+    { "id": "pedals", "type": "controls.pedals@1" }
+  ],
+  "initial_states": { "prescribed": "states/prescribed.json" }
+}

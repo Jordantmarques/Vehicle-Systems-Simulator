@@ -1,0 +1,26 @@
+{
+  "format": "vss.vehicle",
+  "format_version": "0.2.0",
+  "id": "bnr34_vspec2_2000",
+  "version": "0.1.0",
+  "display_name": "Nissan Skyline GT-R V·spec II",
+  "variant": { "year": 2000, "market": "JDM", "chassis": "BNR34", "trim": "V·spec II", "drivetrain": "AWD" },
+  "description": "RB26DETT reduced-order mean-value engine (engineering/ENG-001 rev 7) on a test dynamometer; vehicle held static. dyno.absorber@1 core constants: K_p 21.6 N m/(rad/s), K_i 720 N m/(rad/s s), T_max 600 N m, constant_torque ramp 0.2 s, fan T_ref 392 N m at 4,400 rpm; mode entry resets the setpoint to the mode default (contract C2.18).",
+  "units": "SI",
+  "parameters": "../../data/BNR34.engine.params.json",
+  "capabilities": ["propulsion.ice", "ice.inline", "ice.cylinders:6", "ice.cycle:four_stroke",
+                   "ice.turbo:parallel_twin", "ice.intercooled", "test.dyno_load", "crank.speed_source",
+                   "view.engine_cutaway", "planned:control.brake", "planned:driveline"],
+  "components": [
+    { "id": "pedals",  "type": "controls.pedals@1" },
+    { "id": "ecu",     "type": "ecu.basic_ice@1" },
+    { "id": "dyno",    "type": "dyno.absorber@1" },
+    { "id": "engine",  "type": "ice.mean_value@1" },
+    { "id": "vehicle", "type": "vehicle.static_stub@1" }
+  ],
+  "connections": [
+    { "from": "engine.crank", "to": "dyno.shaft", "kind": "rot" }
+  ],
+  "initial_states": { "idle_warm": "states/idle_warm.json", "engine_off": "states/engine_off.json" },
+  "sources": "../../data/BNR34.engine.params.json#/sources"
+}

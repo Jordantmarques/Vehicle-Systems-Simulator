@@ -1,0 +1,42 @@
+[
+  {
+    "case": "V-12",
+    "sub": "f (V-07 replays)",
+    "expected": "V-07 replay variants (headless, 30/60/144 fps, uncapped, jitter, rate 0.1) of the new I1b IN-TAP-HOLD recording reproduce H, theta and events of its headless run",
+    "observed": "headless: exit 0, 10000 ticks (compared 10000), hashes checked 100, mismatches 0, first H diff -1, first theta diff -1, first event diff -1; fps30: exit 0, 10000 ticks (compared 10000), hashes checked 100, mismatches 0, first H diff -1, first theta diff -1, first event diff -1; fps60: exit 0, 10000 ticks (compared 10000), hashes checked 100, mismatches 0, first H diff -1, first theta diff -1, first event diff -1; fps144: exit 0, 10000 ticks (compared 10000), hashes checked 100, mismatches 0, first H diff -1, first theta diff -1, first event diff -1; uncapped: exit 0, 10000 ticks (compared 10000), hashes checked 100, mismatches 0, first H diff -1, first theta diff -1, first event diff -1; jitter: exit 0, 10000 ticks (compared 10000), hashes checked 100, mismatches 0, first H diff -1, first theta diff -1, first event diff -1; fps60_rate0.1: exit 0, 10000 ticks (compared 10000), hashes checked 100, mismatches 0, first H diff -1, first theta diff -1, first event diff -1; jitter_rate0.1: exit 0, 10000 ticks (compared 10000), hashes checked 100, mismatches 0, first H diff -1, first theta diff -1, first event diff -1",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/V07_f_replay_*, out/V12f/V07_headless",
+    "note": ""
+  },
+  {
+    "case": "V-07",
+    "sub": "a2 (I1b)",
+    "expected": "FX-IDLE IN-TAP-HOLD recording: replays (headless, 30/60/144 fps, uncapped, jitter, rate 0.1) reproduce H(k) at every tick; layout 2",
+    "observed": "headless: exit 0, 10000 ticks (compared 10000), hashes checked 100, mismatches 0, first H diff -1, first theta diff -1, first event diff -1; fps30: exit 0, 10000 ticks (compared 10000), hashes checked 100, mismatches 0, first H diff -1, first theta diff -1, first event diff -1; fps60: exit 0, 10000 ticks (compared 10000), hashes checked 100, mismatches 0, first H diff -1, first theta diff -1, first event diff -1; fps144: exit 0, 10000 ticks (compared 10000), hashes checked 100, mismatches 0, first H diff -1, first theta diff -1, first event diff -1; uncapped: exit 0, 10000 ticks (compared 10000), hashes checked 100, mismatches 0, first H diff -1, first theta diff -1, first event diff -1; jitter: exit 0, 10000 ticks (compared 10000), hashes checked 100, mismatches 0, first H diff -1, first theta diff -1, first event diff -1; fps60_rate0.1: exit 0, 10000 ticks (compared 10000), hashes checked 100, mismatches 0, first H diff -1, first theta diff -1, first event diff -1; jitter_rate0.1: exit 0, 10000 ticks (compared 10000), hashes checked 100, mismatches 0, first H diff -1, first theta diff -1, first event diff -1; trace rows not layout 2: 0",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/V07_b_headless, out/V07_b_replay_*",
+    "note": ""
+  },
+  {
+    "case": "V-07",
+    "sub": "b (I1b)",
+    "expected": "event logs identical in entries, crossing angles and order (replays vs headless)",
+    "observed": "events identical in every replay: True",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/V07_b_replay_*",
+    "note": ""
+  },
+  {
+    "case": "V-07",
+    "sub": "c (I1b)",
+    "expected": "unwrapped theta identical in every replay",
+    "observed": "theta identical in every replay: True",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/V07_b_replay_*",
+    "note": ""
+  }
+]

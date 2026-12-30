@@ -234,7 +234,7 @@ TEST("R6 L4: header carries n_sub_source, lambda_max, test_switches; hash record
         }
     const auto h = nlohmann::json::parse(first);
     CHECK(h["n_sub"] == 1 && h["n_sub_source"] == "override");
-    CHECK(h.contains("lambda_max") && h["lambda_max"].is_null());
+    CHECK(h.contains("lambda_max") && h["lambda_max"] == 5.0);  // I1b: 1/tau of the test speed source
     CHECK(h["test_switches"].size() == 1 && h["test_switches"][0] == "--no-limiter");
     CHECK(nlohmann::json::parse(second)["hash_layout"] == 1);
     Sim sim;

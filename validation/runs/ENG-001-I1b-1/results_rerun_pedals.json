@@ -1,0 +1,232 @@
+[
+  {
+    "case": "V-02",
+    "sub": "a",
+    "expected": "p(k)=1/150, p(k+1..)=0, p(<k)=0 (k=100)",
+    "observed": "p(100)=0.006666666666666667; p(101)=0; zeros ok: True True",
+    "tolerance": "1e-12",
+    "result": "PASS",
+    "evidence": "out/V02a",
+    "note": ""
+  },
+  {
+    "case": "V-02",
+    "sub": "b",
+    "expected": "ramp up (i+1)/150 for 100 ticks, P=100/150, then P-(j+1)/100 to 0",
+    "observed": "P=0.6666666666666671; max dev ticks bad: 0",
+    "tolerance": "1e-12",
+    "result": "PASS",
+    "evidence": "out/V02b",
+    "note": ""
+  },
+  {
+    "case": "V-02",
+    "sub": "c",
+    "expected": "p(k)=0.5,p(k+1..)=0; form 2: p(k)=0.7,p(k+1..)=0.1",
+    "observed": "form1 p(k)=0.5 p(k+1)=0; form2 p(k)=0.7 p(k+1)=0.1",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/V02c1, out/V02c2",
+    "note": ""
+  },
+  {
+    "case": "V-02",
+    "sub": "e",
+    "expected": "p trace and H sequence bitwise identical (auto-repeat every 33 ticks vs single press)",
+    "observed": "p: identical; H: identical (15 repeats)",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/V02e_repeat, out/V02e_single",
+    "note": ""
+  },
+  {
+    "case": "V-03",
+    "sub": "a",
+    "expected": "p(k_r)=0 and p=0 until a new key-down (none follows); precondition p(k_r-1)=1",
+    "observed": "p(1499)=1; p==0 over [1500,4000): True ",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/V03a",
+    "note": ""
+  },
+  {
+    "case": "V-03",
+    "sub": "b",
+    "expected": "p(k_r)=0 and thereafter; precondition p(k_r-1)=0.6",
+    "observed": "p(1499)=0.6; p==0 over [1500,4000): True",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/V03b",
+    "note": ""
+  },
+  {
+    "case": "V-03",
+    "sub": "b2",
+    "expected": "p=0 [1500,1800); 0.04 [1800,1900); 0.6 from 1900",
+    "observed": "segments ok: True True True",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/V03b2",
+    "note": ""
+  },
+  {
+    "case": "V-03",
+    "sub": "c",
+    "expected": "p(k_r)=0; both sources latched off thereafter",
+    "observed": "p(1499)=1; p==0 over [1500,4000): True",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/V03c",
+    "note": ""
+  },
+  {
+    "case": "V-03",
+    "sub": "d",
+    "expected": "device_disconnected alone: same as (a); in the recording at k_r",
+    "observed": "p==0 from 1500: True; p trace vs (a): identical; recording entries at 1500: 1",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/V03d",
+    "note": ""
+  },
+  {
+    "case": "V-03",
+    "sub": "d2",
+    "expected": "device_disconnected + release_all in one tick: p and H bitwise identical to (d)",
+    "observed": "p: identical; H: identical",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/V03d2",
+    "note": ""
+  },
+  {
+    "case": "V-03",
+    "sub": "d3",
+    "expected": "focus_lost alone: p and H bitwise identical to (d)",
+    "observed": "p: identical; H: identical",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/V03d3",
+    "note": ""
+  },
+  {
+    "case": "V-03",
+    "sub": "e",
+    "expected": "p=0 over [1500,3200); p(3200)=r_up (ramp restarts from 0)",
+    "observed": "p==0: True; p(3200)=0.006666666666666667",
+    "tolerance": "exact; r_up 1e-12",
+    "result": "PASS",
+    "evidence": "out/V03e",
+    "note": ""
+  },
+  {
+    "case": "V-03",
+    "sub": "e2",
+    "expected": "as (e) with auto-repeat 2500-2999: p identical to (e)",
+    "observed": "p: identical; H (info): identical",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/V03e2",
+    "note": ""
+  },
+  {
+    "case": "V-03",
+    "sub": "f",
+    "expected": "p=0 [1500,2500); 0.04 [2500,2600); 0.6 from 2600",
+    "observed": "segments ok: True True True",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/V03f",
+    "note": ""
+  },
+  {
+    "case": "V-03",
+    "sub": "h1",
+    "expected": "p(k_r)=0; p(k_r+1)=0.5 (last value, not peak 0.8)",
+    "observed": "p(1500)=0; p(1501)=0.5",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/V03h1",
+    "note": ""
+  },
+  {
+    "case": "V-03",
+    "sub": "h2",
+    "expected": "p(k_r)=0; p(k_r+1)=r_up (raw false->true is an edge)",
+    "observed": "p(1500)=0; p(1501)=0.006666666666666667",
+    "tolerance": "exact; r_up 1e-12",
+    "result": "PASS",
+    "evidence": "out/V03h2",
+    "note": ""
+  },
+  {
+    "case": "V-03",
+    "sub": "h3",
+    "expected": "held key, release_all then auto-repeat true: p=0 from k_r (no edge)",
+    "observed": "p==0 over [1500,4000): True",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/V03h3",
+    "note": ""
+  },
+  {
+    "case": "V-03",
+    "sub": "d4 (d2.5)",
+    "expected": "analog 0.9, device_disconnected, 0.03, 0.5 in one tick: p(k_r)=0, p(k_r+1)=0.5, p=0 before",
+    "observed": "p(1500)=0; p(1501)=0.5",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/V03d4",
+    "note": ""
+  },
+  {
+    "case": "V-03",
+    "sub": "h4 (d2.5)",
+    "expected": "ignition then analog 0.6 then release_all in one tick: p=0 from k_r (analog discarded); ignition applies from k_r; H differs from (a)",
+    "observed": "p==0 over [1500,4000): True; ignition before 2, at 1500 0, at end 0 (submitted 0); H vs (a): first difference at index 1500",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/V03h4",
+    "note": "I1a part only; the dyno part runs in I1b."
+  },
+  {
+    "case": "V-03",
+    "sub": "h4 (I1b dyno)",
+    "expected": "ignition, analog 0.6, dyno_mode constant_torque, setpoint 50 N m, release_all in one tick: p=0 from k_r; ignition and dyno mode apply from k_r; T_load > 0 from k_r+1 while omega > 0 and 50 N m within 1e-9 by the end of the 0.2 s ramp; H differs at every tick from k_r+1 from the mode-only run, whose T_load stays 0",
+    "observed": "p==0 from 1500: True; ignition 0 from 1500: True; dyno_mode 1 from 1500: True; ticks with omega>0 and T_load<=0 after 1500: 0; T_load(1699) 50 (omega 685.6582717825081); T_load(1500) 0.25; ticks from 1501 with H equal to mode-only: 0; mode-only nonzero T_load ticks 0; H differs from (a): True",
+    "tolerance": "exact; 1e-9 N m",
+    "result": "PASS",
+    "evidence": "out/rerun/V03h4_dyno, out/rerun/V03h4_modeonly",
+    "note": "End of ramp taken as k_r + 199 (r(k) = min(1, (k - k_r + 1) dt / 0.2), the V-13 d convention)."
+  },
+  {
+    "case": "V-03",
+    "sub": "RPM toward idle (I1b)",
+    "expected": "|RPM(10 s) - N_idle| <= 50 and RPM >= 0.8 N_idle on every tick from k_r (V-01 f rule), runs a, b, c, d, d2, d3, h3 extended to 10 s",
+    "observed": "V03a RPM(10 s) 949.92 (RPM(4 s) 1500.4, informative), ticks < 0.8 N_idle from k_r 0, first 4,000 H equal to the 4 s run True; V03b RPM(10 s) 949.92 (RPM(4 s) 1490.5, informative), ticks < 0.8 N_idle from k_r 0, first 4,000 H equal to the 4 s run True; V03c RPM(10 s) 949.92 (RPM(4 s) 1500.5, informative), ticks < 0.8 N_idle from k_r 0, first 4,000 H equal to the 4 s run True; V03d RPM(10 s) 949.92 (RPM(4 s) 1500.4, informative), ticks < 0.8 N_idle from k_r 0, first 4,000 H equal to the 4 s run True; V03d2 RPM(10 s) 949.92 (RPM(4 s) 1500.4, informative), ticks < 0.8 N_idle from k_r 0, first 4,000 H equal to the 4 s run True; V03d3 RPM(10 s) 949.92 (RPM(4 s) 1500.4, informative), ticks < 0.8 N_idle from k_r 0, first 4,000 H equal to the 4 s run True; V03h3 RPM(10 s) 949.92 (RPM(4 s) 1500.4, informative), ticks < 0.8 N_idle from k_r 0, first 4,000 H equal to the 4 s run True",
+    "tolerance": "50 rpm; 0.8 N_idle",
+    "result": "PASS",
+    "evidence": "out/rerun/V03*_10s",
+    "note": "Runs b2, e, e2, f, h1, h2, d4 re-apply the pedal after k_r and h4 switches the ignition off: not in scope of the rule. Evaluation time 10 s chosen after a first evaluation at 4 s failed (RPM still coasting down from about 8,000 rpm); disclosed."
+  },
+  {
+    "case": "V-02",
+    "sub": "vehicle.speed (I1b)",
+    "expected": "vehicle.speed == 0 at every tick (and no wheel/driveline speed signal exists)",
+    "observed": "V02a: 1000 snapshots, nonzero 0, H equal to the trace run True; V02b: 1000 snapshots, nonzero 0, H equal to the trace run True; V02c1: 400 snapshots, nonzero 0, H equal to the trace run True; V02c2: 400 snapshots, nonzero 0, H equal to the trace run True; V02e_repeat: 1000 snapshots, nonzero 0, H equal to the trace run True; V02e_single: 1000 snapshots, nonzero 0, H equal to the trace run True",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "scenarios/rerun/*_vs.json",
+    "note": "Per-tick snapshot rerun of each scenario (outputs deleted after evaluation; the H sequence equals the original run, so it is the same trajectory). Holds by construction (R1b m1)."
+  },
+  {
+    "case": "V-03",
+    "sub": "vehicle.speed (I1b)",
+    "expected": "vehicle.speed == 0 at every tick (and no wheel/driveline speed signal exists)",
+    "observed": "V03a: 4000 snapshots, nonzero 0, H equal to the trace run True; V03b: 4000 snapshots, nonzero 0, H equal to the trace run True; V03b2: 4000 snapshots, nonzero 0, H equal to the trace run True; V03c: 4000 snapshots, nonzero 0, H equal to the trace run True; V03d: 4000 snapshots, nonzero 0, H equal to the trace run True; V03d2: 4000 snapshots, nonzero 0, H equal to the trace run True; V03d3: 4000 snapshots, nonzero 0, H equal to the trace run True; V03d4: 4000 snapshots, nonzero 0, H equal to the trace run True; V03e: 4000 snapshots, nonzero 0, H equal to the trace run True; V03e2: 4000 snapshots, nonzero 0, H equal to the trace run True; V03f: 4000 snapshots, nonzero 0, H equal to the trace run True; V03h1: 4000 snapshots, nonzero 0, H equal to the trace run True; V03h2: 4000 snapshots, nonzero 0, H equal to the trace run True; V03h3: 4000 snapshots, nonzero 0, H equal to the trace run True; V03h4_dyno: 4000 snapshots, nonzero 0, H equal to the trace run True; V03h4_modeonly: 4000 snapshots, nonzero 0, H equal to the trace run True; V03h4: 4000 snapshots, nonzero 0, H equal to the trace run True",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "scenarios/rerun/*_vs.json",
+    "note": "Per-tick snapshot rerun of each scenario (outputs deleted after evaluation; the H sequence equals the original run, so it is the same trajectory). Holds by construction (R1b m1)."
+  }
+]

@@ -1,0 +1,132 @@
+[
+  {
+    "case": "V-14",
+    "sub": "a (CLI)",
+    "expected": "three speed-source negative packages refused with the cause named",
+    "observed": "no_speed_source exit 2; two_speed_sources exit 2; declared_mismatch exit 2",
+    "tolerance": "refusal",
+    "result": "PASS",
+    "evidence": "V14_refusals.txt",
+    "note": "Message wording checked by reading; the previous-package-kept half is the a (API) line (tool pkgkeep)."
+  },
+  {
+    "case": "V-14",
+    "sub": "d (CLI)",
+    "expected": "package writing sim.fault refused, naming sim.fault and core.sched",
+    "observed": "exit 2; names sim.fault True; names core.sched True",
+    "tolerance": "refusal",
+    "result": "PASS",
+    "evidence": "V14_refusals.txt",
+    "note": ""
+  },
+  {
+    "case": "V-14",
+    "sub": "b",
+    "expected": "omega >= 0 every tick; theta non-decreasing; once omega = 0 it stays exactly 0",
+    "observed": "omega<0 ticks 0; theta decreases 0; stopped True; ticks leaving 0 after stop 0",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/V14_b",
+    "note": ""
+  },
+  {
+    "case": "V-14",
+    "sub": "b_nsub1",
+    "expected": "omega >= 0 every tick; theta non-decreasing; once omega = 0 it stays exactly 0",
+    "observed": "omega<0 ticks 0; theta decreases 0; stopped True; ticks leaving 0 after stop 0",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/V14_b_nsub1",
+    "note": ""
+  },
+  {
+    "case": "V-14",
+    "sub": "c",
+    "expected": "lambda_max 5 s^-1, n_sub 8 (test); |lambda_max - 7325.4| <= 1, n_sub 8 (BNR34)",
+    "observed": "test 5, n_sub 8; BNR34 7325.42056069861, n_sub 8",
+    "tolerance": "1 s^-1",
+    "result": "PASS",
+    "evidence": "V14_describe.txt",
+    "note": ""
+  },
+  {
+    "case": "V-14",
+    "sub": "f",
+    "expected": "describe parses as JSON with package, components, signals, n_sub, n_sub_source, lambda_max, hash_layout, test switches; layout 1 test, 2 BNR34 (C2.20)",
+    "observed": "missing keys:  ; layouts 1/2; top-level keys BNR34: N_of_t,command_line,components,core_build_id,core_services,core_version,dt,dyno_constants,engine_model,hash_layout,hashed_fields,lambda_max,lambda_max_basis,lambda_max_dt,n_sub,n_sub_load,n_sub_source,package,seed,signal_count,signals,test_components,test_switches",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "V14_describe.txt",
+    "note": "Test-switch key name read from the output by hand."
+  },
+  {
+    "case": "V-14",
+    "sub": "e",
+    "expected": "paused: sim.paused 1, sim.rate 0.25, no tick; resumed: paused 0, rate 0.25, ticks run",
+    "observed": "tick 100 paused 1 rate 0.25; tick 100 paused 1 rate 0.25; tick 354 paused 0 rate 0.25",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/V14_e",
+    "note": ""
+  },
+  {
+    "case": "V-14",
+    "sub": "g",
+    "expected": "snapshot signal set == ADR §4 signal table; implementation snapshot ctest passes",
+    "observed": "snapshot 40 signals, table 40; only in snapshot: ; only in table: ; ctest pass True",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/V14_g, V14_g_ctest.txt",
+    "note": "Table parsed from backticked signal names in the first column of ADR §4 tables."
+  },
+  {
+    "case": "V-14",
+    "sub": "i",
+    "expected": "dyno without ice.mean_value refused (exit 2), naming the dyno component and ice.mean_value (C2.22)",
+    "observed": "exit 2; names dyno True; names ice.mean_value True",
+    "tolerance": "refusal",
+    "result": "PASS",
+    "evidence": "V14_refusals.txt",
+    "note": ""
+  },
+  {
+    "case": "V-14",
+    "sub": "h",
+    "expected": "(i) A_min=A0, (ii) A_min>A0, (iii) A_min=0, (vi) A_max=A0 refused (exit 2) naming the parameter and rule 0<A_min<A0<A_max; (iv) missing parameter refused; (v) unchanged copy loads",
+    "observed": "(i) exit 2, (ii) exit 2, (iii) exit 2, (iv) exit 2, (v) exit 0, (vi) exit 2; messages name the parameter/rule: True; missing named: True; copy hash 22d0ed44b27b042d1425125054014deb890f19582034a213206fd3b445a95afa vs original 22d0ed44b27b042d1425125054014deb890f19582034a213206fd3b445a95afa (equal True, reported)",
+    "tolerance": "refusal",
+    "result": "PASS",
+    "evidence": "V14h_refusals.txt, V14h/",
+    "note": ""
+  },
+  {
+    "case": "V-14",
+    "sub": "a (API)",
+    "expected": "after the refused load the previous package (test package and BNR34) stays loaded with the same id and package hash",
+    "observed": "no_speed_source after test_prescribed: refused True, id test_prescribed, hash unchanged True; two_speed_sources after test_prescribed: refused True, id test_prescribed, hash unchanged True; declared_mismatch after test_prescribed: refused True, id test_prescribed, hash unchanged True; no_speed_source after bnr34_vspec2_2000: refused True, id bnr34_vspec2_2000, hash unchanged True; two_speed_sources after bnr34_vspec2_2000: refused True, id bnr34_vspec2_2000, hash unchanged True; declared_mismatch after bnr34_vspec2_2000: refused True, id bnr34_vspec2_2000, hash unchanged True",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "V14_pkgkeep.json, tools/pkgkeep.exe",
+    "note": ""
+  },
+  {
+    "case": "V-14",
+    "sub": "d (API)",
+    "expected": "after the refused load the previous package (test package and BNR34) stays loaded with the same id and package hash",
+    "observed": "fault_writer after test_prescribed: refused True, id test_prescribed, hash unchanged True; fault_writer after bnr34_vspec2_2000: refused True, id bnr34_vspec2_2000, hash unchanged True",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "V14_pkgkeep.json, tools/pkgkeep.exe",
+    "note": ""
+  },
+  {
+    "case": "V-14",
+    "sub": "i (API)",
+    "expected": "after the refused load the previous package (test package and BNR34) stays loaded with the same id and package hash",
+    "observed": "dyno_without_mv after test_prescribed: refused True, id test_prescribed, hash unchanged True; dyno_without_mv after bnr34_vspec2_2000: refused True, id bnr34_vspec2_2000, hash unchanged True",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "V14_pkgkeep.json, tools/pkgkeep.exe",
+    "note": ""
+  }
+]

@@ -1,5 +1,6 @@
 // Time control (contract C2.7 §3.1, ADR-001 §5.4): real-time accumulator with an injectable clock, playback rate,
-// pause, theta* angle stepping with tick minimality, advance_until_angle, stopped-crank and not-reached rules.
+// pause, theta* angle stepping with tick minimality, advance_until_angle, stopped-crank, not-reached and faulted
+// rules (a faulted Sim runs no tick; the status is "faulted" with the not-reached bookkeeping, ADR-001 §5.1).
 // Nothing here is part of the state hash.
 #pragma once
 #include <cstdint>
@@ -31,7 +32,7 @@ public:
     double now() override;
 };
 
-enum class StepStatus { Ok, CrankStopped, NotReached, NotPaused, InvalidArgument };
+enum class StepStatus { Ok, CrankStopped, NotReached, NotPaused, InvalidArgument, Faulted };
 const char* step_status_name(StepStatus s);
 
 struct StepResult {
@@ -76,7 +77,9 @@ public:
     StepResult advance_until_angle(const UnwrappedAngle& target);
     // Headless advance of n whole ticks through time control; while paused theta* := core theta afterwards,
     // theta*_base := theta*, n := 0, step size kept (C2.9). Front-ends advance through this, not Sim::advance.
-    std::int64_t advance(std::int64_t n);
+    // Status (hook 3, R11 L-2): "faulted" if the Sim is faulted before the call (0 ticks) or faults during it (the
+    // ticks accepted before the fault), else "ok"; n <= 0 runs nothing.
+    StepResult advance(std::int64_t n);
 
     bool theta_star_active() const { return star_active_; }
     UnwrappedAngle theta_star() const { return star_; }
@@ -85,11 +88,17 @@ public:
     double step_size() const { return delta_; }
     bool has_step_size() const { return has_delta_; }
 
+    // Fills the four core.timectl signals (sim.rate, sim.paused, sim.theta_star, sim.behind_realtime) of a snapshot
+    // taken from this TimeControl's Sim (ADR-001 §4, C2.17). sim.rate is the selected rate, also while paused.
+    void fill_signals(Snapshot& s) const;
+    Snapshot snapshot() const;  // sim.snapshot() + fill_signals
+
     // Display angle: theta* while paused, otherwise Hermite interpolation between the last two tick states at alpha.
     UnwrappedAngle display_theta() const;
 
 private:
     StepResult result(StepStatus st, std::int64_t ticks) const;
+    StepResult faulted(std::int64_t ticks);
     std::int64_t limit_ticks() const;
 
     Sim& sim_;

@@ -1,0 +1,33 @@
+{
+  "package": "C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/build/vr1b3-src/packages/bnr34_vspec2_2000",
+  "inputs": [
+    {
+      "channel": "in.accelerator_analog",
+      "value": 0.9,
+      "tick": 1500
+    },
+    {
+      "channel": "release_all",
+      "value": 1.0,
+      "tick": 1500
+    },
+    {
+      "channel": "in.accelerator_analog",
+      "value": 0.03,
+      "tick": 1500
+    },
+    {
+      "channel": "in.accelerator_analog",
+      "value": 0.8,
+      "tick": 1500
+    },
+    {
+      "channel": "in.accelerator_analog",
+      "value": 0.5,
+      "tick": 1500
+    }
+  ],
+  "dt": 0.001,
+  "initial_state": "idle_warm",
+  "ticks": 4000
+}

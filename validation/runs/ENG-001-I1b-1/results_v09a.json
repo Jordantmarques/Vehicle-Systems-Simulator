@@ -1,0 +1,10 @@
+{
+  "case": "V-09",
+  "sub": "A (1 ms ladder)",
+  "expected": "FX-SMOOTH; alpha_A in the box; local rule; |lambda| h <= 0.5 at h = 1 ms; for RPM, theta, p_m, p_b: e2 > eps_x and q >= 3.2 (floor fallback not triggered)",
+  "observed": "FX-SMOOTH: T_ref 381.25 N m (k_fan stored 0.00179575574056184), steady 2990.97 rpm at 10 s (spans 0.67 rpm, 34.19 Pa), state sha256 1105f1258a68cc25fc73910bb699265ed9076fe096c1aab78af8a2e068246125, bisection: T_ref 10 -> 7929.5 rpm; 1000 -> 1815.8 rpm | T_ref 505 -> 2598.8 rpm, steady True | T_ref 257.5 -> 3625.39 rpm, steady True | T_ref 381.25 -> 2990.97 rpm, steady True; no alpha_A stays in the box: alpha_A 0.06: ticks outside the box (3 runs) 6000, first tick 0 (N 2991.3, r 0.861, p_m 102707, mdot 0.0626); alpha_A 0.055: ticks outside the box (3 runs) 6000, first tick 0 (N 2991.3, r 0.8593, p_m 102506, mdot 0.0624); alpha_A 0.0525: ticks outside the box (3 runs) 6000, first tick 0 (N 2991.3, r 0.8584, p_m 102405, mdot 0.0624); alpha_A 0.0525 n_sub 1: p_m 102405-104042 Pa, p_b 119292-120139 Pa, against the bound p_m < p_amb - 1 kPa = 100325 Pa",
+  "tolerance": "q >= 0.8 p = 3.2",
+  "result": "INCONCLUSIVE",
+  "evidence": "out/V09A_dt1000us_*, V09A/",
+  "note": ""
+}

@@ -17,6 +17,7 @@ const char* step_status_name(StepStatus s) {
         case StepStatus::NotReached: return "not reached";
         case StepStatus::NotPaused: return "not paused";
         case StepStatus::InvalidArgument: return "invalid argument";
+        case StepStatus::Faulted: return "faulted";
     }
     return "?";
 }
@@ -38,7 +39,10 @@ int TimeControl::frame() {
             behind_ = true;
             break;
         }
-        sim_.advance(1);
+        if (sim_.advance(1) == 0) {  // faulted: halt, drop the accumulated time
+            acc_ = 0.0;
+            break;
+        }
         acc_ -= dt;
         ++ran;
     }
@@ -89,9 +93,35 @@ StepResult TimeControl::result(StepStatus st, std::int64_t ticks) const {
     return r;
 }
 
+// Faulted: no further tick; bookkeeping as for "not reached" (theta* = base = core theta, n = 0; step size kept).
+StepResult TimeControl::faulted(std::int64_t ticks) {
+    if (paused_) {
+        star_ = sim_.state().crank.theta;
+        star_base_ = star_;
+        n_ = 0;
+    }
+    return result(StepStatus::Faulted, ticks);
+}
+
+void TimeControl::fill_signals(Snapshot& s) const {
+    for (auto& [name, v] : s.signals) {
+        if (name == "sim.rate") v = rate_;
+        else if (name == "sim.paused") v = paused_ ? 1.0 : 0.0;
+        else if (name == "sim.theta_star") v = (paused_ && star_active_ ? star_ : sim_.state().crank.theta).radians();
+        else if (name == "sim.behind_realtime") v = behind_ ? 1.0 : 0.0;
+    }
+}
+
+Snapshot TimeControl::snapshot() const {
+    Snapshot s = sim_.snapshot();
+    fill_signals(s);
+    return s;
+}
+
 StepResult TimeControl::step_angle(double delta) {
     if (!paused_) return result(StepStatus::NotPaused, 0);
     if (!(delta > 0.0) || !std::isfinite(delta)) return result(StepStatus::InvalidArgument, 0);
+    if (sim_.faulted()) return faulted(0);
     // A refused step leaves theta*, theta*_base, n and the step size unchanged (C2.7 §3.1).
     if (sim_.state().crank.omega <= 0.0) return result(StepStatus::CrankStopped, 0);
     if (!has_delta_ || delta != delta_) {  // new step size: base resets to the current theta*
@@ -105,7 +135,7 @@ StepResult TimeControl::step_angle(double delta) {
     std::int64_t ran = 0;
     const std::int64_t limit = limit_ticks();
     while (sim_.state().crank.theta < star_ && ran < limit) {
-        sim_.advance(1);
+        if (sim_.advance(1) == 0) return faulted(ran);
         ++ran;
     }
     if (sim_.state().crank.theta < star_) {
@@ -118,11 +148,12 @@ StepResult TimeControl::step_angle(double delta) {
 }
 
 StepResult TimeControl::advance_until_angle(const UnwrappedAngle& target) {
+    if (sim_.faulted()) return faulted(0);
     if (sim_.state().crank.omega <= 0.0) return result(StepStatus::CrankStopped, 0);
     std::int64_t ran = 0;
     const std::int64_t limit = limit_ticks();
     while (sim_.state().crank.theta < target && ran < limit) {
-        sim_.advance(1);
+        if (sim_.advance(1) == 0) return faulted(ran);
         ++ran;
     }
     if (sim_.state().crank.theta < target) {
@@ -139,15 +170,17 @@ StepResult TimeControl::advance_until_angle(const UnwrappedAngle& target) {
     return result(StepStatus::Ok, ran);
 }
 
-std::int64_t TimeControl::advance(std::int64_t n) {
-    if (n <= 0) return 0;
-    sim_.advance(n);
+StepResult TimeControl::advance(std::int64_t n) {
+    if (sim_.faulted()) return faulted(0);
+    if (n <= 0) return result(StepStatus::Ok, 0);
+    const std::int64_t ran = sim_.advance(n);
+    if (sim_.faulted()) return faulted(ran);  // faulted() applies the paused bookkeeping below
     if (paused_) {  // C2.9: theta* := core theta, base := theta*, n := 0, step size kept
         star_ = sim_.state().crank.theta;
         star_base_ = star_;
         n_ = 0;
     }
-    return n;
+    return result(StepStatus::Ok, ran);
 }
 
 UnwrappedAngle TimeControl::display_theta() const {

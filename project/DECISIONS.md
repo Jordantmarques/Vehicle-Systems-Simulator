@@ -80,3 +80,19 @@ Append the date, task ID, decision, reason, affected packages, evidence, compati
 - Section stays on across a selection change and follows it (body cut ↔ six-cylinder cut); the status line names the cut ("Section: body at centreline" / "Section: six cylinders").
 - Hood open and Schematic are available only when the engine is visible (engine selected, hood open or see-through); otherwise greyed out with a tooltip.
 - Esc goes back one level: single cylinder → six-cylinder cut → car.
+- (correction, same day) Hood open is always available; only Schematic is greyed out until the engine is visible.
+
+## 2026-12-30 — Engine sound D8 (recorded samples) — User decided
+- D8-1: CC BY recordings first published on YouTube by their own authors (Wikimedia Commons A1–A5) are allowed, after the user has seen the "Creative Commons Attribution licence (reuse allowed)" notice on each original YouTube page.
+- D8-2: steady-rpm coverage by cutting single-cycle grains from the R34 recordings, chosen by sim rpm.
+- D8-3: overrun crackle occasional (about 8 % of unfired exhaust events), decoration.
+- D8-4: synthesized exhaust transient layer on, 10 dB below the recordings.
+- D8-5 (demo once samples are downloaded): pending downloads.
+
+## 2026-12-30 — Engine visual details 3 (from review R4f) — User decided
+- Inspector: with a cylinder selected, the six-cylinder cut stays visible behind the inspector, with the selected bore outlined in the accent colour.
+- Schematic is also available when Section cuts the body (car selected), since the engine is then exposed.
+- (from review R16, same day) If Schematic is on and the engine stops being visible, Schematic turns off and greys out.
+
+## 2026-12-30 — RB26 recording licences checked by the user
+- User checked the original YouTube pages: only video 1 (GWgYGT9IM4E, "Nissan Skyline GT-R R34 V-Spec - Raw Sound 4K", Matteo Torrisi Officina Del Pilota) shows "Creative Commons Attribution license (reuse allowed)". A1 is allowed; A2 and A3 are not confirmed and are excluded unless rechecked.

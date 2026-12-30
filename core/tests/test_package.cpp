@@ -30,16 +30,18 @@ TEST("FX-PRESCRIBED loads in a test build; hash and geometry present") {
     std::printf("  FX-PRESCRIBED package hash %s\n", p.hash.c_str());
 }
 
-TEST("V-12 b: two components writing engine.omega are refused, naming both") {
+TEST("V-12 b: two components writing the same signal are refused, naming both (I1b: non-omega duplicate)") {
+    // I1b (lead ruling): two speed sources are refused by the crank.speed_source count (fixture two_speed_sources),
+    // so dup_writer now duplicates driver.accelerator / driver.ignition with two pedal components.
     Package p;
     const auto r = load_package(vss_test::pkg("dup_writer"), p);
     dump(r);
     CHECK(!r.ok);
-    CHECK(any_contains(r.errors, "'engine.omega' has two writers"));
-    CHECK(any_contains(r.errors, "component engine (") && any_contains(r.errors, "component engine_b ("));
+    CHECK(any_contains(r.errors, "'driver.accelerator' has two writers") && any_contains(r.errors, "'driver.ignition' has two writers"));
+    CHECK(any_contains(r.errors, "component pedals (") && any_contains(r.errors, "component pedals_b ("));
     // C2.10: engine.theta is written by core.crank only, so it is not reported as duplicated.
     CHECK(!any_contains(r.errors, "engine.theta"));
-    CHECK(r.errors.size() == 1);
+    CHECK(r.errors.size() == 2);
 }
 
 TEST("C2.10: core.crank is the engine.theta writer") {
@@ -73,7 +75,7 @@ TEST("unknown type or interface version is refused") {
     const auto r = load_package(vss_test::pkg("unknown_type"), p);
     dump(r);
     CHECK(!r.ok);
-    CHECK(any_contains(r.errors, "unknown component type 'ice.mean_value@1'"));
+    CHECK(any_contains(r.errors, "unknown component type 'ice.turbine@1'"));
 }
 
 TEST("V-12 c(ii): @0 type from a package outside core/tests is refused") {

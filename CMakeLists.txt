@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-project(vss VERSION 0.1.0 LANGUAGES CXX)
+project(vss VERSION 0.2.0 LANGUAGES CXX)
 
 # Contract C2.6 §1: C++20, MSVC /fp:precise, no fast-math, single-threaded, deterministic.
 set(CMAKE_CXX_STANDARD 20)

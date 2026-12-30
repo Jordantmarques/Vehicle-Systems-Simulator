@@ -1,0 +1,82 @@
+[
+  {
+    "case": "V-BI4",
+    "sub": "package",
+    "expected": "live package copy loads; package hash 945f606b... (lead, after E8c)",
+    "observed": "describe package hash 945f606b9dc46959a66782ade7175082bd6f8359895c3be3cb6bf95b237c9f5b; params revision 2026-12-30.8",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "inputs/",
+    "note": ""
+  },
+  {
+    "case": "V-BI4",
+    "sub": "V01",
+    "expected": "freeze-4 code on the live package: trace, hashes, events, ops byte-identical to ENG-001-I1b-2; only run.json identity fields differ",
+    "observed": "exit 0; identical: trace.csv, hashes.csv, events.jsonl, ops.jsonl; differing: none; run.json keys differing: command_line, package, scenario, wall_time_s",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/V01",
+    "note": "scenario package C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/build/vr1b4-src/packages/bnr34_vspec2_2000 -> inputs copy"
+  },
+  {
+    "case": "V-BI4",
+    "sub": "V15_f4",
+    "expected": "freeze-4 code on the live package: trace, hashes, events, ops byte-identical to ENG-001-I1b-2; only run.json identity fields differ",
+    "observed": "exit 0; identical: trace.csv, hashes.csv, events.jsonl, ops.jsonl; differing: none; run.json keys differing: command_line, package, scenario, wall_time_s",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/V15_f4",
+    "note": "scenario package C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/build/vr1b4-src/packages/bnr34_vspec2_2000 -> inputs copy"
+  },
+  {
+    "case": "V-BI4",
+    "sub": "V13_a_A",
+    "expected": "freeze-4 code on the live package: trace, hashes, events, ops byte-identical to ENG-001-I1b-2; only run.json identity fields differ",
+    "observed": "exit 0; identical: trace.csv, hashes.csv, events.jsonl, ops.jsonl; differing: none; run.json keys differing: command_line, package, scenario, wall_time_s",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/V13_a_A",
+    "note": "scenario package C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/build/vr1b4-src/packages/bnr34_vspec2_2000 -> inputs copy"
+  },
+  {
+    "case": "V-BI4",
+    "sub": "FXIDLE_regen",
+    "expected": "freeze-4 code on the live package: trace, hashes, events, ops byte-identical to ENG-001-I1b-2; only run.json identity fields differ",
+    "observed": "exit 0; identical: trace.csv, hashes.csv, events.jsonl, ops.jsonl; differing: none; run.json keys differing: command_line, package, saved_state, scenario, wall_time_s; regenerated state vs rev-2 regenerated state, keys differing: ; vs the packaged idle_warm, state fields differing (identity/provenance fields excluded): none",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/FXIDLE_regen",
+    "note": "scenario package C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/build/vr1b4-src/packages/bnr34_vspec2_2000 -> inputs copy"
+  },
+  {
+    "case": "V-BI4",
+    "sub": "V09B3_a0.05_dt1000us",
+    "expected": "freeze-4 code on the live package: trace, hashes, events, ops byte-identical to ENG-001-I1b-3; only run.json identity fields differ",
+    "observed": "exit 0; identical: trace.csv, hashes.csv, events.jsonl, ops.jsonl; differing: none; run.json keys differing: command_line, package, scenario, wall_time_s",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/V09B3_a0.05_dt1000us",
+    "note": "scenario package C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/build/vr1b4-src/packages/bnr34_vspec2_2000 -> inputs copy"
+  },
+  {
+    "case": "V-BI4",
+    "sub": "V09B3_a0.05_dt500us",
+    "expected": "freeze-4 code on the live package: trace, hashes, events, ops byte-identical to ENG-001-I1b-3; only run.json identity fields differ",
+    "observed": "exit 0; identical: trace.csv, hashes.csv, events.jsonl, ops.jsonl; differing: none; run.json keys differing: command_line, package, scenario, wall_time_s",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/V09B3_a0.05_dt500us",
+    "note": "scenario package C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/build/vr1b4-src/packages/bnr34_vspec2_2000 -> inputs copy"
+  },
+  {
+    "case": "V-BI4",
+    "sub": "V09B3_a0.05_dt250us",
+    "expected": "freeze-4 code on the live package: trace, hashes, events, ops byte-identical to ENG-001-I1b-3; only run.json identity fields differ",
+    "observed": "exit 0; identical: trace.csv, hashes.csv, events.jsonl, ops.jsonl; differing: none; run.json keys differing: command_line, package, scenario, wall_time_s",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/V09B3_a0.05_dt250us",
+    "note": "scenario package C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/build/vr1b4-src/packages/bnr34_vspec2_2000 -> inputs copy"
+  }
+]

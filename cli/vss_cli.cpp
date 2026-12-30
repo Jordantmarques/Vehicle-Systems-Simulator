@@ -2,6 +2,10 @@
 //
 //   vss_cli run      --scenario <file.json> --out <dir> [--package <dir>] [--state <id>] [--dt <s>] [--seed <n>] [--event-capacity <n>]
 //                    [--hash-every <n>] [--record <file> [--record-hash-every <n>, default 100]] [--n-sub <n>]* [--freeze-idle-pi]* [--no-limiter]* [--freeze-dyno-pi]*
+//                    [--inject-fault <tick>[:nonfinite|plenum_floor|overspeed]]* (hook 16)
+//                    [--save-state <file> --state-id <id> [--state-description <text>]]  final state as a vss.state file
+//                    (tick 0, theta.rev mod 2) with <file>.provenance.json (scenario, H, steady check over the last 1 s)
+//                    Exit 0 ok, 7 the run was halted by a fault (fault record in run.json and in the recording).
 //   vss_cli replay   --package <dir> --replay <file> [--out <dir> [--hash-every <n>]] [--event-capacity <n>]
 //                    [--fps <f> | --uncapped | --jitter-ms <min>,<max> [--jitter-seed <s>]] [--rate <r>]
 //                    (with --out: trace.csv, hashes.csv, events.jsonl, replay.json; with a frame option the replay
@@ -29,6 +33,9 @@
 //     {"op":"snapshot"}
 //   Channels: in.key_w, in.accelerator_analog, in.ignition, in.dyno_mode, in.dyno_setpoint, release_all,
 //             focus_lost, focus_regained, device_disconnected. Sim time t maps to tick N(t) = round(t / dt).
+//   in.dyno_mode: 0 none, 1 constant_torque, 2 constant_speed, 3 fan. in.dyno_setpoint: N m, rpm, or T_ref in N m at
+//   4,400 rpm (fan). Commands apply in submission order and a mode entry resets the setpoint to the mode default
+//   (contract C2.18), so send dyno_mode before dyno_setpoint in a tick; the CLI warns otherwise.
 //
 // Outputs in --out: run.json (run record), trace.csv (one row per tick), events.jsonl, hashes.csv, ops.jsonl.
 #include <algorithm>
@@ -63,6 +70,7 @@ struct Args {
     std::map<std::string, std::vector<std::string>> opt;
     std::vector<std::string> flags;
     std::string cmdline;
+    std::string cmdline_portable;  // "vss_cli <args>": no executable path (committed provenance files)
     bool has(const std::string& k) const { return opt.count(k) || std::find(flags.begin(), flags.end(), k) != flags.end(); }
     std::string get(const std::string& k, const std::string& d = "") const {
         auto it = opt.find(k);
@@ -72,7 +80,8 @@ struct Args {
 
 const char* kValueOpts[] = {"--scenario", "--out", "--package", "--state", "--dt", "--seed", "--hash-every", "--record",
                             "--n-sub", "--replay", "--ticks", "--deg", "--event-capacity", "--fps", "--rate",
-                            "--jitter-ms", "--jitter-seed", "--record-hash-every"};
+                            "--jitter-ms", "--jitter-seed", "--record-hash-every", "--inject-fault", "--save-state",
+                            "--state-id", "--state-description"};
 
 bool takes_value(const std::string& a) {
     for (auto* v : kValueOpts)
@@ -83,6 +92,8 @@ bool takes_value(const std::string& a) {
 Args parse(int argc, char** argv) {
     Args a;
     for (int i = 0; i < argc; ++i) a.cmdline += (i ? " " : "") + std::string(argv[i]);
+    a.cmdline_portable = "vss_cli";
+    for (int i = 1; i < argc; ++i) a.cmdline_portable += " " + std::string(argv[i]);
     for (int i = 1; i < argc; ++i) {
         std::string s = argv[i];
         if (i == 1 && s.rfind("--", 0) != 0) {
@@ -126,19 +137,29 @@ bool load_sim(Sim& sim, const std::string& pkg, std::string& err) {
     return true;
 }
 
-// Test-only switches (hook 12, C2.8 §3.1). No controller exists in I1a packages, so they are recorded as no-ops.
+// Test-only switches (hook 12 and hook 16, C2.8 §3.1, C2.15 §7 A1). Recorded in the replay header.
 bool apply_test_flags(const Args& a, Sim& sim, json& rec, std::string& err) {
     json t = json::object();
-    std::vector<std::string> names;  // hook 12 flags in force, for the replay header (--n-sub is n_sub_source)
+    std::vector<std::string> names;  // switches in force, for the replay header (--n-sub is n_sub_source)
+    const bool mv = sim.model() == EngineModel::MeanValue;
     for (const char* f : {"--freeze-idle-pi", "--no-limiter", "--freeze-dyno-pi"}) {
         if (!a.has(f)) continue;
         if (!VSS_TEST_COMPONENTS) {
             err = std::string(f) + " is available only in test builds (VSS_TEST_COMPONENTS=ON)";
             return false;
         }
-        t[f] = "accepted; no-op: this package has no such controller (I1a)";
+        t[f] = mv ? "in force" : "accepted; no-op: this package has no such controller";
         names.push_back(f);
     }
+    if (a.has("--inject-fault")) {
+        if (!VSS_TEST_COMPONENTS) {
+            err = "--inject-fault is available only in test builds (VSS_TEST_COMPONENTS=ON)";
+            return false;
+        }
+        names.push_back("--inject-fault=" + a.get("--inject-fault"));
+        t["--inject-fault"] = a.get("--inject-fault");
+    }
+    if (!sim.set_test_switches(names, &err)) return false;
     if (a.has("--n-sub")) {
         const int n = std::stoi(a.get("--n-sub"));
         if (!sim.set_n_sub(n)) {
@@ -147,7 +168,6 @@ bool apply_test_flags(const Args& a, Sim& sim, json& rec, std::string& err) {
         }
         t["--n-sub"] = n;
     }
-    sim.set_test_switches(names);
     rec["test_switches"] = t;
     return true;
 }
@@ -186,12 +206,20 @@ json step_json(const StepResult& r) {
 
 class TraceWriter : public TickObserver {
 public:
-    TraceWriter(Sim& sim, const fs::path& dir, int hash_every) : sim_(sim), hash_every_(hash_every) {
+    TraceWriter(Sim& sim, const fs::path& dir, int hash_every)
+        : sim_(sim), hash_every_(hash_every), mv_(sim.model() == EngineModel::MeanValue) {
         trace_.open(dir / "trace.csv", std::ios::binary);
         hashes_.open(dir / "hashes.csv", std::ios::binary);
         events_.open(dir / "events.jsonl", std::ios::binary);
+        // The first 14 columns are the I1a trace (unchanged for layout-1 packages); mean-value packages add the
+        // engine, controller and work columns after them.
         trace_ << "tick,t_end_s,p,key_ramp,analog_applied,ignition,omega_rad_s,rpm,theta_rev,theta_frac,theta_deg,"
-                  "cycle_phase_deg,hash,hash_layout\n";
+                  "cycle_phase_deg,hash,hash_layout";
+        if (mv_)
+            trace_ << ",p_m_Pa,p_b_Pa,mdot_air_kg_s,T_ind_Nm,T_fric_Nm,T_pump_Nm,T_start_Nm,T_brake_Nm,P_brake_W,T_load_Nm,"
+                      "A_idle_m2,I_idle_m2,fuel_cut,limiter_active,idle_active,engine_on,dyno_mode,dyno_setpoint_SI,"
+                      "dyno_I_Nm,dyno_ramp,W_ind_J,W_fric_J,W_pump_J,W_load_J,W_start_J,W_clamp_J,clamped_substeps";
+        trace_ << '\n';
         hashes_ << "tick,hash,hash_layout\n";
     }
     void on_tick_end(std::int64_t k) override {
@@ -200,7 +228,22 @@ public:
         trace_ << k << ',' << num(s.time) << ',' << num(s.accelerator) << ',' << num(s.key_ramp) << ',' << num(s.analog_applied)
                << ',' << s.ignition << ',' << num(s.omega) << ',' << num(s.rpm) << ',' << s.theta.rev << ','
                << num(s.theta.frac) << ',' << num(s.theta.degrees()) << ',' << num(s.theta.cycle_phase() / kDeg) << ','
-               << (h ? hex64(s.hash) : "") << ',' << (h ? std::to_string(s.hash_layout) : "") << '\n';
+               << (h ? hex64(s.hash) : "") << ',' << (h ? std::to_string(s.hash_layout) : "");
+        if (mv_) {
+            const auto& st = sim_.state();
+            const auto& o = sim_.last_outputs();
+            const auto& e = o.end;
+            const double tb = e.T_ind - e.T_fric - e.T_pump;
+            trace_ << ',' << num(st.p_m) << ',' << num(st.p_b) << ',' << num(e.mdot_cyl) << ',' << num(e.T_ind) << ','
+                   << num(e.T_fric) << ',' << num(e.T_pump) << ',' << num(e.T_start) << ',' << num(tb) << ','
+                   << num(tb * st.crank.omega) << ',' << num(o.T_load) << ',' << num(o.ecu.A_idle) << ',' << num(st.ecu.I_idle)
+                   << ',' << int(st.ecu.fuel_cut) << ',' << int(o.ecu.limiter_active) << ',' << int(o.ecu.idle_active) << ','
+                   << int(st.ecu.engine_on) << ',' << int(st.dyno.mode) << ',' << num(st.dyno.setpoint) << ','
+                   << num(st.dyno.I) << ',' << num(st.dyno.ramp) << ',' << num(o.work.ind) << ',' << num(o.work.fric) << ','
+                   << num(o.work.pump) << ',' << num(o.work.load) << ',' << num(o.work.start) << ',' << num(o.work.clamp)
+                   << ',' << o.clamped_substeps;
+        }
+        trace_ << '\n';
         if (h) hashes_ << k << ',' << hex64(s.hash) << ',' << s.hash_layout << '\n';
         const auto& log = sim_.event_log();
         // Streams every record by sequence number after each tick, so the file holds the full log even when the
@@ -225,6 +268,7 @@ public:
 private:
     Sim& sim_;
     int hash_every_;
+    bool mv_;
     std::uint64_t written_ = 0, lost_ = 0;
     std::ofstream trace_, hashes_, events_;
 };
@@ -247,10 +291,48 @@ json base_record(const Args& a, const Sim& sim) {
             {"dt", sim.dt()},
             {"n_sub", sim.n_sub()},
             {"n_sub_source", sim.n_sub_source()},
+            {"lambda_max", sim.lambda_max()},
             {"core_version", core_version()},
             {"N_of_t", "round(t / dt)"},
             {"hash_layout", sim.hash_layout()},
             {"seed", sim.seed()}};
+}
+
+// Records the rpm and p_m ranges over the last `window` ticks (validation's steady criterion for idle_warm: 5 rpm,
+// 0.1 kPa over the last second; validation owns the criterion, the CLI only reports the measured ranges).
+class SteadyWatcher : public TickObserver {
+public:
+    SteadyWatcher(Sim& sim, std::int64_t window) : sim_(sim), window_(window) {}
+    void on_tick_end(std::int64_t) override {
+        rpm_.push_back(sim_.snapshot().rpm);
+        pm_.push_back(sim_.state().p_m);
+        if (static_cast<std::int64_t>(rpm_.size()) > window_) {
+            rpm_.erase(rpm_.begin());
+            pm_.erase(pm_.begin());
+        }
+    }
+    json report() const {
+        if (rpm_.empty()) return json::object();
+        const auto [r0, r1] = std::minmax_element(rpm_.begin(), rpm_.end());
+        const auto [p0, p1] = std::minmax_element(pm_.begin(), pm_.end());
+        return {{"window_ticks", rpm_.size()},
+                {"rpm_min", *r0}, {"rpm_max", *r1}, {"rpm_range", *r1 - *r0},
+                {"p_m_min_Pa", *p0}, {"p_m_max_Pa", *p1}, {"p_m_range_Pa", *p1 - *p0},
+                {"rpm_end", rpm_.back()}, {"p_m_end_Pa", pm_.back()}, {"p_b_end_Pa", sim_.state().p_b}};
+    }
+
+private:
+    Sim& sim_;
+    std::int64_t window_;
+    std::vector<double> rpm_, pm_;
+};
+
+json snapshot_json(const Snapshot& s) {
+    json sig = json::object();
+    for (const auto& [n, v] : s.signals) sig[n] = std::isfinite(v) ? json(v) : json(nullptr);
+    return {{"tick", s.tick}, {"time", s.time}, {"theta", angle_json(s.theta)}, {"omega", s.omega}, {"rpm", s.rpm},
+            {"p", s.accelerator}, {"hash", hex64(s.hash)}, {"hash_layout", s.hash_layout}, {"fault", fault_name(s.fault)},
+            {"signals", sig}, {"events_last_tick", s.events.size()}};
 }
 
 std::int64_t tick_of(const json& j, const Sim& sim) {
@@ -307,7 +389,9 @@ int cmd_run(const Args& a) {
     sim.add_observer(&trace);
 
     // Inputs: queued in file order (= submission order).
+    json warnings = json::array();
     if (sc.contains("inputs")) {
+        std::map<std::int64_t, bool> setpoint_seen;  // tick -> a dyno_setpoint was submitted earlier in that tick
         for (const auto& i : sc["inputs"]) {
             InputCommand c;
             if (!parse_channel(i.at("channel").get<std::string>(), c.channel)) return fail("unknown channel " + i["channel"].dump());
@@ -315,7 +399,21 @@ int cmd_run(const Args& a) {
             c.value = i.value("value", 0.0);
             const std::string r = sim.submit(c);
             if (!r.empty()) return fail("input refused: " + r);
+            if (c.channel == Channel::DynoSetpoint) setpoint_seen[c.tick] = true;
+            if (c.channel == Channel::DynoMode && setpoint_seen[c.tick]) {
+                const std::string w = "tick " + std::to_string(c.tick) +
+                                      ": in.dyno_setpoint precedes in.dyno_mode; the mode entry resets it to the mode "
+                                      "default (contract C2.18). Send dyno_mode first.";
+                warnings.push_back(w);
+                std::fprintf(stderr, "vss_cli: warning: %s\n", w.c_str());
+            }
         }
+    }
+    std::unique_ptr<SteadyWatcher> steady;
+    if (a.has("--save-state")) {
+        if (!a.has("--state-id")) return fail("--save-state needs --state-id <id>");
+        steady = std::make_unique<SteadyWatcher>(sim, sim.ticks_for(1.0));
+        sim.add_observer(steady.get());
     }
 
     std::ofstream ops(fs::path(out) / "ops.jsonl", std::ios::binary);
@@ -331,10 +429,10 @@ int cmd_run(const Args& a) {
             const std::string name = op.at("op");
             json res = {{"index", idx++}, {"op", name}};
             if (name == "advance") {
-                tc.advance(op.at("ticks").get<std::int64_t>());
+                res["result"] = step_json(tc.advance(op.at("ticks").get<std::int64_t>()));
             } else if (name == "advance_to") {
                 const auto k = tick_of(op, sim);
-                if (k > sim.tick()) tc.advance(k - sim.tick());
+                res["result"] = step_json(tc.advance(k > sim.tick() ? k - sim.tick() : 0));
             } else if (name == "pause") {
                 tc.pause();
             } else if (name == "resume") {
@@ -398,9 +496,7 @@ int cmd_run(const Args& a) {
                 res["at"] = tc.paused() ? "theta_star" : "theta_core";
                 res["kinematics"] = kin_json(sim.geometry(), th);
             } else if (name == "snapshot") {
-                const auto s = sim.snapshot();
-                res["snapshot"] = {{"tick", s.tick}, {"time", s.time}, {"theta", angle_json(s.theta)}, {"omega", s.omega},
-                                   {"rpm", s.rpm}, {"p", s.accelerator}, {"hash", hex64(s.hash)}, {"hash_layout", s.hash_layout}};
+                res["snapshot"] = snapshot_json(tc.snapshot());
             } else {
                 return fail("unknown op '" + name + "'");
             }
@@ -412,7 +508,51 @@ int cmd_run(const Args& a) {
     }
     const double wall = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
     sim.remove_observer(&trace);
+    if (steady) sim.remove_observer(steady.get());
     recorder.close();
+    rec["warnings"] = warnings;
+    if (sim.faulted())
+        rec["fault"] = {{"tick", sim.fault_tick()}, {"fault", fault_name(sim.fault())}, {"reason", sim.fault_reason()}};
+    if (steady) {
+        // Saved state: the final state with tick 0 and theta.rev mod 2 (same crank and cam phase), so it starts a run
+        // like any initial state. Its own hash is recorded next to the generating run's final H (C2.15 §7 B5).
+        const std::string sp = a.get("--save-state"), id = a.get("--state-id");
+        json st = sim.state_json(id, a.get("--state-description", "generated by vss_cli run --save-state"));
+        const std::int64_t rev = st["theta"]["rev"].get<std::int64_t>();
+        st["tick"] = 0;
+        st["theta"]["rev"] = ((rev % 2) + 2) % 2;
+        const std::string text = st.dump(2);  // serialise first: a bad description must not truncate the target
+        std::ofstream(sp, std::ios::binary) << text << '\n';
+        Sim check;
+        std::string e2;
+        std::uint64_t saved_hash = 0;
+        if (load_sim(check, pkg, e2) && check.load_snapshot(sp, &e2)) saved_hash = check.initial_state_hash();
+        else return fail("saved state does not load: " + e2);
+        json prov = {{"format", "vss.state_provenance"},
+                     {"state", fs::path(sp).filename().generic_string()},
+                     {"state_id", id},
+                     {"state_hash", hex64(saved_hash)},
+                     {"hash_layout", sim.hash_layout()},
+                     {"generated_by", {{"command_line", a.cmdline_portable},
+                                       {"scenario", fs::path(scen_path).filename().generic_string()},
+                                       {"core_version", core_version()},
+                                       {"core_build_id", core_build_id()},
+                                       {"package_id", sim.package().id},
+                                       {"package_hash_at_generation", sim.package().hash},
+                                       {"initial_state_id", sim.initial_state_id()},
+                                       {"initial_state_hash", hex64(sim.initial_state_hash())},
+                                       {"dt", sim.dt()},
+                                       {"n_sub", sim.n_sub()},
+                                       {"ticks", sim.tick()},
+                                       {"final_hash", hex64(sim.state_hash())},
+                                       {"final_theta", angle_json(sim.state().crank.theta)}}},
+                     {"normalisation", "tick := 0, theta.rev := theta.rev mod 2 (crank and cam phase kept)"},
+                     {"steady_last_1s", steady->report()},
+                     {"steady_criterion", "validation_engineer's: 5 rpm and 0.1 kPa (ADR-001 §3, C2.15 §7 B5); reported, not judged here"}};
+        std::ofstream(sp + ".provenance.json", std::ios::binary) << prov.dump(2) << '\n';
+        rec["saved_state"] = {{"file", fs::absolute(sp).generic_string()}, {"state_hash", hex64(saved_hash)},
+                              {"steady_last_1s", steady->report()}};
+    }
     rec["ticks_completed"] = sim.tick();
     rec["final_hash"] = hex64(sim.state_hash());
     rec["events_logged"] = sim.event_log().total();
@@ -424,6 +564,11 @@ int cmd_run(const Args& a) {
     std::ofstream(fs::path(out) / "run.json", std::ios::binary) << rec.dump(2) << '\n';
     std::printf("ran %lld ticks, final H %s (layout %d), %zu events, outputs in %s\n", (long long)sim.tick(),
                 hex64(sim.state_hash()).c_str(), sim.hash_layout(), static_cast<size_t>(sim.event_log().total()), out.c_str());
+    if (sim.faulted()) {
+        std::printf("halted: fault %s at tick %lld (%s)\n", fault_name(sim.fault()), (long long)sim.fault_tick(),
+                    sim.fault_reason().c_str());
+        return 7;
+    }
     return 0;
 }
 
@@ -475,7 +620,8 @@ int cmd_replay(const Args& a) {
         TimeControl tc(sim, clk);
         const double rate = std::stod(a.get("--rate", "1"));
         if (!tc.set_rate(rate)) return fail("--rate must be one of 1, 0.25, 0.1, 0.01, 0.001");
-        tc.set_stop_tick(f.end_tick);
+        const bool want_fault = f.fault_tick >= 0;  // a recorded fault rejected tick end_tick: attempt it
+        tc.set_stop_tick(f.end_tick + (want_fault ? 1 : 0));
         double lo = 0, hi = 0;
         const bool jit = a.has("--jitter-ms");
         if (jit) {
@@ -494,7 +640,7 @@ int cmd_replay(const Args& a) {
         std::uniform_real_distribution<double> d(lo, hi);
         double t = 0;
         const std::int64_t max_frames = 100000000;
-        while (sim.tick() < f.end_tick && frames < max_frames) {
+        while (sim.tick() < f.end_tick + (want_fault ? 1 : 0) && frames < max_frames && !sim.faulted()) {
             t += jit ? d(rng) : fixed;
             clk.set(t);
             tc.frame();
@@ -505,13 +651,14 @@ int cmd_replay(const Args& a) {
         if (jit) driver["jitter_ms"] = {lo * 1000, hi * 1000}, driver["jitter_seed"] = seed;
         else driver[a.has("--uncapped") ? "uncapped_frame_s" : "fps"] = a.has("--uncapped") ? fixed : fps;
     } else {
-        sim.advance(f.end_tick - sim.tick());
+        sim.advance(f.end_tick - sim.tick() + (f.fault_tick >= 0 ? 1 : 0));
     }
     sim.remove_observer(&v);
     if (trace) sim.remove_observer(trace.get());
     r.check = v.check();
     r.ticks = sim.tick() - start;
     require_hashes(r);
+    check_fault(sim, f, r);
 
     j = base_record(a, sim);
     j["replay"] = path;
@@ -526,6 +673,8 @@ int cmd_replay(const Args& a) {
     if (r.check.mismatches) j["first_mismatch"] = r.check.first_mismatch;
     j["final_hash"] = hex64(sim.state_hash());
     j["events_logged"] = sim.event_log().total();
+    if (f.fault_tick >= 0) j["recorded_fault"] = {{"tick", f.fault_tick}, {"fault", f.fault}};
+    if (sim.faulted()) j["fault"] = {{"tick", sim.fault_tick()}, {"fault", fault_name(sim.fault())}, {"reason", sim.fault_reason()}};
     if (!r.errors.empty()) j["errors"] = r.errors;
     std::cout << j.dump(2) << '\n';
     if (a.has("--out")) std::ofstream(fs::path(a.get("--out")) / "replay.json", std::ios::binary) << j.dump(2) << '\n';
@@ -549,14 +698,12 @@ int cmd_describe(const Args& a) {
     if (a.has("--dt") && !apply_dt(sim, std::stod(a.get("--dt")), err)) return fail(err);
     json rec;
     if (!apply_test_flags(a, sim, rec, err)) return fail(err);
-    json j = base_record(a, sim);
-    j["lambda_max"] = nullptr;  // same encoding as the replay header
-    j["lambda_max_note"] = "n/a: no air-path model in this package (I1a); n_sub is the ADR-001 minimum";
-    j["hashed_fields"] = sim.hashed_field_names();
-    json svc = json::array();
-    for (const auto& s : core_services()) svc.push_back({{"name", s.name}, {"writes", s.writes}});
-    j["core_services"] = svc;
-    if (!rec["test_switches"].empty()) j["test_switches"] = rec["test_switches"];
+    // Sim::describe() (ADR-001 §4, C2.17) plus the run-record fields of the CLI.
+    json j = sim.describe();
+    const json base = base_record(a, sim);
+    for (auto it = base.begin(); it != base.end(); ++it)
+        if (!j.contains(it.key())) j[it.key()] = it.value();
+    if (!rec["test_switches"].empty()) j["test_switch_notes"] = rec["test_switches"];
     std::cout << j.dump(2) << '\n';
     return 0;
 }
@@ -566,7 +713,8 @@ int cmd_bench(const Args& a) {
     std::string err;
     if (!load_sim(sim, a.get("--package"), err)) return fail(err);
     std::string state = a.get("--state");
-    if (state.empty()) state = sim.package().initial_states.begin()->first;
+    if (state.empty())
+        state = sim.package().initial_states.count("idle_warm") ? "idle_warm" : sim.package().initial_states.begin()->first;
     const std::int64_t n = std::stoll(a.get("--ticks", "1000000"));
     auto run = [&](bool hash_each) {
         if (!sim.reset(state, &err)) throw std::runtime_error(err);

@@ -1,0 +1,80 @@
+{
+  "package": "C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/build/vr1b4-src/core/tests/packages/prescribed",
+  "initial_state": "prescribed",
+  "ops": [
+    {
+      "tick": 2500,
+      "op": "advance_to"
+    },
+    {
+      "op": "pause"
+    },
+    {
+      "count": 10000,
+      "op": "reads"
+    },
+    {
+      "value": 0.25,
+      "op": "rate"
+    },
+    {
+      "value": 0.1,
+      "op": "rate"
+    },
+    {
+      "value": 0.01,
+      "op": "rate"
+    },
+    {
+      "value": 0.001,
+      "op": "rate"
+    },
+    {
+      "value": 1,
+      "op": "rate"
+    },
+    {
+      "tick": 9000,
+      "op": "submit",
+      "value": 0.5,
+      "channel": "in.accelerator_analog"
+    },
+    {
+      "deg": 1,
+      "op": "step_angle",
+      "log": "each",
+      "repeat": 10
+    },
+    {
+      "op": "snapshot"
+    }
+  ],
+  "inputs": [
+    {
+      "channel": "in.accelerator_analog",
+      "value": 0.0,
+      "tick": 0
+    },
+    {
+      "channel": "in.accelerator_analog",
+      "value": 1.0,
+      "tick": 500
+    },
+    {
+      "channel": "in.accelerator_analog",
+      "value": 0.0,
+      "tick": 600
+    },
+    {
+      "channel": "in.accelerator_analog",
+      "value": 0.3,
+      "tick": 2000
+    },
+    {
+      "channel": "in.accelerator_analog",
+      "value": 0.0,
+      "tick": 4000
+    }
+  ],
+  "dt": 0.001
+}

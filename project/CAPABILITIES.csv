@@ -1,5 +1,5 @@
 vehicle_id,category,system,status,review,revision,evidence_or_reference,limitation
-bnr34_vspec2_2000,ICE,engine,in progress,I1a passed (R6b; VR1a-2 + R7vb),0.1.0,project/changes/ENG-001.md; validation/runs/ENG-001-I1a-2/RESULTS.md,Headless core only (prescribed test speed); engine model I1b in progress; secondary sources only
+bnr34_vspec2_2000,ICE,engine,in progress,I1b passed (R11c; VR1b rev 2-4 + R15v),0.2.0,project/changes/ENG-001.md; validation/runs/ENG-001-I1b-2/RESULTS.md; validation/runs/ENG-001-I1b-3/RESULTS.md; validation/runs/ENG-001-I1b-4/RESULTS.md,Headless mean-value engine model only (no app/visuals/sound yet); secondary sources only; turbo speed illustrative; dynamic accuracy unsupported
 bnr34_vspec2_2000,ICE,friction_brakes,planned,pending,,data/BNR34.reference.json,Hydraulic response unknown
 bnr34_vspec2_2000,ICE,driveline,planned,pending,,,Verify exact trim
 bnr34_vspec2_2000,ICE,regenerative_braking,not applicable,pending,,,Conventional road car

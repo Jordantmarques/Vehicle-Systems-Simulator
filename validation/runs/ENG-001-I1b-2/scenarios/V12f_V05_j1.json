@@ -1,0 +1,42 @@
+{
+  "initial_state": "prescribed_stopped",
+  "package": "C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/build/vr1b4-src/core/tests/packages/prescribed",
+  "dt": 0.001,
+  "ops": [
+    {
+      "op": "pause"
+    },
+    {
+      "op": "step_angle",
+      "deg": 5,
+      "log": "each",
+      "repeat": 1
+    },
+    {
+      "op": "step_angle",
+      "deg": 10,
+      "log": "each",
+      "repeat": 1
+    },
+    {
+      "delta_deg": 57.29577951308232,
+      "op": "advance_until_angle"
+    },
+    {
+      "op": "resume"
+    },
+    {
+      "ticks": 1,
+      "op": "advance"
+    },
+    {
+      "op": "pause"
+    },
+    {
+      "op": "step_angle",
+      "deg": 10,
+      "log": "each",
+      "repeat": 1
+    }
+  ]
+}

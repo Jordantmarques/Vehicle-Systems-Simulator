@@ -1,0 +1,1671 @@
+{
+  "core_build_id": "vss_core 0.2.0 (MSVC 194435230, Release, test_components=ON, hash_layouts 1,2)",
+  "coverage": [
+    {
+      "after_ticks": 0,
+      "changed": 78,
+      "distinct": 78,
+      "fields": 78,
+      "pass": true,
+      "rows": [
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "tick",
+          "hash": "d175b6b0494272da",
+          "i": 0
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "theta.rev",
+          "hash": "7d068e2b6c9d8dfa",
+          "i": 1
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "theta.frac",
+          "hash": "2ee146a84aa563f7",
+          "i": 2
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "omega",
+          "hash": "e712d2c25ca38cbc",
+          "i": 3
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "p_m",
+          "hash": "c58d9942f0ac2bd7",
+          "i": 4
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "p_b",
+          "hash": "39e447c04a0f8431",
+          "i": 5
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "ecu.I_idle",
+          "hash": "dbb8f95210650073",
+          "i": 6
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "ecu.limiter_cutting",
+          "hash": "84d2898fd46b1fb6",
+          "i": 7
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "ecu.fuel_cut",
+          "hash": "2b860cd4d278e3c0",
+          "i": 8
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "dyno.mode",
+          "hash": "2bce45adf2ad38de",
+          "i": 9
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "dyno.setpoint",
+          "hash": "64acb4e79445c512",
+          "i": 10
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "dyno.integrator",
+          "hash": "322c0c21be34b6b2",
+          "i": 11
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "ignition",
+          "hash": "f1e1ba312651c8b8",
+          "i": 12
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "ecu.engine_on",
+          "hash": "e1912f9e2338d41a",
+          "i": 13
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "dyno.ramp",
+          "hash": "00f0805beb60f386",
+          "i": 14
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "pedals.key_raw",
+          "hash": "f9cac990d3532fa4",
+          "i": 15
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "pedals.key_down",
+          "hash": "581991da78f79f52",
+          "i": 16
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "pedals.ramp",
+          "hash": "c68986239806459e",
+          "i": 17
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "pedals.deferred_release",
+          "hash": "02c56043ba657e8c",
+          "i": 18
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "pedals.analog_applied",
+          "hash": "7e2edbe408f732b8",
+          "i": 19
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "pedals.analog_carry",
+          "hash": "e4c7fd6b4b5b06d8",
+          "i": 20
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "pedals.analog_latched",
+          "hash": "b6bf68298208f68a",
+          "i": 21
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "pedals.key_latched",
+          "hash": "14c940b492160dd4",
+          "i": 22
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[0]",
+          "hash": "6d5d01d9f0160ea0",
+          "i": 23
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[1]",
+          "hash": "e289808d6fccf282",
+          "i": 24
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[2]",
+          "hash": "ea45a95d264acf60",
+          "i": 25
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[3]",
+          "hash": "08d31343825d7682",
+          "i": 26
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[4]",
+          "hash": "4e90d4b61eb4ffa0",
+          "i": 27
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[5]",
+          "hash": "991288c44c0df282",
+          "i": 28
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[6]",
+          "hash": "d3a7d2f64b7880a2",
+          "i": 29
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[7]",
+          "hash": "e7a93d39d8948ac2",
+          "i": 30
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[8]",
+          "hash": "10bd4e7fb94a90e2",
+          "i": 31
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[9]",
+          "hash": "d86a1249e3731302",
+          "i": 32
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[10]",
+          "hash": "4b2fc722d42391e0",
+          "i": 33
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[11]",
+          "hash": "3e0b126cd67f9702",
+          "i": 34
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[12]",
+          "hash": "d032d74fef8ca0e2",
+          "i": 35
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[13]",
+          "hash": "2ddf729720652ec2",
+          "i": 36
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[14]",
+          "hash": "8b8b44dced796260",
+          "i": 37
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[15]",
+          "hash": "fa456f99bfc720c0",
+          "i": 38
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[16]",
+          "hash": "e2ecc913dce2c4a2",
+          "i": 39
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[17]",
+          "hash": "204e181b88346282",
+          "i": 40
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[18]",
+          "hash": "d914c3989d1ac720",
+          "i": 41
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[19]",
+          "hash": "3b99a69d30abde82",
+          "i": 42
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[20]",
+          "hash": "2fb0177c24b0b4a2",
+          "i": 43
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[21]",
+          "hash": "9c4c9746e48fce40",
+          "i": 44
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[22]",
+          "hash": "1db2886766efb8a2",
+          "i": 45
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[23]",
+          "hash": "03031e2e6db7ee82",
+          "i": 46
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[24]",
+          "hash": "05c27ca3fade2862",
+          "i": 47
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[25]",
+          "hash": "7e93eb927673eec0",
+          "i": 48
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[26]",
+          "hash": "177da7acea39a920",
+          "i": 49
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[27]",
+          "hash": "8c2d1add498e6a42",
+          "i": 50
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[28]",
+          "hash": "0fba05fcb8031960",
+          "i": 51
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[29]",
+          "hash": "03536a07395cafc0",
+          "i": 52
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[30]",
+          "hash": "c4f60cfd7692b822",
+          "i": 53
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[31]",
+          "hash": "e919a0f42c0a8800",
+          "i": 54
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[32]",
+          "hash": "538c3697d35d7a60",
+          "i": 55
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[33]",
+          "hash": "baeef32fb3779c80",
+          "i": 56
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[34]",
+          "hash": "2b46e5edde7fb022",
+          "i": 57
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[35]",
+          "hash": "5745c18e73604a42",
+          "i": 58
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[36]",
+          "hash": "043ce19017d687a0",
+          "i": 59
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[37]",
+          "hash": "6c9c4ea2479fce42",
+          "i": 60
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[38]",
+          "hash": "af3a2190658dc022",
+          "i": 61
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[39]",
+          "hash": "b6bba3ba97ba3602",
+          "i": 62
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[40]",
+          "hash": "41a3fb1df182b820",
+          "i": 63
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[41]",
+          "hash": "5c2fe4993b3cb202",
+          "i": 64
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[42]",
+          "hash": "2300b8b2c587b022",
+          "i": 65
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[43]",
+          "hash": "e2d202ccb2d62a42",
+          "i": 66
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[44]",
+          "hash": "28e583955b3e89a0",
+          "i": 67
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[45]",
+          "hash": "75b581637891ae42",
+          "i": 68
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[46]",
+          "hash": "50dda6bd0b8969e0",
+          "i": 69
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[47]",
+          "hash": "6b8e5538b1d72a42",
+          "i": 70
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[48]",
+          "hash": "2a91666d657bdaa0",
+          "i": 71
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[49]",
+          "hash": "8e1356bc41d0ae42",
+          "i": 72
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[50]",
+          "hash": "e3b5b4eb607bd022",
+          "i": 73
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[51]",
+          "hash": "4a725f07909f7602",
+          "i": 74
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[52]",
+          "hash": "1e7202e5303f4b20",
+          "i": 75
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[53]",
+          "hash": "436ae8d05567f202",
+          "i": 76
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "rng",
+          "hash": "736e378f5d8dc022",
+          "i": 77
+        }
+      ]
+    },
+    {
+      "after_ticks": 1000,
+      "changed": 78,
+      "distinct": 78,
+      "fields": 78,
+      "pass": true,
+      "rows": [
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "tick",
+          "hash": "930cc0f2dd0ae0bb",
+          "i": 0
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "theta.rev",
+          "hash": "df17c0c713a4a1bb",
+          "i": 1
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "theta.frac",
+          "hash": "641b6e2d5a2b8b56",
+          "i": 2
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "omega",
+          "hash": "bdaead9c0b929826",
+          "i": 3
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "p_m",
+          "hash": "bc9968163e446aae",
+          "i": 4
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "p_b",
+          "hash": "4893399787c4816a",
+          "i": 5
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "ecu.I_idle",
+          "hash": "ce3da4bb831599d7",
+          "i": 6
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "ecu.limiter_cutting",
+          "hash": "7b195b28d36c2df7",
+          "i": 7
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "ecu.fuel_cut",
+          "hash": "9408d29e6a937601",
+          "i": 8
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "dyno.mode",
+          "hash": "3b95c61c313f5c6f",
+          "i": 9
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "dyno.setpoint",
+          "hash": "a47348ef2726da47",
+          "i": 10
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "dyno.integrator",
+          "hash": "c9dec5327910c34b",
+          "i": 11
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "ignition",
+          "hash": "05507ac624146a41",
+          "i": 12
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "ecu.engine_on",
+          "hash": "7d1ff2dc8fc570ff",
+          "i": 13
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "dyno.ramp",
+          "hash": "be386c1db08da54b",
+          "i": 14
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "pedals.key_raw",
+          "hash": "c3d20769a5361835",
+          "i": 15
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "pedals.key_down",
+          "hash": "8c5754cc4c5e0df3",
+          "i": 16
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "pedals.ramp",
+          "hash": "1dc932d1c0a19d47",
+          "i": 17
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "pedals.deferred_release",
+          "hash": "23695d9fe5db0a9d",
+          "i": 18
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "pedals.analog_applied",
+          "hash": "5e0a41af3cb60369",
+          "i": 19
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "pedals.analog_carry",
+          "hash": "a12a84e2112de169",
+          "i": 20
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "pedals.analog_latched",
+          "hash": "13340a8d10b23b1b",
+          "i": 21
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "pedals.key_latched",
+          "hash": "80fe7b897ab67365",
+          "i": 22
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[0]",
+          "hash": "c9d1a43d7ebf5331",
+          "i": 23
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[1]",
+          "hash": "3efe22f0fe763713",
+          "i": 24
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[2]",
+          "hash": "46ba4bc0b4f413f1",
+          "i": 25
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[3]",
+          "hash": "6547b5a71106bb13",
+          "i": 26
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[4]",
+          "hash": "ab057719ad5e4431",
+          "i": 27
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[5]",
+          "hash": "f5872b27dab73713",
+          "i": 28
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[6]",
+          "hash": "301c7559da21c533",
+          "i": 29
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[7]",
+          "hash": "441ddf9d673dcf53",
+          "i": 30
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[8]",
+          "hash": "6d31f0e347f3d573",
+          "i": 31
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[9]",
+          "hash": "34deb4ad721c5793",
+          "i": 32
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[10]",
+          "hash": "a7a4698662ccd671",
+          "i": 33
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[11]",
+          "hash": "9a7fb4d06528db93",
+          "i": 34
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[12]",
+          "hash": "2ca779b37e35e573",
+          "i": 35
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[13]",
+          "hash": "8a5414faaf0e7353",
+          "i": 36
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[14]",
+          "hash": "e7ffe7407c22a6f1",
+          "i": 37
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[15]",
+          "hash": "56ba11fd4e706551",
+          "i": 38
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[16]",
+          "hash": "3f616b776b8c0933",
+          "i": 39
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[17]",
+          "hash": "7cc2ba7f16dda713",
+          "i": 40
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[18]",
+          "hash": "5cfce1b8bcf048f3",
+          "i": 41
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[19]",
+          "hash": "21eb7a70ba8b6ed3",
+          "i": 42
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[20]",
+          "hash": "2dd50991c68698b3",
+          "i": 43
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[21]",
+          "hash": "2146ac8b98eb0e11",
+          "i": 44
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[22]",
+          "hash": "3fd298a6844794b3",
+          "i": 45
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[23]",
+          "hash": "5a8202df7d7f5ed3",
+          "i": 46
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[24]",
+          "hash": "57c2a469f05924f3",
+          "i": 47
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[25]",
+          "hash": "c81ca96e4e976f91",
+          "i": 48
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[26]",
+          "hash": "cb390616bb1628f3",
+          "i": 49
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[27]",
+          "hash": "c51a05fcd4836ed3",
+          "i": 50
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[28]",
+          "hash": "d2fca7c6ed4cb8b3",
+          "i": 51
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[29]",
+          "hash": "4484bd1fc36b5011",
+          "i": 52
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[30]",
+          "hash": "a8165770d911b4b3",
+          "i": 53
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[31]",
+          "hash": "f5d761e69b74d8d1",
+          "i": 54
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[32]",
+          "hash": "99698b79d26bb8b3",
+          "i": 55
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[33]",
+          "hash": "3206cee1f2519693",
+          "i": 56
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[34]",
+          "hash": "73000550b0f07873",
+          "i": 57
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[35]",
+          "hash": "470129b01c0fde53",
+          "i": 58
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[36]",
+          "hash": "9924f52a7f74ef71",
+          "i": 59
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[37]",
+          "hash": "31aa9c9c47d05a53",
+          "i": 60
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[38]",
+          "hash": "ef0cc9ae29e26873",
+          "i": 61
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[39]",
+          "hash": "e78b4783f7b5f293",
+          "i": 62
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[40]",
+          "hash": "56fe98fa553378b3",
+          "i": 63
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[41]",
+          "hash": "6be62b4f56337ad3",
+          "i": 64
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[42]",
+          "hash": "32b6ff68e07e78f3",
+          "i": 65
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[43]",
+          "hash": "f2884982cdccf313",
+          "i": 66
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[44]",
+          "hash": "389bca4b76355271",
+          "i": 67
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[45]",
+          "hash": "856bc81993887713",
+          "i": 68
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[46]",
+          "hash": "6093ed73268032b1",
+          "i": 69
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[47]",
+          "hash": "7b449beecccdf313",
+          "i": 70
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[48]",
+          "hash": "3a47ad238072a371",
+          "i": 71
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[49]",
+          "hash": "9dc99d725cc77713",
+          "i": 72
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[50]",
+          "hash": "f36bfba17b7298f3",
+          "i": 73
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[51]",
+          "hash": "5a28a5bdab963ed3",
+          "i": 74
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[52]",
+          "hash": "7b779c12c609e8b3",
+          "i": 75
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[53]",
+          "hash": "a3ce089f1bb51693",
+          "i": 76
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "rng",
+          "hash": "73cab9e0138f4873",
+          "i": 77
+        }
+      ]
+    },
+    {
+      "after_ticks": 3000,
+      "changed": 78,
+      "distinct": 78,
+      "fields": 78,
+      "pass": true,
+      "rows": [
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "tick",
+          "hash": "2b0c7c6cb1b87bc8",
+          "i": 0
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "theta.rev",
+          "hash": "618a3a9bf2b982e2",
+          "i": 1
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "theta.frac",
+          "hash": "606a8f6cae28dda3",
+          "i": 2
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "omega",
+          "hash": "87d94ed93e7267de",
+          "i": 3
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "p_m",
+          "hash": "8d97eda2c822191e",
+          "i": 4
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "p_b",
+          "hash": "5f399a0887b98639",
+          "i": 5
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "ecu.I_idle",
+          "hash": "225f707cd7a499e4",
+          "i": 6
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "ecu.limiter_cutting",
+          "hash": "5cc07aa9d8fc92ec",
+          "i": 7
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "ecu.fuel_cut",
+          "hash": "f83efb55559c3e72",
+          "i": 8
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "dyno.mode",
+          "hash": "4098ba51352622b8",
+          "i": 9
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "dyno.setpoint",
+          "hash": "85dc05f3a099d2c8",
+          "i": 10
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "dyno.integrator",
+          "hash": "20c8df1625963c88",
+          "i": 11
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "ignition",
+          "hash": "b20aaa0fee27ffbe",
+          "i": 12
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "ecu.engine_on",
+          "hash": "68922fc4ca021d20",
+          "i": 13
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "dyno.ramp",
+          "hash": "a92d22caba095414",
+          "i": 14
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "pedals.key_raw",
+          "hash": "d6730350cfda8996",
+          "i": 15
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "pedals.key_down",
+          "hash": "af35367450ea1ba8",
+          "i": 16
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "pedals.ramp",
+          "hash": "d49bddb4c82a39e4",
+          "i": 17
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "pedals.deferred_release",
+          "hash": "2af636475f17c86e",
+          "i": 18
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "pedals.analog_applied",
+          "hash": "2a798703434f812a",
+          "i": 19
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "pedals.analog_carry",
+          "hash": "4769caa1f7b7844a",
+          "i": 20
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "pedals.analog_latched",
+          "hash": "74108133f576d8f0",
+          "i": 21
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "pedals.key_latched",
+          "hash": "d0ddd4d5d07345a6",
+          "i": 22
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[0]",
+          "hash": "58ecefbb7426eed8",
+          "i": 23
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[1]",
+          "hash": "85739a82e492daf8",
+          "i": 24
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[2]",
+          "hash": "5b81b016698afe58",
+          "i": 25
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[3]",
+          "hash": "6e6af32530a84af8",
+          "i": 26
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[4]",
+          "hash": "bc8d3554fbef2dd8",
+          "i": 27
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[5]",
+          "hash": "c4ebb9b91be1baf8",
+          "i": 28
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[6]",
+          "hash": "d8df716e4a4b7d58",
+          "i": 29
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[7]",
+          "hash": "84af6cca11f3ea66",
+          "i": 30
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[8]",
+          "hash": "68297037d88526c6",
+          "i": 31
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[9]",
+          "hash": "1d1b351aba6cb6b8",
+          "i": 32
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[10]",
+          "hash": "7e5a7573c0b76918",
+          "i": 33
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[11]",
+          "hash": "a8f2ad0b97cd7126",
+          "i": 34
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[12]",
+          "hash": "f2f41d22dff4c558",
+          "i": 35
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[13]",
+          "hash": "348a3333bab8c226",
+          "i": 36
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[14]",
+          "hash": "851a51360e3f1998",
+          "i": 37
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[15]",
+          "hash": "337b1170f8667638",
+          "i": 38
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[16]",
+          "hash": "5b609aab13de8998",
+          "i": 39
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[17]",
+          "hash": "ecdfaefaa88875b8",
+          "i": 40
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[18]",
+          "hash": "58e1ba150621f998",
+          "i": 41
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[19]",
+          "hash": "5036b25cdfe04f26",
+          "i": 42
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[20]",
+          "hash": "3bfc693d841315d8",
+          "i": 43
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[21]",
+          "hash": "78be44761c8c55b8",
+          "i": 44
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[22]",
+          "hash": "c642a8da0b15c658",
+          "i": 45
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[23]",
+          "hash": "5322c53f7978b126",
+          "i": 46
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[24]",
+          "hash": "5a6da0a15f679746",
+          "i": 47
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[25]",
+          "hash": "5c874687cd20f9f8",
+          "i": 48
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[26]",
+          "hash": "a8fecb4ab4e15a98",
+          "i": 49
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[27]",
+          "hash": "d46a5c3f650ee966",
+          "i": 50
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[28]",
+          "hash": "eaf20a5f9bfc7e58",
+          "i": 51
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[29]",
+          "hash": "ede171d30044f9f8",
+          "i": 52
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[30]",
+          "hash": "cad8ee39818a4dd8",
+          "i": 53
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[31]",
+          "hash": "1d8024002d5269f8",
+          "i": 54
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[32]",
+          "hash": "b0d8928aeba83d58",
+          "i": 55
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[33]",
+          "hash": "95762bc6fb83d9f8",
+          "i": 56
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[34]",
+          "hash": "6049e6c4954e4cd8",
+          "i": 57
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[35]",
+          "hash": "aa4c9622ad6d2766",
+          "i": 58
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[36]",
+          "hash": "f8f8dc3ffc85a898",
+          "i": 59
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[37]",
+          "hash": "4a0ec715ec5fd9f8",
+          "i": 60
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[38]",
+          "hash": "c4e42a353ada3898",
+          "i": 61
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[39]",
+          "hash": "80b8b21f1da54866",
+          "i": 62
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[40]",
+          "hash": "bc901434348fbc58",
+          "i": 63
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[41]",
+          "hash": "7f20bb276983d9f8",
+          "i": 64
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[42]",
+          "hash": "66315e3cd2064bd8",
+          "i": 65
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[43]",
+          "hash": "c20948025f7da766",
+          "i": 66
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[44]",
+          "hash": "307823c1f3d1e798",
+          "i": 67
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[45]",
+          "hash": "200fdbec7e5fd9f8",
+          "i": 68
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[46]",
+          "hash": "e8db038d41967798",
+          "i": 69
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[47]",
+          "hash": "0cd0e86bc43269f8",
+          "i": 70
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[48]",
+          "hash": "8a73af9fa9b70798",
+          "i": 71
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[49]",
+          "hash": "3061b33db0e0f9f8",
+          "i": 72
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[50]",
+          "hash": "fb3c6d7c2c7064c6",
+          "i": 73
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[51]",
+          "hash": "2f6fa6cbe2fc90a6",
+          "i": 74
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[52]",
+          "hash": "638fb3238873b3d8",
+          "i": 75
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "events.next[53]",
+          "hash": "fabeb89bf80e9638",
+          "i": 76
+        },
+        {
+          "changed": true,
+          "distinct": true,
+          "field": "rng",
+          "hash": "2ac2075b00346458",
+          "i": 77
+        }
+      ]
+    }
+  ],
+  "pass": true
+}

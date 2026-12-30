@@ -1,0 +1,72 @@
+[
+  {
+    "case": "V-09",
+    "sub": "B",
+    "expected": "IN-TAP-HOLD ladder 1/0.5/0.25 ms: e1 > e2 (floor rule) for RPM, theta, p_m, p_b; event order identical; thresholds: RPM <= 0.5 % of peak, theta(end) <= 0.2 % of travel, torque terms <= 2 % of peak |net|, p_m and p_b <= 1 kPa, event time error x omega <= 0.1 deg",
+    "observed": "ticks 10000/20000/40000, n_sub 8/8/8, non-finite 0; rpm: e1 155.1, e2 69.74, q 1.15, ok (peak 8001.8 rpm); theta_deg: e1 319, e2 249.4, q 0.36, ok (travel 175161.1 deg); theta(end) diffs 317.6/248.2 deg; p_m_Pa: e1 644.9, e2 673.4, q -0.06, not monotonic; p_b_Pa: e1 2.301, e2 1.681, q 0.45, ok; torque worst diff 271.6 N m vs 2 % of peak |net| 4.32 (T_ind_Nm q -0, T_fric_Nm q 1.15, T_pump_Nm q -0.06, T_load_Nm q NaN, T_start_Nm q NaN); events 13131/13155/13134 (compared 13131), order identical True, time error x omega 321.6/252.2 deg (worst e1 at dt-tick 7510); turbo shaft speed: not logged (illustrative, not gated)",
+    "tolerance": "as stated [INT]",
+    "result": "FAIL",
+    "evidence": "out/V09B_dt*",
+    "note": ""
+  },
+  {
+    "case": "V-09",
+    "sub": "B (diagnostic)",
+    "expected": "informative: the same errors over ticks before the rev limiter first engages in any ladder run",
+    "observed": "limiter first active at coarse tick 2894; rpm: e1 0.1641, e2 0.1386, q 0.24, ok; p_m_Pa: e1 33.27, e2 22.79, q 0.55, ok; p_b_Pa: e1 0.3796, e2 1.279, q -1.75, not monotonic; theta_deg: e1 0.2664, e2 0.3004, q -0.17, not monotonic",
+    "tolerance": "-",
+    "result": "INFO",
+    "evidence": "out/V09B_dt*",
+    "note": ""
+  },
+  {
+    "case": "V-09",
+    "sub": "C1",
+    "expected": "WOT, dyno constant_speed 4400 rpm, 5 s at 1/0.5/0.25 ms: attribution rules; |RPM - set| <= 20 from 3.0 to 5.0 s at each dt; window thresholds (B table) and e1 > e2 (floor rule) for RPM, theta, p_m, p_b",
+    "observed": "dt 1 ms: ticks 5000, n_sub 8, overshoot 73.8 rpm, hold ticks off > 20 rpm 0, max p_m - p_b in hold -781.7 Pa (info); dt 0.5 ms: ticks 10000, n_sub 8, overshoot 72.6 rpm, hold ticks off > 20 rpm 0, max p_m - p_b in hold -781.7 Pa (info); dt 0.25 ms: ticks 20000, n_sub 8, overshoot 72.1 rpm, hold ticks off > 20 rpm 0, max p_m - p_b in hold -781.7 Pa (info); non-finite 0; plenum oscillations: scheme 0, PI 0; I outside [0, 600] 0; window: rpm: e1 1.367E-05, e2 6.846E-06, q 1, ok; theta_deg: e1 0.005413, e2 0.001591, q 1.77, ok; theta(end) diff 0.005413 deg (0.2 % travel 257.08); p_m_Pa: e1 0.0001073, e2 3.76E-05, q 1.51, ok; p_b_Pa: e1 0.0001099, e2 3.88E-05, q 1.5, ok; torque worst 0.0001847 N m vs 4.55",
+    "tolerance": "as stated [INT]",
+    "result": "PASS",
+    "evidence": "out/V09C1_dt*",
+    "note": ""
+  },
+  {
+    "case": "V-09",
+    "sub": "C2",
+    "expected": "WOT, dyno constant_speed 6800 rpm, 5 s at 1/0.5/0.25 ms: attribution rules; |RPM - set| <= 20 from 3.0 to 5.0 s at each dt; window thresholds (B table) and e1 > e2 (floor rule) for RPM, theta, p_m, p_b",
+    "observed": "dt 1 ms: ticks 5000, n_sub 8, overshoot 66.1 rpm, hold ticks off > 20 rpm 0, max p_m - p_b in hold -1023.9 Pa (info); dt 0.5 ms: ticks 10000, n_sub 8, overshoot 65 rpm, hold ticks off > 20 rpm 0, max p_m - p_b in hold -1023.9 Pa (info); dt 0.25 ms: ticks 20000, n_sub 8, overshoot 64.5 rpm, hold ticks off > 20 rpm 0, max p_m - p_b in hold -1023.9 Pa (info); non-finite 0; plenum oscillations: scheme 0, PI 0; I outside [0, 600] 0; window: rpm: e1 8.847E-06, e2 4.428E-06, q 1, ok; theta_deg: e1 0.002946, e2 0.0004488, q 2.71, ok; theta(end) diff 0.002946 deg (0.2 % travel 388.31); p_m_Pa: e1 4.001E-06, e2 1.884E-06, q 1.09, ok; p_b_Pa: e1 4.564E-06, e2 1.63E-06, q 1.49, ok; torque worst 0.0001189 N m vs 4.55",
+    "tolerance": "as stated [INT]",
+    "result": "PASS",
+    "evidence": "out/V09C2_dt*",
+    "note": ""
+  },
+  {
+    "case": "V-09",
+    "sub": "C3",
+    "expected": "WOT, dyno constant_speed 8000 rpm, --no-limiter, 5 s at 1/0.5/0.25 ms: attribution rules; |RPM - set| <= 20 from 3.0 to 5.0 s at each dt; window thresholds (B table) and e1 > e2 (floor rule) for RPM, theta, p_m, p_b",
+    "observed": "dt 1 ms: ticks 5000, n_sub 8, overshoot 55.7 rpm, hold ticks off > 20 rpm 0, max p_m - p_b in hold -1071.2 Pa (info); dt 0.5 ms: ticks 10000, n_sub 8, overshoot 54.8 rpm, hold ticks off > 20 rpm 0, max p_m - p_b in hold -1071.2 Pa (info); dt 0.25 ms: ticks 20000, n_sub 8, overshoot 54.4 rpm, hold ticks off > 20 rpm 0, max p_m - p_b in hold -1071.2 Pa (info); non-finite 0; plenum oscillations: scheme 0, PI 0; I outside [0, 600] 0; window: rpm: e1 7.847E-06, e2 3.928E-06, q 1, ok; theta_deg: e1 0.007532, e2 7.539E-05, q 6.64, ok; theta(end) diff 0.007532 deg (0.2 % travel 451.32); p_m_Pa: e1 3.404E-06, e2 2.177E-06, q 0.65, ok; p_b_Pa: e1 4.564E-06, e2 1.63E-06, q 1.49, ok; torque worst 0.0001059 N m vs 4.55",
+    "tolerance": "as stated [INT]",
+    "result": "PASS",
+    "evidence": "out/V09C3_dt*",
+    "note": ""
+  },
+  {
+    "case": "V-09",
+    "sub": "C4",
+    "expected": "|T_load(k_s) - (T_load(k_s-1) - Kp dw_set)| <= 15 N m and T_load(k_s) > 0; |RPM - 4,500| <= 20 from 6.0 s through 7.0 s",
+    "observed": "first 5,000 ticks H equal to C1 at dt: True; T_load(k_s-1) 392.022, T_load(k_s) 165.827, expected 165.827, error 0 N m; ticks off > 20 rpm in [6, 7) s 0; settled (stays within 20 rpm) from t = 5.01 s (0.01 s after k_s); past-setpoint excursion 15.48 rpm (reported, not gated); non-finite 0",
+    "tolerance": "15 N m; 20 rpm [INT]",
+    "result": "PASS",
+    "evidence": "out/V09C4",
+    "note": ""
+  },
+  {
+    "case": "V-09",
+    "sub": "fastest dynamics",
+    "expected": "dt <= 1/10 of the fastest declared time constant, unless the H1 scheme is A- or L-stable for that mode (then C is the gate); BLOCKED if none declared",
+    "observed": "declared fastest (engineering rev 7 §5.1, regularised WOT): tau = 0.139 ms (|lambda| <= 7.33e3 1/s); dt = 1 ms, substep h = dt/8 = 0.125 ms; 1/10 tau = 0.0139 ms. The ADR-001 §5.1 scheme is classical RK4 substeps (not A- or L-stable; stable for |lambda| h <= 2.785, here <= 0.916)",
+    "tolerance": "as stated",
+    "result": "FAIL",
+    "evidence": "engineering/ENG-001_engine_spec.md §5.1; ADR-001 §5.1",
+    "note": "Literal reading: neither dt nor h meets tau/10 and RK4 is not A/L-stable, so the exception does not apply. The rule predates the substep scheme; whether \"dt\" means h and whether |lambda| h within the RK4 stability interval should make C the gate is a case question for the lead (draft 2.11)."
+  }
+]

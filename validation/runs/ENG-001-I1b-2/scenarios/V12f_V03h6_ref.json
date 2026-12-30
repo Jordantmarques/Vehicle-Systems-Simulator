@@ -1,0 +1,28 @@
+{
+  "initial_state": "prescribed",
+  "package": "C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/build/vr1b4-src/core/tests/packages/prescribed",
+  "dt": 0.001,
+  "inputs": [
+    {
+      "channel": "in.key_w",
+      "tick": 500,
+      "value": 1
+    },
+    {
+      "channel": "release_all",
+      "tick": 1500,
+      "value": 1.0
+    },
+    {
+      "channel": "in.key_w",
+      "tick": 1500,
+      "value": 0
+    },
+    {
+      "channel": "in.key_w",
+      "tick": 3200,
+      "value": 1
+    }
+  ],
+  "ticks": 4000
+}

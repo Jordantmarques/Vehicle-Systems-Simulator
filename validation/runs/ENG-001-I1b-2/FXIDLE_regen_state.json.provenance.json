@@ -1,0 +1,40 @@
+{
+  "format": "vss.state_provenance",
+  "generated_by": {
+    "command_line": "vss_cli run --scenario C:\\Users\\jorda\\OneDrive\\Documentos\\Claude Projects\\Vehicle Systems Simulator\\validation\\runs\\ENG-001-I1b-2\\scenarios\\FXIDLE_regen.json --out C:\\Users\\jorda\\OneDrive\\Documentos\\Claude Projects\\Vehicle Systems Simulator\\validation\\runs\\ENG-001-I1b-2\\out\\FXIDLE_regen --hash-every 1 --save-state C:\\Users\\jorda\\OneDrive\\Documentos\\Claude Projects\\Vehicle Systems Simulator\\validation\\runs\\ENG-001-I1b-2\\FXIDLE_regen_state.json --state-id idle_warm",
+    "core_build_id": "vss_core 0.2.0 (MSVC 194435230, Release, test_components=ON, hash_layouts 1,2)",
+    "core_version": "0.2.0",
+    "dt": 0.001,
+    "final_hash": "46a4a95b7d1423b9",
+    "final_theta": {
+      "deg": 123389.6478713971,
+      "frac": 4.706243176873826,
+      "rev": 342
+    },
+    "initial_state_hash": "2ef4b346131a236a",
+    "initial_state_id": "engine_off",
+    "n_sub": 8,
+    "package_hash_at_generation": "22d0ed44b27b042d1425125054014deb890f19582034a213206fd3b445a95afa",
+    "package_id": "bnr34_vspec2_2000",
+    "scenario": "FXIDLE_regen.json",
+    "ticks": 21500
+  },
+  "hash_layout": 2,
+  "normalisation": "tick := 0, theta.rev := theta.rev mod 2 (crank and cam phase kept)",
+  "state": "FXIDLE_regen_state.json",
+  "state_hash": "9268fe98687d0a43",
+  "state_id": "idle_warm",
+  "steady_criterion": "validation_engineer's: 5 rpm and 0.1 kPa (ADR-001 §3, C2.15 §7 B5); reported, not judged here",
+  "steady_last_1s": {
+    "p_b_end_Pa": 101411.6499729938,
+    "p_m_end_Pa": 26129.13015602243,
+    "p_m_max_Pa": 26129.130156058163,
+    "p_m_min_Pa": 26129.13015602243,
+    "p_m_range_Pa": 3.5732227843254805e-08,
+    "rpm_end": 949.9999999959309,
+    "rpm_max": 949.9999999959309,
+    "rpm_min": 949.9999999919141,
+    "rpm_range": 4.0167833503801376e-09,
+    "window_ticks": 1000
+  }
+}

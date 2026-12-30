@@ -1,0 +1,5 @@
+no_speed_source exit 2: vss_cli: package refused:   no component provides crank.speed_source: core.crank needs exactly one speed source for engine.omega
+two_speed_sources exit 2: vss_cli: package refused:   signal 'engine.omega' has two writers: 'component engine (ice.prescribed_speed@0)' and 'component engine2 (ice.prescribed_speed@0)'   more than one component provides crank.speed_source: 'engine' (ice.prescribed_speed@0), 'engine2' (ice.prescribed_speed@0); exactly one is allowed
+declared_mismatch exit 2: vss_cli: package refused:   package declares capability crank.speed_source, but none of its component types provides it (components: pedals (controls.pedals@1))   no component provides crank.speed_source: core.crank needs exactly one speed source for engine.omega
+fault_writer exit 2: vss_cli: package refused:   signal 'sim.fault' has two writers: 'core.sched' and 'component faulty (test.fault_writer@0)'
+dyno_without_mv exit 2: vss_cli: package refused:   component(s) 'dyno' (dyno.absorber@1) need an ice.mean_value component, which the package does not have (contract C2.22)

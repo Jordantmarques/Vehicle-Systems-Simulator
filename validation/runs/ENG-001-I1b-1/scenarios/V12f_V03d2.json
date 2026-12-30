@@ -1,0 +1,23 @@
+{
+  "ticks": 4000,
+  "initial_state": "prescribed",
+  "dt": 0.001,
+  "inputs": [
+    {
+      "value": 1,
+      "tick": 500,
+      "channel": "in.key_w"
+    },
+    {
+      "value": 1.0,
+      "tick": 1500,
+      "channel": "device_disconnected"
+    },
+    {
+      "value": 1.0,
+      "tick": 1500,
+      "channel": "release_all"
+    }
+  ],
+  "package": "C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/build/vr1b3-src/core/tests/packages/prescribed"
+}

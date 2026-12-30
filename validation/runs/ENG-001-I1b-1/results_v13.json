@@ -1,0 +1,62 @@
+[
+  {
+    "case": "V-13",
+    "sub": "pre",
+    "expected": "FX-IDLE precondition: dyno mode none and T_load 0 on the first trace row",
+    "observed": "dyno_mode 0, T_load 0",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/V13_a_B",
+    "note": ""
+  },
+  {
+    "case": "V-13",
+    "sub": "a",
+    "expected": "setpoint-then-mode == mode-only in H every tick, T_load 0; control mode-then-setpoint differs from k_e+1, T_load>0",
+    "observed": "A==B H: True; nonzero T_load A 0, B 0; C: ticks with H equal to B after k_e 0, ticks T_load<=0 0",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/V13_a_*",
+    "note": ""
+  },
+  {
+    "case": "V-13",
+    "sub": "b",
+    "expected": "constant_speed re-entry: T_load(k_e)==0; T_load(k_e+1)=clamp(Kp*dw) within 1e-9; |RPM-RPM(k_e-1)|<=20 over [k_e+1 s, k_e+3 s]",
+    "observed": "T_load(k_e) 0; T_load(k_e+1) 19.2813831789315 vs 19.2813831789315; holding torque before switch 178.420519299781; ticks outside 20 rpm 0",
+    "tolerance": "exact; 1e-9 N m; 20 rpm",
+    "result": "PASS",
+    "evidence": "out/V13_b",
+    "note": ""
+  },
+  {
+    "case": "V-13",
+    "sub": "c",
+    "expected": "fan with no setpoint: T_load(k)*w_ref^2/w(k-1)^2 = 392 N m within 1e-9 relative, every tick from k_e (ZOH)",
+    "observed": "max relative deviation 3.33066907387547E-16 (informative, d2.8 form with w(k): 0.013945521373139)",
+    "tolerance": "1e-9 rel",
+    "result": "PASS",
+    "evidence": "out/V13_c",
+    "note": ""
+  },
+  {
+    "case": "V-13",
+    "sub": "d",
+    "expected": "constant_torque: T_load 0 before setpoint; then 40*r(k), r = min(1,(k-k_e+1) dt/0.2), within 40 dt/0.2 + 1e-9 N m; re-entry restarts ramp (<= 40 dt/0.2 at k_r) and reaches 40 by k_r+N(0.2 s)",
+    "observed": "nonzero before setpoint 0; ramp ticks off by > one tick 0; T_load(k_r) 0.2; T_load(k_r+200) 40; max deviation from convention k-k_e+1: 3.5527136788005E-14, from k-k_e: 0.200000000000031",
+    "tolerance": "one tick + 1e-9 N m; 1e-9",
+    "result": "PASS",
+    "evidence": "out/V13_d",
+    "note": ""
+  },
+  {
+    "case": "V-13",
+    "sub": "e",
+    "expected": "repeat of the current dyno_mode is a no-op: H identical every tick to the run without it",
+    "observed": "constant_speed repeat identical True; constant_torque mid-ramp repeat identical True",
+    "tolerance": "exact",
+    "result": "PASS",
+    "evidence": "out/V13_e_*",
+    "note": ""
+  }
+]

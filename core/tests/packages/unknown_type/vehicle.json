@@ -7,10 +7,10 @@
   "description": "Kinematics and events from the BNR34 parameter file; speed from ice.prescribed_speed@0 with the contract C2.7 test constants. No air path, no torque model, no dyno.",
   "units": "SI",
   "parameters": "../../../../data/BNR34.engine.params.json",
-  "capabilities": ["test.prescribed_speed", "ice.cylinders:6", "ice.cycle:four_stroke"],
+  "capabilities": ["crank.speed_source", "test.prescribed_speed", "ice.cylinders:6", "ice.cycle:four_stroke"],
   "components": [
     { "id": "pedals", "type": "controls.pedals@1" },
-    { "id": "engine", "type": "ice.mean_value@1" }
+    { "id": "engine", "type": "ice.turbine@1" }
   ],
   "initial_states": {
     "prescribed": "../prescribed/states/prescribed.json",

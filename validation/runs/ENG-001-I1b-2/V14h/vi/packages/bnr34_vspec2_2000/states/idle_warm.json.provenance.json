@@ -1,0 +1,42 @@
+{
+  "format": "vss.state_provenance",
+  "generated_by": {
+    "command_line": "vss_cli run --scenario packages/bnr34_vspec2_2000/scenarios/idle_warm.json --out build/i1b/idle_warm_gen --save-state packages/bnr34_vspec2_2000/states/idle_warm.json --state-id idle_warm --state-description idle_warm (engineering rev 7, 4.6): engine_off, ignition start 0-1.5 s, then run, pedals released, no dyno load, 21.5 s (scenarios/idle_warm.json). Provenance and steady check: idle_warm.json.provenance.json.",
+    "core_build_id": "vss_core 0.2.0 (MSVC 194435230, Release, test_components=ON, hash_layouts 1,2)",
+    "core_version": "0.2.0",
+    "dt": 0.001,
+    "final_hash": "46a4a95b7d1423b9",
+    "final_theta": {
+      "deg": 123389.6478713971,
+      "frac": 4.706243176873826,
+      "rev": 342
+    },
+    "initial_state_hash": "2ef4b346131a236a",
+    "initial_state_id": "engine_off",
+    "inputs": "ignition start (1) at t = 0 s, then a fixed, time-scheduled switch to run (2) at t = 1.5 s (tick 1,500), from scenarios/idle_warm.json; the switch does not depend on engine speed. Accelerator 0, no dyno load, throughout.",
+    "n_sub": 8,
+    "package_hash_at_generation": "e7cefb4bd525ee13578d8982b197d8e330798358c7fcdea9878b7b71cfcc024f",
+    "package_id": "bnr34_vspec2_2000",
+    "scenario": "idle_warm.json",
+    "ticks": 21500
+  },
+  "hash_layout": 2,
+  "normalisation": "tick := 0, theta.rev := theta.rev mod 2 (crank and cam phase kept)",
+  "note": "FX-IDLE (R11b): the 'inputs' entry was added to this provenance after generation (freeze 4); the generating run, its hashes and the state file are unchanged from freeze 3.",
+  "state": "idle_warm.json",
+  "state_hash": "9268fe98687d0a43",
+  "state_id": "idle_warm",
+  "steady_criterion": "validation_engineer's: 5 rpm and 0.1 kPa (ADR-001 §3, C2.15 §7 B5); reported, not judged here",
+  "steady_last_1s": {
+    "p_b_end_Pa": 101411.6499729938,
+    "p_m_end_Pa": 26129.13015602243,
+    "p_m_max_Pa": 26129.130156058163,
+    "p_m_min_Pa": 26129.13015602243,
+    "p_m_range_Pa": 3.5732227843254805e-08,
+    "rpm_end": 949.9999999959309,
+    "rpm_max": 949.9999999959309,
+    "rpm_min": 949.9999999919141,
+    "rpm_range": 4.0167833503801376e-09,
+    "window_ticks": 1000
+  }
+}

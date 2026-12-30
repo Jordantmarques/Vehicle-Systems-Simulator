@@ -1,0 +1,40 @@
+{
+  "format": "vss.state_provenance",
+  "generated_by": {
+    "command_line": "vss_cli run --scenario C:\\Users\\jorda\\OneDrive\\Documentos\\Claude Projects\\Vehicle Systems Simulator\\validation\\runs\\ENG-001-I1b-1\\scenarios\\V09A_fix_dt1000us.json --out C:\\Users\\jorda\\OneDrive\\Documentos\\Claude Projects\\Vehicle Systems Simulator\\validation\\runs\\ENG-001-I1b-1\\out\\V09A_fix_dt1000us --hash-every 1 --save-state C:\\Users\\jorda\\OneDrive\\Documentos\\Claude Projects\\Vehicle Systems Simulator\\validation\\runs\\ENG-001-I1b-1\\V09A\\fx_smooth_dt1000us.json --state-id fx_smooth --state-description FX-SMOOTH (V-09 A) at dt 0.001 s: alpha 0.05, fan T_ref 381.25 N m, 10 s from FX-IDLE",
+    "core_build_id": "vss_core 0.2.0 (MSVC 194435230, Release, test_components=ON, hash_layouts 1,2)",
+    "core_version": "0.2.0",
+    "dt": 0.001,
+    "final_hash": "4c1ec593dab08c30",
+    "final_theta": {
+      "deg": 173814.2780564439,
+      "frac": 5.1361210013158045,
+      "rev": 482
+    },
+    "initial_state_hash": "9268fe98687d0a43",
+    "initial_state_id": "idle_warm",
+    "n_sub": 8,
+    "package_hash_at_generation": "22d0ed44b27b042d1425125054014deb890f19582034a213206fd3b445a95afa",
+    "package_id": "bnr34_vspec2_2000",
+    "scenario": "V09A_fix_dt1000us.json",
+    "ticks": 10000
+  },
+  "hash_layout": 2,
+  "normalisation": "tick := 0, theta.rev := theta.rev mod 2 (crank and cam phase kept)",
+  "state": "fx_smooth_dt1000us.json",
+  "state_hash": "08d4035b703e4322",
+  "state_id": "fx_smooth",
+  "steady_criterion": "validation_engineer's: 5 rpm and 0.1 kPa (ADR-001 §3, C2.15 §7 B5); reported, not judged here",
+  "steady_last_1s": {
+    "p_b_end_Pa": 119291.57310312023,
+    "p_m_end_Pa": 102303.3269987679,
+    "p_m_max_Pa": 102303.3269987679,
+    "p_m_min_Pa": 102269.13432796662,
+    "p_m_range_Pa": 34.19267080127611,
+    "rpm_end": 2991.26743698111,
+    "rpm_max": 2991.26743698111,
+    "rpm_min": 2990.597220849002,
+    "rpm_range": 0.6702161321081803,
+    "window_ticks": 1000
+  }
+}

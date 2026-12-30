@@ -1,0 +1,18 @@
+{
+  "ticks": 400,
+  "initial_state": "prescribed",
+  "dt": 0.001,
+  "inputs": [
+    {
+      "value": 0.5,
+      "tick": 100,
+      "channel": "in.accelerator_analog"
+    },
+    {
+      "value": 0.0,
+      "tick": 100,
+      "channel": "in.accelerator_analog"
+    }
+  ],
+  "package": "C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/build/vr1b3-src/core/tests/packages/prescribed"
+}

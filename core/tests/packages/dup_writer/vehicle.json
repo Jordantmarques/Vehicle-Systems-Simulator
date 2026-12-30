@@ -3,15 +3,15 @@
   "format_version": "0.2.0",
   "id": "test_dup_writer",
   "version": "0.1.0",
-  "display_name": "Test fixture FX-PRESCRIBED (I1a, test build only)",
-  "description": "Kinematics and events from the BNR34 parameter file; speed from ice.prescribed_speed@0 with the contract C2.7 test constants. No air path, no torque model, no dyno.",
+  "display_name": "Negative fixture: duplicate signal writer (test build only)",
+  "description": "Single-writer check (ADR-001 §4.1): two controls.pedals@1 components both write driver.accelerator and driver.ignition; the loader must refuse naming both writers. One speed source, so only the duplicate-writer errors apply (I1b: the two-speed-source case is fixture two_speed_sources).",
   "units": "SI",
   "parameters": "../../../../data/BNR34.engine.params.json",
-  "capabilities": ["test.prescribed_speed", "ice.cylinders:6", "ice.cycle:four_stroke"],
+  "capabilities": ["crank.speed_source", "test.prescribed_speed", "ice.cylinders:6", "ice.cycle:four_stroke"],
   "components": [
     { "id": "pedals", "type": "controls.pedals@1" },
-    { "id": "engine", "type": "ice.prescribed_speed@0" },
-    { "id": "engine_b", "type": "ice.prescribed_speed@0" }
+    { "id": "pedals_b", "type": "controls.pedals@1" },
+    { "id": "engine", "type": "ice.prescribed_speed@0" }
   ],
   "initial_states": {
     "prescribed": "../prescribed/states/prescribed.json",

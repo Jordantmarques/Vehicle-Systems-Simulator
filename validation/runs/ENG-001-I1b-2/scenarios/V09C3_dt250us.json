@@ -1,0 +1,23 @@
+{
+  "initial_state": "idle_warm",
+  "inputs": [
+    {
+      "t": 0.0,
+      "channel": "in.dyno_mode",
+      "value": 2
+    },
+    {
+      "t": 0.0,
+      "channel": "in.dyno_setpoint",
+      "value": 8000
+    },
+    {
+      "t": 0.0,
+      "channel": "in.accelerator_analog",
+      "value": 1.0
+    }
+  ],
+  "package": "C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/build/vr1b4-src/packages/bnr34_vspec2_2000",
+  "dt": 0.00025,
+  "duration_s": 5
+}

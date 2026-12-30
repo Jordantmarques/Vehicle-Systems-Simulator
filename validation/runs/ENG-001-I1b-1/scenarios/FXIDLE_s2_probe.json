@@ -1,0 +1,13 @@
+{
+  "initial_state": "engine_off",
+  "dt": 0.001,
+  "package": "C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/build/vr1b3-src/packages/bnr34_vspec2_2000",
+  "duration_s": 2.0,
+  "inputs": [
+    {
+      "t": 0.0,
+      "channel": "in.ignition",
+      "value": 1
+    }
+  ]
+}

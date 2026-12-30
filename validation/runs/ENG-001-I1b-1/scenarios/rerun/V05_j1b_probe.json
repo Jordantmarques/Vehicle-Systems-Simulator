@@ -1,0 +1,29 @@
+{
+  "dt": 0.001,
+  "initial_state": "idle_warm",
+  "ops": [
+    {
+      "op": "pause"
+    },
+    {
+      "repeat": 1,
+      "log": "each",
+      "deg": 5,
+      "op": "step_angle"
+    },
+    {
+      "op": "resume"
+    },
+    {
+      "channel": "in.ignition",
+      "tick": "next",
+      "value": 0,
+      "op": "submit"
+    },
+    {
+      "op": "advance",
+      "ticks": 10000
+    }
+  ],
+  "package": "C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/build/vr1b3-src/packages/bnr34_vspec2_2000"
+}

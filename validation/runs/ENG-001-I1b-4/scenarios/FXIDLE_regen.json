@@ -1,0 +1,20 @@
+{
+  "description": "Generates states/idle_warm.json (engineering rev 7 §4.6, contract C2.15 §7 B5): engine_off, ignition start at t = 0, run at t = 1.5 s, pedals released, no dyno load; 21.5 s. Command: vss_cli run --scenario packages/bnr34_vspec2_2000/scenarios/idle_warm.json --out <dir> --save-state packages/bnr34_vspec2_2000/states/idle_warm.json --state-id idle_warm",
+  "package": "C:/Users/jorda/OneDrive/Documentos/Claude Projects/Vehicle Systems Simulator/validation/runs/ENG-001-I1b-4/inputs/packages/bnr34_vspec2_2000",
+  "initial_state": "engine_off",
+  "dt": 0.001,
+  "seed": 0,
+  "duration_s": 21.5,
+  "inputs": [
+    {
+      "t": 0.0,
+      "channel": "in.ignition",
+      "value": 1
+    },
+    {
+      "t": 1.5,
+      "channel": "in.ignition",
+      "value": 2
+    }
+  ]
+}

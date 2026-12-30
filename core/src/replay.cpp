@@ -57,7 +57,7 @@ bool Recorder::open(Sim& sim, const std::string& path, int hash_every, std::stri
               {"dt", sim.dt()},
               {"n_sub", sim.n_sub()},
               {"n_sub_source", sim.n_sub_source()},
-              {"lambda_max", nullptr},  // no air-path model in I1a packages
+              {"lambda_max", sim.lambda_max()},
               {"test_switches", sim.test_switches()},
               {"initial_state_id", sim.initial_state_id()},
               {"initial_state_hash", hex64(sim.initial_state_hash())},
@@ -86,6 +86,15 @@ void Recorder::on_tick_end(std::int64_t tick) {
     if ((tick + 1) % hash_every_ == 0)
         out_ << "{\"tick\":" << tick << ",\"hash_layout\":" << sim_->hash_layout() << ",\"hash\":\"" << hex64(sim_->state_hash())
              << "\"}\n";
+}
+
+void Recorder::on_fault(std::int64_t tick, Fault f, const std::string& reason) {
+    // H of the last accepted tick (tick - 1), so a run that faults between hash records still has its end state
+    // checked on replay (ADR-001 §5.1: the last hash is that of the last accepted tick).
+    if (tick > 0 && tick % hash_every_ != 0)
+        out_ << "{\"tick\":" << tick - 1 << ",\"hash_layout\":" << sim_->hash_layout() << ",\"hash\":\""
+             << hex64(sim_->state_hash()) << "\"}\n";
+    out_ << json{{"tick", tick}, {"fault", fault_name(f)}, {"reason", reason}}.dump() << "\n";
 }
 
 bool read_replay(const std::string& path, ReplayFile& out, std::string* error) {
@@ -120,6 +129,10 @@ bool read_replay(const std::string& path, ReplayFile& out, std::string* error) {
             }
             if (j.contains("end_tick")) {
                 out.end_tick = j["end_tick"].get<std::int64_t>();
+            } else if (j.contains("fault")) {
+                if (out.fault_tick >= 0) return fail("second fault record on line " + std::to_string(n));
+                out.fault_tick = j.at("tick").get<std::int64_t>();
+                out.fault = j["fault"].get<std::string>();
             } else if (j.contains("hash")) {
                 std::uint64_t h = 0;
                 if (!parse_hex64(j["hash"].get<std::string>(), h)) return fail("bad hash on line " + std::to_string(n));
@@ -147,10 +160,8 @@ bool read_replay(const std::string& path, ReplayFile& out, std::string* error) {
 
 std::vector<std::string> replay_compatibility(const Sim& sim, const json& h, std::vector<std::string>* warnings) {
     std::vector<std::string> e;
-    const int layout = h.value("hash_layout", -1);
-    if (layout != sim.hash_layout())
-        e.push_back("hash_layout differs: replay has " + std::to_string(layout) + ", this core uses " +
-                    std::to_string(sim.hash_layout()));
+    const std::string fmt = h.value("format", "");
+    if (fmt != "vss.replay") e.push_back("format differs: replay \"" + fmt + "\", core expects \"vss.replay\"");
     const std::string fv = h.value("format_version", "");
     if (major_of(fv) != major_of(kReplayFormatVersion))
         e.push_back("replay format major version differs: replay " + fv + ", core " + kReplayFormatVersion);
@@ -158,17 +169,21 @@ std::vector<std::string> replay_compatibility(const Sim& sim, const json& h, std
     if (major_of(cv) < 0 || major_of(cv) != major_of(core_version()))
         e.push_back("core major version differs: replay was recorded by vss_core " + (cv.empty() ? "(unknown)" : cv) +
                     ", this is vss_core " + core_version());
-    const std::string bid = h.value("core_build_id", "");
-    if (warnings && bid != core_build_id())
-        warnings->push_back("core_build_id differs (bit-identical H is only expected from the same build): replay \"" + bid +
-                            "\", this \"" + core_build_id() + "\"");
     const std::string pid = h.value("package_id", "");
     if (pid != sim.package().id) e.push_back("package id differs: replay " + pid + ", loaded " + sim.package().id);
+    const int layout = h.value("hash_layout", -1);
+    if (layout != sim.hash_layout())
+        e.push_back("hash_layout differs: replay has " + std::to_string(layout) + ", package " + sim.package().id + " uses " +
+                    std::to_string(sim.hash_layout()));
     const std::string pv = h.value("package_version", "");
     if (major_of(pv) != major_of(sim.package().version))
         e.push_back("package major version differs: replay " + pv + ", loaded " + sim.package().version);
     const std::string ph = h.value("package_hash", "");
     if (ph != sim.package().hash) e.push_back("package hash differs: replay " + ph + ", loaded " + sim.package().hash);
+    const std::string bid = h.value("core_build_id", "");
+    if (warnings && bid != core_build_id())
+        warnings->push_back("core_build_id differs (bit-identical H is only expected from the same build): replay \"" + bid +
+                            "\", this \"" + core_build_id() + "\"");
     return e;
 }
 
@@ -194,7 +209,11 @@ std::vector<std::string> prepare_replay(Sim& sim, const ReplayFile& f, std::vect
         e.push_back("replay uses test switches, which only test builds accept");
         return e;
     }
-    sim.set_test_switches(sw);
+    std::string swerr;
+    if (!sim.set_test_switches(sw, &swerr)) {
+        e.push_back("replay test switches refused: " + swerr);
+        return e;
+    }
     std::string err;
     if (!sim.reset(f.header.value("initial_state_id", ""), &err)) {
         e.push_back(err);
@@ -233,6 +252,19 @@ void require_hashes(ReplayResult& r) {
                            " ticks but checked no hash: the recording has no hash record in that range");
 }
 
+void check_fault(const Sim& sim, const ReplayFile& f, ReplayResult& r) {
+    if (f.fault_tick >= 0) {
+        if (!sim.faulted())
+            r.errors.push_back("recorded fault " + f.fault + " at tick " + std::to_string(f.fault_tick) + " did not recur");
+        else if (sim.fault_tick() != f.fault_tick || f.fault != fault_name(sim.fault()))
+            r.errors.push_back("fault differs: recorded " + f.fault + " at tick " + std::to_string(f.fault_tick) +
+                               ", replayed " + fault_name(sim.fault()) + " at tick " + std::to_string(sim.fault_tick()));
+    } else if (sim.faulted()) {
+        r.errors.push_back(std::string("replay faulted (") + fault_name(sim.fault()) + " at tick " +
+                           std::to_string(sim.fault_tick()) + "), the recording has no fault");
+    }
+}
+
 ReplayResult replay_headless(Sim& sim, const std::string& path) {
     ReplayResult r;
     ReplayFile f;
@@ -245,12 +277,13 @@ ReplayResult replay_headless(Sim& sim, const std::string& path) {
     if (!r.errors.empty()) return r;
     ReplayVerifier v(sim, f);
     sim.add_observer(&v);
-    const std::int64_t n = f.end_tick - sim.tick();
-    sim.advance(n);
+    // A recorded fault rejected tick end_tick: attempt it too, so the fault must recur (the attempt runs no tick).
+    const std::int64_t n = sim.advance(f.end_tick - sim.tick() + (f.fault_tick >= 0 ? 1 : 0));
     sim.remove_observer(&v);
     r.check = v.check();
     r.ticks = n;
     require_hashes(r);
+    check_fault(sim, f, r);
     return r;
 }
 

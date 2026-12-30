@@ -1,15 +1,15 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "vss.state/0.1.0",
-  "title": "Initial state or snapshot (hash layout 1, I1a fields)",
+  "$id": "vss.state/0.2.0",
+  "title": "Initial state or snapshot. Format 0.1.x: hash layout 1 (I1a fields). Format 0.2.x: hash layout 1 or 2; layout 2 (ice.mean_value@1 packages) also needs p_m, p_b, ecu and dyno, checked by the loader.",
   "type": "object",
   "required": ["format", "format_version", "id", "hash_layout", "tick", "theta", "omega"],
   "properties": {
     "format": { "const": "vss.state" },
-    "format_version": { "type": "string", "pattern": "^0\\.1\\.[0-9]+$" },
+    "format_version": { "type": "string", "pattern": "^0\\.[12]\\.[0-9]+$" },
     "id": { "type": "string", "minLength": 1 },
     "description": { "type": "string" },
-    "hash_layout": { "const": 1 },
+    "hash_layout": { "enum": [1, 2] },
     "tick": { "type": "integer", "minimum": 0 },
     "theta": {
       "type": "object",
@@ -21,6 +21,30 @@
       "additionalProperties": false
     },
     "omega": { "type": "number", "minimum": 0 },
+    "p_m": { "type": "number", "exclusiveMinimum": 0 },
+    "p_b": { "type": "number", "exclusiveMinimum": 0 },
+    "ecu": {
+      "type": "object",
+      "required": ["I_idle", "limiter_cutting", "fuel_cut", "engine_on"],
+      "properties": {
+        "I_idle": { "type": "number" },
+        "limiter_cutting": { "type": "boolean" },
+        "fuel_cut": { "type": "boolean" },
+        "engine_on": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "dyno": {
+      "type": "object",
+      "required": ["mode", "setpoint", "integrator", "ramp"],
+      "properties": {
+        "mode": { "enum": ["none", "constant_torque", "constant_speed", "fan"] },
+        "setpoint": { "type": "number" },
+        "integrator": { "type": "number", "minimum": 0, "maximum": 600 },
+        "ramp": { "type": "number", "minimum": 0, "maximum": 1 }
+      },
+      "additionalProperties": false
+    },
     "ignition": { "enum": ["off", "start", "run"] },
     "pedals": {
       "type": "object",

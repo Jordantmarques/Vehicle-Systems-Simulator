@@ -29,7 +29,7 @@
 - **Stack (C2 §1):** C++20 `vss_core` + `vss_cli` (CMake, Ninja, MSVC, ctest); Godot 4.8 GDExtension frontend. Headless cases run as ctest targets or `vss_cli` scenarios.
 - **Status:** I1a: the gating rerun **VR1a-2** on the frozen manifest project/changes/manifests/ENG-001-I1a.manifest (9768463f…5ad4, plus data/BNR34.engine.params.json from ENG-001-E4) gave **53 PASS** of 53 result lines after the R7v revision (validation/runs/ENG-001-I1a-2/RESULTS.md, frozen by RUN.manifest; recheck of the R7v closures pending). The preliminary VR1a (unfrozen tree, validation/runs/ENG-001-I1a) is superseded. The draft-2.6 additions V-03 h5 and h6 **PASS** in validation/runs/ENG-001-I1a-2/ADDENDUM.md (same frozen manifest). I1b is open (R3d passed A5 and E5); every I1b and I2 status is **NOT RUN**.
   - I1a: done (VR1a-2). I1a re-recordings in the I1b build must reproduce the layout-1 hashes (V-12 f, C2.15 §7).
-  - I1b: starts when the lead declares H1 closed (C2.16 Q3, §5). H1 is settled on paper (R3), and R3b closed R3 A-a…A-d and E-a…E-d; R3c passed A4 and E4, which opens I1b at the lead's word.
+  - I1b: starts when the lead declares H1 closed (C2.18 Q3, §5). H1 is settled on paper (R3), and R3b closed R3 A-a…A-d and E-a…E-d; R3c passed A4 and E4, and R3d passed A5 and E5: I1b is open.
   - I2: waits for I1 and the user's approval of the UI.
 
 ## 0. Conventions
@@ -44,7 +44,7 @@
 | `kin(θ)` | The core kinematics library: piston position, rod angle, cam angles and valve lifts as pure functions of θ. |
 | `ω` | Crank angular speed in rad/s. RPM = `ω·60/(2π)`. |
 | `p` | Pedal value applied by the core at tick `k`: `p = max(analog, ramp(key_w))`. With no key input, `p` equals the applied analog value (C2.18 §3.2). |
-| `N_idle`, `N_lim` | The idle target and fuel-cut limiter **as declared in data/BNR34.engine.params.json** at the package hash under test (C2.16 Q3). Tests read the declared values; no literal is used. |
+| `N_idle`, `N_lim` | The idle target and fuel-cut limiter **as declared in data/BNR34.engine.params.json** at the package hash under test (C2.18 Q3). Tests read the declared values; no literal is used. |
 | `H(k)` | State hash after tick `k`, using C2.18 §1 with the `hash_layout` of §3.3 (layout 1 in I1a, layout 2 in I1b). |
 | `E` | Event log. Each entry is (tick, crossing angle, cylinder, kind). Kinds include TDC, BDC, IVO, IVC, EVO, EVC, spark and fuel_cut. |
 | `ε_x` | Round-off floor for quantity `x`: `1e-12 · max|x|` over the finest run (about 4,500 machine epsilons). For θc, `max|x|` is the crank travel. |
@@ -102,8 +102,8 @@
 | Fixture | Definition |
 |---|---|
 | **FX-PRESCRIBED** (I1a) | A test package under `core/tests/`, loadable only with `VSS_TEST_COMPONENTS=ON` (C2.18 §5). The implementation writes it to this specification; validation checks its contents and records its hash. **Components:** kinematics geometry and valve and spark events from `data/BNR34.engine.params.json` (hash recorded); `ice.prescribed_speed@0` with the C2.13 test constants ω_idle = 94.25 rad/s, k = 600 rad/s and τ = 0.2 s; no air path, no torque model, no dyno. **Initial state:** tick 0; θ = 0 (cylinder 1 firing TDC); ω = 94.25 rad/s, which is steady at p = 0 so ω stays exactly constant until an input arrives; all pedal sources 0, unlatched and armed; `hash_layout` 1. These constants are test constants. They are **unrelated to the engine's declared idle** (C2.18 §5). |
-| **FX-PRESCRIBED-STOPPED** (I1a) | Identical to FX-PRESCRIBED except ω = 0 at tick 0. It is used only by V-05 j1. With the C2.16 law, ω stays > 0 once any tick has run, so a stopped crank is reachable only from this initial state. |
-| **FX-IDLE** (I1b) | The package's stored **`idle_warm`** snapshot (C2.16 Q1). There is one idle fixture. **Generation (once, by `vss_cli`):** load `engine_off`; at tick 0 set `in.ignition = start`; set `in.ignition = run` at the first tick where RPM ≥ 400, or at 2.0 s if that comes first; all pedal channels stay 0; run in blocks of 10 s, up to 60 s. **Steady criterion:** over the last 1 s, the RPM span ≤ 5 rpm and the p_m span ≤ 0.1 kPa. If 60 s pass without meeting it, the fixture FAILS. Record the snapshot hash, generation command and tick count. |
+| **FX-PRESCRIBED-STOPPED** (I1a) | Identical to FX-PRESCRIBED except ω = 0 at tick 0. It is used only by V-05 j1. With the C2.18 law, ω stays > 0 once any tick has run, so a stopped crank is reachable only from this initial state. |
+| **FX-IDLE** (I1b) | The package's stored **`idle_warm`** snapshot (C2.18 Q1). There is one idle fixture. **Generation (once, by `vss_cli`):** load `engine_off`; at tick 0 set `in.ignition = start`; set `in.ignition = run` at the first tick where RPM ≥ 400, or at 2.0 s if that comes first; all pedal channels stay 0; run in blocks of 10 s, up to 60 s. **Steady criterion:** over the last 1 s, the RPM span ≤ 5 rpm and the p_m span ≤ 0.1 kPa. If 60 s pass without meeting it, the fixture FAILS. Record the snapshot hash, generation command and tick count. |
 | **FX-DYNO(n)** (I1b) | FX-IDLE, then dyno `constant_speed` at `n` rpm with `in.accelerator_analog = 1`. For V-10. |
 | **FX-SMOOTH** (I1b) | FX-IDLE with `in.accelerator_analog = 0.05` and dyno `fan`, its setpoint T_ref chosen by bisection for a steady 3,000 ± 50 rpm; generation pre-registered in V-09 A (R6v nit). Used only by V-09 A. |
 | **IN-TAP-HOLD** | Channel **`in.accelerator_analog`** (no ramp), in sim time from tick 0. Value 0 for 0–0.5 s; 1.0 for 0.5–0.6 s (a 100 ms tap); 0 for 0.6–2.0 s; 0.3 for 2.0–4.0 s (a 2 s hold); 0 for 4.0–10.0 s. |
@@ -133,7 +133,7 @@
 | V-05 | k (faulted bookkeeping) | I1b | The fault guard is I1b scope (C2.15 §7) |
 | V-05 | thermodynamic record | I1b | No thermodynamic state in I1a |
 | V-06 | all | I2 | UI |
-| V-07 | a–d | I1a | The C2.16 law drives ω from the pedal, so replay exercises the input → state path |
+| V-07 | a–d | I1a | The C2.18 law drives ω from the pedal, so replay exercises the input → state path |
 | V-07 | e | I2 | UI |
 | V-08 | a–c | I1a | — |
 | V-08 | b2 (display interpolation), d | I2 | UI (C2.14: the interpolation half of b is an I2 case) |
@@ -158,7 +158,7 @@
 | c | Max RPM in 0.5–1.0 s ≥ mean RPM in 0–0.5 s + 100 rpm | ≥ 100 rpm | [INT] |
 | d | `p == 0.3` on every tick in [2.0, 4.0) s | exact | [IND] (C2.18 §3.2) |
 | e | Sign consistency (see the definition below) | 0 violations; ≥ 1,000 evaluated ticks; sign-change and clamp exclusions ≤ 10 % of the eligible ticks | [IND] (Newton's 2nd law) / [INT] minimum and cap |
-| f | \|RPM(10 s) − N_idle\| ≤ 50 rpm, and RPM ≥ 0.8·N_idle on every tick after 0.6 s | ±50 rpm; ≥ 0.8·N_idle | [INT]. N_idle is declared and ESTIMATED (C2.16 Q3). |
+| f | \|RPM(10 s) − N_idle\| ≤ 50 rpm, and RPM ≥ 0.8·N_idle on every tick after 0.6 s | ±50 rpm; ≥ 0.8·N_idle | [INT]. N_idle is declared and ESTIMATED (C2.18 Q3). |
 | g | RPM ≤ 1.01·N_lim; no NaN or Inf in any signal | as stated | [INT] |
 | h | RPM standard deviation ≤ 25 rpm over 0–0.5 s and over 8–10 s | ≤ 25 rpm | [INT] |
 
@@ -257,7 +257,7 @@
 | d | Cylinders 1–6: piston pin position, rod angle, and every intake and exhaust valve lift from `kin(θ*_end)` equal those from `kin(θ*₀)` | 1e-9 m; 1e-9°; 1e-9 m | [IND] (720° periodicity) / [INT] tolerance |
 | e | Per cylinder, the stroke label is the same at θ*_end as at θ*₀ | exact | [IND] |
 | f | Core events with crossing angle in the **half-open** window (θ*₀, θ*_end]: per cylinder exactly 2 TDC, 2 BDC, and 1 each of IVO, IVC, EVO, EVC and spark. Angles are non-decreasing, with ties ordered per ADR §5.3. **Simultaneous events (C2.12):** events whose nominal angles mod 720° are the same double value carry **bitwise-identical** fractions (and tick), and are ordered by firing position (1-5-3-6-2-4), then kind (TDC, BDC, EVO, EVC, IVO, IVC, spark). Events at different nominal angles are ordered by fraction. No tolerance is used: simultaneous events whose fractions differ in any bit are a FAIL. **Expected groups per 720° (R6v L-1),** from the firing offsets (cyl 1 0°, 5 120°, 3 240°, 6 360°, 2 480°, 4 600°) and the data phases (EVO 121°, EVC 357°, IVO 357°, IVC 597°, spark 700°), listed in the required log order: six 3-way groups, 117°: IVC 3, EVC 2, IVO 2; 237°: IVC 6, EVC 4, IVO 4; 357°: EVC 1, IVO 1, IVC 2; 477°: EVC 5, IVO 5, IVC 4; 597°: IVC 1, EVC 3, IVO 3; 717°: IVC 5, EVC 6, IVO 6. Six TDC pairs: 0° and 360° (1, 6), 120° and 480° (5, 2), 240° and 600° (3, 4). Six BDC pairs: 180° and 540° (1, 6), 300° and 660° (5, 2), 60° and 420° (3, 4). Twelve single events: EVO and spark of each cylinder. Group membership is derived from data/, never from the reported angles. | exact counts, fractions and order | [IND] |
-| g | Firing TDC offsets {0, 120, 240, 360, 480, 600}° mod 720, each used once, in firing order 1-5-3-6-2-4 | ≤ 1e-9° | [IND] (even-fire inline 6). The order is **provisional** (C2.16 Q10). |
+| g | Firing TDC offsets {0, 120, 240, 360, 480, 600}° mod 720, each used once, in firing order 1-5-3-6-2-4 | ≤ 1e-9° | [IND] (even-fire inline 6). The order is **provisional** (C2.18 Q10). |
 | h | (A), (B) and (C) end at the same `k_end`, with bit-identical `H(k_end)` and identical θ*_end | exact | [IND] (C2.18 §3.1) |
 | i | Zero-tick steps are allowed and counted. No step leaves the core behind θ* (see c). | as in c | [IND] |
 | j1 | **Stopped crank** (R2 N1; R3v N-7). FX-PRESCRIBED-STOPPED in I1a, `engine_off` in I1b, paused at tick 0 with ω = 0. Calls: `step_angle(5°)`, `step_angle(10°)`, `advance_until_angle(θc + 1 rad)`. Then resume. **In I1b only, stamp `in.ignition = start` for the next tick (R4v M-A)**, because `engine_off` has no torque source otherwise. Run `advance(1)` until ω > 0, at most N(1 s) ticks; if ω is still 0, the sub-case is INCONCLUSIVE. Then pause and `step_angle(10°)`. | Each of the first three calls is refused with status "crank stopped", and no tick runs. After each refusal, `H` and tick are unchanged, and the hook 3 returns show θ*, θ*_base, n and Δ unchanged. Δ is still unset (C2.18 §3.1). The final `step_angle(10°)` is accepted: hook 3 returns θ*_base = θc at the pause (C2.13: reset on pause), n = 1, Δ = 10°, θ* = θ*_base + 10°, and rule c holds. | [IND] (C2.18 §3.1) |
@@ -306,7 +306,7 @@
 | d | The header holds the build id, package id, version and hash, dt, initial-state id and hash, seed and `hash_layout`. A replay with a different package hash, major version or `hash_layout` is refused with a message naming both values. | present; refusal | [IND] (ADR §7; C2.18 §3.3) |
 | e | UI: the interpolated display θ lies between the bracketing tick states | always | [INT] |
 
-- **Scope (C2.16 Q5):** bitwise equality only for the same build, machine and package hash. Cross-build and cross-machine deviations are recorded and are informational.
+- **Scope (C2.18 Q5):** bitwise equality only for the same build, machine and package hash. Cross-build and cross-machine deviations are recorded and are informational.
 
 ### ENG-001-V-08 | Slow motion is consistent simulation time
 
@@ -341,7 +341,7 @@
   - The `fan` load has no load ramp (engineering §4.5 ramps only `constant_torque`), so the case crosses no ramp end (R5v N-5).
   - **Why fan, not constant_torque (R4v L-4).** constant_torque has no restoring term. After the α step it leaves net ≈ +10 N·m, about 50 rad/s². With the crank mode at −1 to −2 s⁻¹, that would carry the speed up by 240–480 rpm, possibly to the η_v knot at 3,500 rpm. The fan load adds a restoring term of about +4.5 s⁻¹ (R4v, from spec §5.1).
 - **Run.**
-  - Load FX-SMOOTH with `--freeze-idle-pi` and `--no-limiter` (C2.16 hook 12). The idle PI is already inactive at α > 0.02; freezing it removes the activation switch.
+  - Load FX-SMOOTH with `--freeze-idle-pi` and `--no-limiter` (C2.18 hook 12). The idle PI is already inactive at α > 0.02; freezing it removes the activation switch.
   - The dyno stays `fan` with that T_ref (stored k_fan). Its torque depends on ω, so it is evaluated as the engine model does (the scheme's own treatment of T_load), with nothing held externally.
   - At t = 0, step α to α_A, then hold for 2 s.
   - α_A is the largest value in {0.06, 0.055, 0.0525} for which **every** run of the ladder in use stays in the box below.
@@ -389,9 +389,9 @@
 
 - **Setup.** Three runs: C1 at 4,400 rpm, C2 at 6,800 rpm, C3 at N_lim (C4, the setpoint change, follows below). Each run:
   - FX-IDLE, then dyno `constant_speed` at the setpoint and `in.accelerator_analog = 1.0`, held for 5 s. `in.dyno_mode` is stamped before `in.dyno_setpoint` in the same tick (C2.18: mode entry sets the setpoint to ω at entry; the setpoint command then applies).
-  - Limiter on in C1 and C2. Limiter **off** in C3 (`--no-limiter`, C2.16 hook 12), because a constant-speed hold at the fuel-cut threshold would chatter the limiter and add a non-smooth event that is not part of the H1 question.
+  - Limiter on in C1 and C2. Limiter **off** in C3 (`--no-limiter`, C2.18 hook 12), because a constant-speed hold at the fuel-cut threshold would chatter the limiter and add a non-smooth event that is not part of the H1 question.
 - **Guard and attribution (R3v N-5).**
-  - **Dyno PI (draft 2.5; binding updated in draft 2.6, R6v L-3).** Engineering rev 4 §4.5 (R3c PASS) specifies the `constant_speed` PI: K_p = 21.6 N·m/(rad/s), K_i = 720 N·m/(rad/s·s), T_max = 600 N·m, ZOH once per tick on ω from the previous tick, conditional-integration anti-windup with I ∈ [0, T_max], I hashed. Mode entry sets I := 0; a **setpoint change does not reset I** (lead ruling on R3b E-low-1, written into engineering rev 5 §4.5; rev 3 still reset it). The engineer's calculator predicts +109 / +65 / +48 rpm overshoot at 4,400 / 6,800 / 8,000 rpm without boost lag (informative, not a gate).
+  - **Dyno PI (draft 2.5; binding updated in draft 2.6, R6v L-3).** Engineering rev 5 §4.5 (R3d PASS; the PI is unchanged from rev 4) specifies the `constant_speed` PI: K_p = 21.6 N·m/(rad/s), K_i = 720 N·m/(rad/s·s), T_max = 600 N·m, ZOH once per tick on ω from the previous tick, conditional-integration anti-windup with I ∈ [0, T_max], I hashed. Mode entry sets I := 0; a **setpoint change does not reset I** (lead ruling on R3b E-low-1, written into engineering rev 5 §4.5; rev 3 still reset it). The engineer's calculator predicts +109 / +65 / +48 rpm overshoot at 4,400 / 6,800 / 8,000 rpm without boost lag (informative, not a gate).
   - **Guard:** the core's overspeed fault (ω > 2π·9,000/60 rad/s in any RHS evaluation or substep end, ADR-001 rev 5 §5.1; I1b scope per C2.15 §7) rejects the tick and halts the run with `sim.fault = overspeed`. The last accepted tick and the fault record are kept.
   - **Attribution rule, decided before any run (R4v L-3).** Applied in this order:
     1. **Scheme failures, at any time, whatever the dyno PI state:** NaN or Inf in any signal, or plenum oscillation. They are **FAIL**, attributed to the integration scheme, with one exception: a plenum oscillation that coincides with an alternating T_load is a PI limit cycle (below). Windup alone cannot cause NaN, Inf or a plenum oscillation.
@@ -431,24 +431,24 @@
 - **Status:** NOT RUN (I1b). **Classification:** **[CAL]**. The two N1 anchors are the data the model is tuned to. Matching them is never reported as validation of the torque curve, transient response or controls.
 - **Fixtures:** FX-DYNO(4400) and FX-DYNO(6800). Hold 5 s; average over the last 2 s.
 
-| Point | Expected | Derived | Tolerance (gating, C2.16 Q4b) |
+| Point | Expected | Derived | Tolerance (gating, C2.18 Q4b) |
 |---|---|---|---|
 | 4,400 rpm | Brake torque 392 N·m | ω = 460.767 rad/s; P ≈ 180.6 kW (derived, **not** a published value) | ±1 % [INT] |
 | 6,800 rpm | Brake power 206 kW | ω = 712.094 rad/s; T ≈ **289.3 N·m** | ±1 % [INT] |
 
 - **Consistency:** `|P − T·ω| ≤ 1e-9·|P|` at every tick where power is reported. [IND] (definition of power).
-- **Calibration loop (C2.16 Q11):** implementation reports residuals from the CLI; only vehicle_engineer edits data/; validation reruns V-10 itself on the final package hash. A PASS is recorded only from validation's own run.
+- **Calibration loop (C2.18 Q11):** implementation reports residuals from the CLI; only vehicle_engineer edits data/; validation reruns V-10 itself on the final package hash. A PASS is recorded only from validation's own run.
 - **Validation (separate):** no independent full-load or transient BNR34 traces exist. Transient and torque-curve validation is **BLOCKED: unavailable data**.
 
 ### ENG-001-V-11 | Honesty and labelling (I2, inspection)
 
 - **Status:** NOT RUN (I2).
 - Provisional parameters (firing order, numbering, rotation, valve and spark events, internal dimensions) carry a visible "provisional" marker.
-- Values read only from search summaries carry the "summary only" qualifier (C2.16 Q8).
+- Values read only from search summaries carry the "summary only" qualifier (C2.18 Q8).
 - Computed values are distinguished from sourced values.
-- Turbo speed carries the "illustrative" tag (C2.16 Q7). Unavailable controls show a reason. The reduced-order gas model is disclosed.
+- Turbo speed carries the "illustrative" tag (C2.18 Q7). Unavailable controls show a reason. The reduced-order gas model is disclosed.
 - Each readout's label names its signal. For example, "Boost" shows `engine.p_boost`, not manifold pressure.
-- **Label:** [IND] (Accuracy standard; C2.16 Q7, Q8).
+- **Label:** [IND] (Accuracy standard; C2.18 Q7, Q8).
 
 ### ENG-001-V-12 | I1a test component and scaffolding rules (C2.18 §3.3, §5)
 
@@ -487,7 +487,7 @@
 | C2.11 release-tick scope; C2.12 simultaneous events; C2.13 adapter rules | V-03 h4; V-05 f; V-03 g, i1–i6 | I1a (h4, f), I1b (h4 dyno), I2 (g, i) |
 | R6v L-6 core release ordering (key_w false before release_all; focus_lost then key_w false) | V-03 h5, h6 | I1a (PASS, ADDENDUM.md) |
 | C2.18 dyno setpoint on mode entry; fan setpoint T_ref | V-03 h4 (I1b part), V-09 A (FX-SMOOTH), V-09 C | I1b |
-| Engineering rev 4 §4.5 dyno PI (I kept on setpoint change), lead C4 ruling | V-09 C, C4 | I1b |
+| Engineering rev 5 §4.5 dyno PI (I kept on setpoint change), lead C4 ruling | V-09 C, C4 | I1b |
 | C2.14–C2.16 adapter rules (echo key-downs, ε and dead zone, hook 15, no analog 0 after disconnect) | V-03 g, i1–i6 | I2 |
 | C2.15 §7 I1b scope (fault guard with hook 16; layout-1 reproduction) | V-05 k, V-12 f | I1b |
 
@@ -502,7 +502,7 @@
 5. Analog tap shorter than one tick: analog peak hold (C2.1 §3.2).
 6. θ* invariant: tick minimality is gating (C2.1 §3.1).
 7. C2.1 text saved: confirmed in the file (lines 55 and 64 of C2.1).
-8. Idle target and limiter: tests use the values declared in data/ (C2.16 Q3).
+8. Idle target and limiter: tests use the values declared in data/ (C2.18 Q3).
 9. Re-arm value applied; `p` = applied analog with no key input; last value (not peak) after a re-arm in a release tick (C2.18 §3.2).
 
 **Open:**

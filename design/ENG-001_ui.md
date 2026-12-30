@@ -1,11 +1,28 @@
 # ENG-001-D | Interface design: whole car, engine and cylinder cutaway
 
-- Owner: product_designer (session vss-design). **Revision 2026-12-30.5 (D4b).** Bound to contract **C2.16** (§3.1, §3.2 including "Adapter rules" and "Adapter rules, continued").
+- Owner: product_designer (session vss-design). **Revision 2026-12-30.7 (D6b).** Supersedes rev .6 (D6, review R4d: CHANGES REQUIRED) and rev .5 (D4b, passed R4c). Bound to contract **C2.24**; the adapter rules are those of C2.16 (§3.1, §3.2 including "Adapter rules" and "Adapter rules, continued").
 - Status: the D2 layout, camera behaviour and control scheme were **user approved on 2026-12-29**, with Bayside Blue paint (project/DECISIONS.md). The code-built stand-in car is not the approved look; the cleaned R34 model gets its own approval. D3 makes only the engineering and accessibility fixes from review R4 (D-a…D-d) and keeps the approved look.
 - Mockup: `design/mockup/index.html`. A single static file with no build step and no network at runtime. It uses three.js r147 vendored in `design/mockup/vendor/` (MIT; version, source URLs and SHA-256 in `vendor/VENDOR.md`). Open it in a current browser with WebGL. The motion is a mockup animation, not the simulation.
-- Out of scope here: the final 3D car and engine assets (technical_artist, separate approval), the wheel inspection layout (M2), sound.
+- Out of scope here: the final 3D car and engine assets (technical_artist, separate approval), the wheel inspection layout (M2), and sound, which is specified separately in design/ENG-001_sound.md (D7, rev 2026-12-30.1, pending user approval).
 
-## 0. Changes in rev 4 (D4 and D4b, recheck R4b; no visible change)
+## 0. Changes in rev 7 (D6b: review R4d; user decision 2026-12-30 "Engine visual details")
+
+| Item | Change |
+|---|---|
+| R4d M1 (user decided) | **Section is context-aware** (§3.1). With the car or Body selected, it cuts the body at the centreline, as approved in D2. With the engine selected, it shows the six-bore cut (engine_visual §1.3) and the body see-through at 16 %, not hidden. Translucent stays a separate option. The layout shows the engine view options (§2). |
+| R4d L3 | Bound to contract C2.24 (header). §8 lead line updated. The sound document now exists (D7, design/ENG-001_sound.md). |
+| Mockup | Comment label of the R4c L1 self-test aligned with §9 check 11. No behaviour change. The mockup's Section button still only cuts the body: the six-bore cut is engine-model work for I2 (technical_artist). |
+
+## 0.6 Changes in rev 6 (D6: R4c lows; no visible change)
+
+| Item | Change |
+|---|---|
+| R4c L1 | At focus loss, a pointer drag in progress is ended **before** focus_lost: its analog 0 is submitted first. Before, the 0 came after the implied release_all and re-armed the analog source, so a pad trigger held through the focus loss drove the pedal again. Mockup fixed; new self-test 11 (§4.1, §9). |
+| R4c L2 | §8 handoff cites C2.10, C2.13, C2.14 and C2.16. §4.1 test seam lists i1–i6. |
+| R4c L3 | The 0.02 rest dead zone may be tight for worn triggers. It stays 0.02 and is confirmed on real hardware in I2 (§7). |
+| C2.18 | Any UI that sets the dyno sends `dyno_mode` before `dyno_setpoint` (§4.1). |
+
+## 0.4 Changes in rev 4 (D4 and D4b, recheck R4b; no visible change)
 
 | Item | Change |
 |---|---|
@@ -69,7 +86,7 @@
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────────┐
-│ [Vehicle ▾ BNR34 V·spec II]  Vehicle › Engine › Cyl 1   [Translucent][Section]… [⌂] │ ≥ 48 px, wraps
+│ [Vehicle ▾ BNR34 V·spec II]  Vehicle › Engine › Cyl 1   [Translucent][Section][Hood][Schematic]… [⌂] │ ≥ 48 px, wraps
 ├──────────────────────────────────────────────────────────────┬───────────────┤
 │ [Body][Engine][Wheels·M2][Brakes·M2]                         │ INSPECTOR     │
 │                 3D VIEWPORT — drag to orbit 360°              │ (320 px, I)   │
@@ -94,7 +111,9 @@ Annotations (the numbers match the mockup's "Annotations" toggle): 1 vehicle sel
 - Three-quarter front view (azimuth 36°, elevation 11°), car centred, studio light, contact shadow. Idle at 950 rpm, accelerator 0.
 - Hovering the engine bay outlines the engine in `text-muted`. Clicking it selects the engine: accent outline, the body turns translucent (the status line says so) and the camera flies to the bay in 600 ms. Clicking elsewhere on the car selects Body (dimensions and assumptions). Clicking empty space clears the selection.
 - Double-click or Enter on the engine opens the cylinder cutaway.
-- Translucent (T) fades the body to 16 %. Section cuts the body at the centreline.
+- Translucent (T) fades the body to 16 %.
+- **Section is context-aware** (user decided 2026-12-30). With the car or Body selected, it cuts the body at the centreline (D2). With the engine selected, it shows the six-bore cut and draws the body see-through at 16 %, never hidden. When the selection changes, Section stays on and changes its meaning with the selection; the status line names the current cut ("Section: body at centreline" or "Section: six cylinders"). Translucent is a separate toggle and combines with either.
+- Engine view options (engine_visual §6): Hood open (400 ms swing, snaps under reduced motion) and Schematic. They sit in the view options next to Translucent and Section and are available with any selection. Schematic changes only the engine's materials.
 
 ### 3.2 Engine → cylinder cutaway
 - Content: cams, one intake and one exhaust valve, pent-roof chamber, piston, rod, crank, hatched section faces, cycle dial and six-cylinder phase strip in firing order 1-5-3-6-2-4 (click or Enter on a row selects that cylinder).
@@ -153,7 +172,7 @@ Annotations (the numbers match the mockup's "Annotations" toggle): 1 vehicle sel
   - `focus_lost` is sent **once per occurrence**: blur and the window being hidden are de-duplicated.
   - `device_disconnected` is sent once, from the platform's disconnect event only (no second detection by polling).
   - The adapter sends **no release_all of its own**. The core treats both events as an implied release_all at their position in the tick.
-  - **Right after `focus_lost`** (C2.13 a, R4b D-e), the adapter submits a key-up (`in.key_w` = false) for every key it believes held. Key releases are not delivered while the window is unfocused, so without this the core would keep a stale "down" and a fresh press on return would not be an edge. A pointer drag in progress is ended the same way (analog 0).
+  - **Right after `focus_lost`** (C2.13 a, R4b D-e), the adapter submits a key-up (`in.key_w` = false) for every key it believes held. Key releases are not delivered while the window is unfocused, so without this the core would keep a stale "down" and a fresh press on return would not be an edge. A pointer drag in progress is ended **before** focus_lost is sent (R4c L1): the adapter submits the drag's analog 0 first, then focus_lost, then the key-ups. A 0 submitted after the release would re-arm the analog source and let a pad trigger held through the focus loss drive the pedal again.
     - A key still physically held when focus returns stays off; its auto-repeat is never an edge. It works again after a fresh press.
   - **After `device_disconnected`** (C2.16): the adapter submits **nothing** for that device's analog controls, because a 0 would re-arm the source. It only resets its last-submitted value, so the next real reading is submitted, and the trigger must itself drop below 0.05 to re-arm. A trigger held through reconnection stays off until released and pressed again. Keys still get their key-up after focus_lost.
 - **Analog changes from the pad** (C2.13 b, R4b D-f):
@@ -169,7 +188,7 @@ Annotations (the numbers match the mockup's "Annotations" toggle): 1 vehicle sel
   - So, outside the dead zone, |p(k) − control(k)| < ε on every tick of a slow release (self-test 10: maximum 0.0008).
   - Inside the dead zone, p = 0 while the raw control can read up to 0.02. Validation's control(k) is the **dead-zoned** value (0 while raw < 0.02; C2.16), so the gate |p(k) − control(k)| ≤ ε holds there too.
 - **Echo key-downs (C2.14 c)**: OS auto-repeat key-downs (`KeyboardEvent.repeat` = true) are **never submitted**; only a real up→down transition is. The core's raw-key tracking stays as a second line of defence.
-- **Test seam (C2.14 e)**: in I2 test builds, hook 15 replaces real input with a scripted stream of OS-level events: key down, up and echo; focus lost and gained; pad connect and disconnect; and timestamped pad axis traces. V-03 g and i1–i5 run headless through it in CI. The mockup's `#selftest` does the same job informally: synthetic DOM events and a fake pad passed to `pollPad`. It is not hook 15.
+- **Test seam (C2.14 e)**: in I2 test builds, hook 15 replaces real input with a scripted stream of OS-level events: key down, up and echo; focus lost and gained; pad connect and disconnect; and timestamped pad axis traces. V-03 g and i1–i6 run headless through it in CI. The mockup's `#selftest` does the same job informally: synthetic DOM events and a fake pad passed to `pollPad`. It is not hook 15.
 - **release_all**:
   - p = 0 for that whole tick.
   - Commands submitted before it in that tick are discarded **only if they are pedal-source commands** (`in.key_w` as pedal input, `in.accelerator_analog`; contract C2.11, R4b D-low-1). The raw key state is still tracked. Ignition and dyno commands apply in order as usual.
@@ -181,6 +200,7 @@ Annotations (the numbers match the mockup's "Annotations" toggle): 1 vehicle sel
   - A gamepad trigger re-arms only when it physically drops below 0.05.
   - Releasing a pointer drag, or the slider losing focus, submits 0.
 - Focus ring: 2 px accent with 2 px offset everywhere. Screen-reader names: "Accelerator, 35 percent", "Car view. Drag or use arrow keys to orbit…", "Select cylinder 5", "Brake pedal, unavailable, arrives in milestone 2", "Text size, 150 percent".
+- **Dyno commands (C2.18)**: the D2 layout has no dyno controls. Any I2 UI or CLI that sets the dyno sends `dyno_mode` before `dyno_setpoint` in the same tick. Commands apply in submission order, and mode entry resets the stored setpoint to the new mode's default.
 
 ## 5. Camera and motion
 - Orbit around a target point, with azimuth unlimited and elevation limited to 1–85° (never below the floor). Distance runs from 1 to 18 m.
@@ -207,16 +227,21 @@ Annotations (the numbers match the mockup's "Annotations" toggle): 1 vehicle sel
 ## 7. Open questions
 - For the user: none. The rev-2 questions were answered by the user's approval (2026-12-29): stand-in close enough, Bayside Blue, engine selection makes the body translucent, recommendations kept.
 - Resolved by contract C2.16 (lead, 2026-12-30): (1) after device_disconnected the adapter submits nothing for the pad's analog controls and only resets its last-submitted value (option 2); (2) validation's control(k) is the dead-zoned value.
+- From review R4c (lows, no user question):
+  - L1 is fixed in rev 6 (§4.1).
+  - L2 is fixed in rev 6 (§4.1, §8).
+  - L3 stays open for hardware: the 0.02 rest dead zone may be too tight for a worn trigger that rests above 0.02. Check it on real pads in I2. If it is too tight, the fix is a value tweak inside the approved design. It must stay below 0.05 so that it never blocks a re-arm.
 ## 8. Handoff
-- Lead: D4b changes only input-adapter behaviour; nothing visible changes. Request the R4b recheck on the D4b manifest.
+- Lead: D6b (manifest ENG-001-D6b) makes the R4d fixes. Section's context-aware behaviour is the only visible change, and the user decided it on 2026-12-30. Request the R4d recheck on ENG-001-D6b.
 - technical_artist: for the two CC BY candidates, use "Load glTF…" to compare them in the same studio. Record the licence and attribution in art/. The loader assumes Y-up glTF; a front/back flip may be needed per model. Bayside Blue applies to the chosen model's paint material.
-- implementation_engineer (I2): §4.1 adapter rules are binding (contracts C2.10 and C2.13).
-- validation_engineer: `index.html#selftest` runs the 11 synthetic checks in §9.
+- implementation_engineer (I2): §4.1 adapter rules are binding (contracts C2.10, C2.13, C2.14 and C2.16). Note the R4c L1 order at focus loss: drag 0, then focus_lost, then key-ups.
+- validation_engineer: `index.html#selftest` runs the 12 synthetic checks in §9.
 
 ## 9. Verification of this revision (what was and was not checked)
 - Rendered headless in Edge with SwiftShader WebGL, 1600×900: views #home, #rear, #engine, #cyl-paused-cycle, #anno, #text200 and #selftest. All rendered. Screenshots are in `design/mockup/screenshots/D3_*.png`; the D2 set is kept for comparison.
-- D4 changes nothing visible, so the D3 screenshots stand; no D4 screenshots were taken.
-- `#selftest` (synthetic events, headless, run 2026-12-30 on the D4 file) passed **11 of 11**, listed here in output order:
+- D4 and D6 change nothing visible, so the D3 screenshots stand. Only the D6 self-test screenshot was taken.
+- **D6 run** (2026-12-30, on the D6 file): `#selftest` passed **12 of 12** (screenshot `design/mockup/screenshots/D6_selftest.png`). Checks 1–10 and 12 are as listed below. New check 11 covers **R4c L1**: RT is held at 0.6 and a pointer drag is in progress when the window loses focus. The drag's 0 is queued at position 0 and focus_lost at position 1, and the drag is ended, so p = 0. RT rising to 0.7 while unfocused, and to 0.8 on return, keeps p = 0. A dip to 0.03, then 0.6, gives p = 0.6. **Negative control** (D6): with the old order (focus_lost first) in a temporary scratch copy, check 11 FAILS: p = 0.7 unfocused and 0.8 on return. All the other checks pass there too.
+- `#selftest` (synthetic events, headless, run 2026-12-30 on the D4 file) passed **11 of 11**, listed here in output order (the D6 run numbers the last one 12):
   1. A drag of 1,050 px turns the azimuth 361°.
   2. Wheel zoom keeps the picked point under the pointer (drift 0.15 px).
   3. Arrows on the 3D view orbit 5°; on the accelerator the camera moves 0° and the pedal reaches 5 % after one tick.

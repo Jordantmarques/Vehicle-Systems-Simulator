@@ -1,20 +1,29 @@
 # ADR-001 | Core architecture, signal contract and timing
 
-- Task: ENG-001-A7. Owner: systems_architect (session vss-design). **Revision 7, 2026-12-30**, supersedes rev 6 (passed review R3e; committed in 0.1.2, b423bb4). Status: proposed, awaiting review by vss-review.
+- Task: ENG-001-A8. Owner: systems_architect (session vss-design). **Revision 8, 2026-12-30**, supersedes rev 7 (passed review R3f; committed in 0.1.4). Status: proposed, awaiting review by vss-review.
 - Inputs:
-  - contract project/changes/ENG-001.contract.md **C2.18**. The contract is normative where it is more specific than this ADR.
+  - contract project/changes/ENG-001.contract.md **C2.24** (rev 8 binds C2.22 and C2.23 explicitly). The contract is normative where it is more specific than this ADR.
   - review record project/changes/ENG-001.reviews.md (R1, R3, R3v, R4v, C2.8 recheck, R3b, R3c, R3d);
-  - engineering/ENG-001_engine_spec.md **rev 7** (§4, §5);
+  - engineering/ENG-001_engine_spec.md **rev 8** (§4, §5);
   - data/BNR34.engine.params.json rev 2026-12-30.7.
 - Stack: bound by contract §1 (C++20 `vss_core`, MSVC `/fp:precise`, Godot 4.8.stable GDExtension front end built against godot-cpp 10.0.1-stable, commit 7d69bf214ce5f4bd2a75ce9047f606bdd536e679, submodule third_party/godot-cpp (contract C2.11); in-process for ENG-001). This ADR stays language-neutral where the contract does not bind it.
 
 ## 0. Changes
 
+### Revision 8 (C2.22, C2.23, R3f-L1; engineering rev 8)
+
+| Finding | Change | Section |
+|---|---|---|
+| C2.23 | The loader refuses a package unless **0 < idle_bypass_area_min < idle_bypass_area_base < idle_bypass_area_max**, all strict. A_min = 0 is refused, because it is the F-1 condition. The core already enforces this. | §3 |
+| R3f-L1 (lead ruling) | `reset(initial_state_id)` and `load_snapshot(file)` refuse a state whose I_idle lies outside [A_min − A0, A_idle,max − A0], with a message naming the range. | §3 |
+| C2.22 | A package with any `ecu.*` or `dyno.*` component but no `ice.mean_value` component is refused, because those components read engine signals that only the mean-value engine writes. | §2 |
+| — | No signal, hashed field, hook or timing rule changes. | — |
+
 ### Revision 7 (engineering rev 7, I1b finding F-1)
 
 | Finding | Change | Section |
 |---|---|---|
-| I1b F-1 (engineering rev 7 §4.4) | `ecu.basic_ice@1` requires the new parameter `idle_bypass_area_min` (A_min = 1.0e-5 m², params rev 2026-12-30.7). The loader refuses a package unless A_min < idle_bypass_area_base < idle_bypass_area_max. | §3 |
+| I1b F-1 (engineering rev 7 §4.4) | `ecu.basic_ice@1` requires the new parameter `idle_bypass_area_min` (A_min = 1.0e-5 m², params rev 2026-12-30.7). The loader refuses a package unless A_min < idle_bypass_area_base < idle_bypass_area_max (made strict with 0 < A_min by C2.23, rev 8). | §3 |
 | Same | The `ecu.idle_area` range becomes A_min…A_idle,max. The idle PI gains clamping anti-windup (engineering rev 7 §4.4). The component, its reads and writes, the read order and the hash layout are unchanged: I_idle is still hash row 5, binary64. Old recordings are refused by the existing package-hash check (§11), because the parameter file changes. | §4 |
 
 ### Revision 6 (recheck R3d lows; contract C2.18; lead and validation items)
@@ -97,6 +106,7 @@ H1 substep scheme; θ* stepping; input semantics; hash list; single-writer check
 
 - **Core services**, a fixed list owned by the core and not by any package: `core.input`, `core.timectl`, `core.sched`, `core.crank`, `core.events`, `core.record`, `core.snapshot`. Only these, plus the components listed in the manifest, may write signals.
 - **Speed source (rev 6 wording, lead)**: `crank.speed_source` is declared by the **component type** in the core's type registry, not by the package. Today the declaring types are `ice.mean_value@1` and `ice.prescribed_speed@0`. The loader counts the package's components whose type declares it, and refuses a package with zero or two. The package-level `capabilities` list must agree with what its component types provide, or the package is refused. The speed source owns the ω state and publishes `engine.omega` (component id `engine` in both the BNR34 package and the I1a test package, so the signal name does not change between increments). A package with zero or two speed sources is refused at load, and so is a package whose `capabilities` list disagrees with its component types (both have negative test packages, I1b).
+- **Engine-side components need the engine (C2.22, rev 8)**: a package that contains any `ecu.*` or `dyno.*` component but no `ice.mean_value` component is refused at load, with a message naming the components. They read engine signals (`engine.omega`, `engine.p_manifold` and others, §4) that only `ice.mean_value` writes. The I1a test package has neither, so it is unaffected. The negative test package core/tests/packages/dyno_without_mv/ (pedals, prescribed speed, dyno) covers the refusal.
 - **Shared crank integrator `core.crank`** (C2.10, R2 N3). It writes `engine.theta`, and only it does. It needs no engine component: it integrates dθ/dt = ω from whichever speed source the package has (§5.1, §5.2). I1a uses it with `ice.prescribed_speed@0`; I1b keeps the same code with `ice.mean_value@1`.
 - Core API (C++ names bound by the implementation): `load(package)`, `reset(initial_state_id)`, `load_snapshot(file)`, `submit(InputCommand)`, `advance(n)`, `advance_until_angle(θ_target)`, `step_angle(Δ)`, `snapshot()`, `event_log(range)`, `state_hash()`, `describe()`. Clock interface for TimeControl so tests can drive a synthetic clock.
 - Kinematics (piston, rod, valve lift, cam angle) are pure functions of θ and package geometry, so the view and the simulation cannot disagree.
@@ -137,6 +147,7 @@ H1 substep scheme; θ* stepping; input semantics; hash list; single-writer check
 
 - **No `events` field (C2.15)**: event angles come only from the package's parameter file in data/: the valve open angles and durations, and the spark phase, per the cylinder phasing. The loader computes them once at load. There is no events.json.
 - **`idle_warm` (C2.15)**: generated by a recorded vss_cli scenario from `engine_off` and a start, until validation's steady criterion holds (5 rpm, 0.1 kPa). The scenario and its H are recorded next to the state file.
+- **State validity at load (R3f-L1, rev 8)**: `reset` and `load_snapshot` refuse a state whose `I_idle` lies outside [idle_bypass_area_min − idle_bypass_area_base, idle_bypass_area_max − idle_bypass_area_base], with a message naming that range and the value found. No state reached by the rev-7 idle PI lies outside it, so this only catches hand-edited or foreign files.
 - **When it is written (C2.2, R3 A-a)**: this BNR34 manifest is written in **I1b**, from the names in this revision. I1a builds and tests the loader against test packages only (§11).
 - **Parameters (L12)**: one parameter file per package, referenced in place (contract §4). Each component type declares the parameter ids it requires. The loader resolves ids in the file's `parameters` array and refuses the package if one is missing, giving the type and id. There are no URI fragments for parameters. The only JSON Pointer is `#/sources` (RFC 6901), which points at the source register.
 - Required ids per type, from params rev 2026-12-30.6:
@@ -147,7 +158,7 @@ H1 substep scheme; θ* stepping; input semantics; hash list; single-writer check
     - combustion: fuel_lhv, afr_*, indicated_efficiency_*, fmep_coeffs, friction_fade_rpm, volumetric_eff_table;
     - turbo: turbo_* and boost_limit_wastegate;
     - other: starter_torque, starter_cutout_rpm, plenum_pressure_floor.
-  - `ecu.basic_ice@1`: idle_speed_target, idle_pi_gains, idle_bypass_area_base, idle_bypass_area_max, **idle_bypass_area_min** (params rev 2026-12-30.7, engineering rev 7 §4.4; load-time check A_min < A0 < A_idle,max), idle_active_pedal_max, **idle_pi_stall_rpm** (params rev 2026-12-30.6, engineering rev 6 §4.4), rev_limit_fuel_cut, rev_limit_hysteresis.
+  - `ecu.basic_ice@1`: idle_speed_target, idle_pi_gains, idle_bypass_area_base, idle_bypass_area_max, **idle_bypass_area_min** (params rev 2026-12-30.7, engineering rev 7 §4.4; load-time check **0 < A_min < A0 < A_idle,max**, all strict, C2.23, rev 8), idle_active_pedal_max, **idle_pi_stall_rpm** (params rev 2026-12-30.6, engineering rev 6 §4.4), rev_limit_fuel_cut, rev_limit_hysteresis.
   - `dyno.absorber@1`: none from the vehicle file. Its core constants come from engineering rev 3 §4.5 (K_p = 21.6 N·m/(rad/s), K_i = 720 N·m/(rad/s·s), T_max = 600 N·m, constant_torque ramp 0.2 s) and are recorded in the package version.
   - `controls.pedals@1` and `vehicle.static_stub@1`: none. Ramp times are core constants (contract §3.2).
   - `ice.prescribed_speed@0` (test only): its constants are in the test package (ω_idle = 94.25 rad/s, k = 600 rad/s, τ = 0.2 s; contract §5).

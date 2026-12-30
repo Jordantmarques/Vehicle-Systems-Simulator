@@ -1,0 +1,29 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;width:1600px;height:900px;overflow:hidden;background:#0d0e10;font-family:"Segoe UI",system-ui,sans-serif}
+#img{position:absolute;left:0;top:0;width:1600px;height:900px}
+svg{position:absolute;left:0;top:0}
+.t{fill:#ECE9E2;font-size:15px}.s{fill:#A9AAA6;font-size:12.5px}
+.h{fill:#ECE9E2;font-size:22px;font-weight:600}.sub{fill:#A9AAA6;font-size:14px}
+.tag{fill:#C9C6BE;font-size:11.5px;font-weight:600;letter-spacing:.04em}
+text{paint-order:stroke;stroke:#0d0e10;stroke-width:4px;stroke-linejoin:round}
+</style></head><body><img id="img"><svg id="s" width="1600" height="900"></svg><script>
+const DATA = __DATA__;
+const v = location.hash.slice(1), d = DATA[v], A = d.anchors, svg = document.getElementById('s');
+document.getElementById('img').src = 'v_' + v + '.png';
+const NS = 'http://www.w3.org/2000/svg';
+function el(n, a, txt){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;svg.appendChild(e);return e;}
+el('rect',{x:0,y:0,width:1600,height:92,fill:'#0d0e10',opacity:.82});
+el('text',{x:32,y:42,class:'h'},d.title); el('text',{x:32,y:70,class:'sub'},d.sub);
+el('rect',{x:0,y:852,width:1600,height:48,fill:'#0d0e10',opacity:.82});
+el('text',{x:32,y:882,class:'sub'},d.foot);
+for(const c of d.callouts){
+  const [ax,ay]=A[c.a]; const lx=c.x, ly=c.y, right = lx > ax;
+  el('circle',{cx:ax,cy:ay,r:3.5,fill:'#ECE9E2'});
+  el('polyline',{points:`${ax},${ay} ${lx},${ly} ${lx+(right?14:-14)},${ly}`,fill:'none',stroke:'#ECE9E2','stroke-width':1.2,opacity:.85});
+  const tx = lx+(right?20:-20), anc = right?'start':'end';
+  el('text',{x:tx,y:ly+5,class:'t','text-anchor':anc},c.t);
+  if(c.s) el('text',{x:tx,y:ly+23,class:'s','text-anchor':anc},c.s);
+  if(c.s2) el('text',{x:tx,y:ly+40,class:'s','text-anchor':anc},c.s2);
+  if(c.tag) el('text',{x:tx,y:ly-12,class:'tag','text-anchor':anc},c.tag);
+}
+</script></body></html>

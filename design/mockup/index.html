@@ -802,13 +802,16 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => { if (e.key==='w' || e.key==='W') { submit('key_w', false); held.w = false; } });
 // focus_lost once per occurrence (blur and visibilitychange can both fire), no release_all of the adapter's own.
 // C2.13 (a), R4b D-e: key releases are not delivered while unfocused, so right after focus_lost the adapter submits key-up
-// for every key it believes held; a key still held on return stays off until pressed again. A pointer drag is ended too.
+// for every key it believes held; a key still held on return stays off until pressed again.
+// R4c L1: a pointer drag in progress is ended BEFORE focus_lost (its analog 0 goes first), because a 0 after the release
+// would re-arm the analog source and let a pad trigger held through the focus loss drive the pedal again.
 let focused = true;
 const lostFocus = () => {
   if (!focused) return;
-  focused = false; submit('focus_lost');
-  if (held.w) { held.w = false; submit('key_w', false); }
+  focused = false;
   if (pointerOn) { pointerOn = false; sliderVal = 0; submit('analog', 0); }
+  submit('focus_lost');
+  if (held.w) { held.w = false; submit('key_w', false); }
 };
 addEventListener('blur', lostFocus);
 document.addEventListener('visibilitychange', () => { if (document.hidden) lostFocus(); });
@@ -970,6 +973,20 @@ if (hs.includes('selftest')) setTimeout(() => {
   pollPad(fakePad(0.5)); ticks(1); const dRe = S.p; pollPad(fakePad(0.6)); ticks(1); const dRe2 = S.p;   // held through reconnect: stays 0
   pollPad(fakePad(0.03)); ticks(1); const dDip = S.p; pollPad(fakePad(0.5)); ticks(1); const dPress = S.p; pollPad(fakePad(0)); ticks(1);
   ok(`slow RT release 0.8→0 over ${nPoll} polls: max lag ${maxErr.toFixed(4)}, end p=${rEnd}, last submitted ${subEnd}; disconnect at 0.5: ${dAnalog} analog submitted, p=${dOff}; reconnect held 0.5/0.6 → p=${dRe}/${dRe2}; dip 0.03 → p=${dDip}; press 0.5 → p=${dPress}`, r0 === 0.8 && maxErr <= RT_STEP + 1e-9 && rEnd === 0 && subEnd === 0 && dOn === 0.5 && dAnalog === 0 && dOff === 0 && dSub === 0 && dRe === 0 && dRe2 === 0 && dDip === 0.03 && dPress === 0.5);
+  // R4c L1 (ui.md §9 check 11): RT held at 0.6 and a pointer drag in progress when the window loses focus. The drag's 0 is submitted before
+  // focus_lost, so it cannot re-arm the source: RT rising to 0.7 (unfocused) or 0.8 (after return) leaves p = 0 until RT
+  // drops below 0.05 and is pressed again.
+  submit('analog', 0); ticks(1); pollPad(fakePad(0.6)); ticks(1); const gPad0 = S.p;
+  const ar = acc.getBoundingClientRect();
+  acc.dispatchEvent(new PointerEvent('pointerdown', { clientX: ar.left + ar.width/2, clientY: ar.top + ar.height*0.3, pointerId:2, bubbles:true, button:0 }));
+  ticks(1); const gDrag = S.p;
+  const q12 = Q.length; dispatchEvent(new Event('blur')); const seq12 = Q.slice(q12);
+  const iZero = seq12.findIndex(c => c.ch === 'analog' && c.val === 0), iLost = seq12.findIndex(c => c.ch === 'focus_lost');
+  ticks(1); const gLost = S.p; pollPad(fakePad(0.7)); ticks(1); const gUnf = S.p;
+  dispatchEvent(new Event('focus')); pollPad(fakePad(0.8)); ticks(1); const gBack = S.p;
+  pollPad(fakePad(0.03)); ticks(1); pollPad(fakePad(0.6)); ticks(1); const gRe = S.p; pollPad(fakePad(0)); ticks(1);
+  ok(`drag + RT 0.6 at focus loss: drag 0 at #${iZero}, focus_lost at #${iLost}, pointer ended ${!pointerOn}; p=${gLost}; RT 0.7 unfocused p=${gUnf}; RT 0.8 on return p=${gBack}; dip 0.03 then 0.6 → p=${gRe}`,
+     gPad0 === 0.6 && gDrag > 0 && iZero >= 0 && iZero < iLost && !pointerOn && gLost === 0 && gUnf === 0 && gBack === 0 && gRe === 0.6 && S.p === 0);
   setPaused(false);
   // 9 literal comparison: the mockup's valve-event and idle constants equal the spec values (not a computed check)
   ok(`constants equal spec literals: IVO ${VALVES.in.open} IVC ${VALVES.in.open+VALVES.in.dur} EVO ${VALVES.ex.open} EVC ${mod(VALVES.ex.open+VALVES.ex.dur,720)} spark ${SPARK} idle ${IDLE}`, VALVES.in.open===357 && VALVES.in.open+VALVES.in.dur===597 && VALVES.ex.open===121 && VALVES.ex.open+VALVES.ex.dur===357 && SPARK===700 && IDLE===950);

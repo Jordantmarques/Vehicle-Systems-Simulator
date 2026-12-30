@@ -59,3 +59,24 @@ Append the date, task ID, decision, reason, affected packages, evidence, compati
 - The user requires vehicle sound. Decision: engine sound is part of ENG-001 (the I2 app), not deferred to M3.
 - Method: synthesized live from the simulation state (per-cylinder firing/exhaust/intake events, rpm, load, boost, limiter cuts, starter), so it stays in sync in real time, slow motion and stepping. No game rips or paid packs; turbo sound labelled illustrative like the turbo spin. Mute control required.
 - The sound concept (what is heard in each mode, how it behaves when slowed or paused, volume/mute UI) comes back to the user for approval before it is final.
+
+## 2026-12-30 — Engine visual details (from review R4d) — User decided
+- Section is context-aware: with the car selected it cuts the body at the centreline (as approved in D2); with the engine selected it shows the six-bore cut and makes the body see-through (not hidden). Translucent stays a separate option.
+- Reduced motion: smear and turbo spin off; the "too fast to follow" text hint stays; turbo wheels stand still with no new readout.
+- Hood open: 400 ms swing; snaps under reduced motion.
+
+## 2026-12-30 — Engine sound concept D7: partial answers — User decided
+- Character: Balanced (exhaust first, intake and valvetrain audible).
+- Turbo whistle and blow-off (illustrative / decoration): **Full by default** (user chose against the Subtle recommendation), with Off / Subtle / Full in the sound menu.
+- Slow motion: pulses at sim timing with real-time timbre. Pause: silence after a 50 ms fade. Listener: orbit camera with a "Driver's seat" option. First launch: sound on at 60 %, M mutes.
+- Overall direction after listening: pending (user asked for the files to be opened). Stepping sounds, mute/volume UI placement and focus-loss behaviour still to be asked (R12 M3).
+
+## 2026-12-30 — Engine sound: recorded samples allowed — User decided (changes "synthesized from the sim")
+- User listened to the D7 demo: "i need a more realistic one. The sound seams too easy for me"; "the engine sound along all the way is too smooth. It must be more crispy". D7/D7b sound character: User rejected.
+- User chose "Allow recorded samples": the engine sound may use recordings of a real RB26, driven by the simulation (rpm, load, events). Recordings must be free and licensed for redistribution (no paid licence, per the car-model decision); credits in art/CREDITS.md. Timing stays tied to the sim (event-timed crackle, cut, start/stop).
+- Still decided from D7: Balanced character, turbo/BOV Full by default, slow-motion / pause / listener / first-launch behaviour.
+
+## 2026-12-30 — Engine visual details 2 (from review R4e) — User decided
+- Section stays on across a selection change and follows it (body cut ↔ six-cylinder cut); the status line names the cut ("Section: body at centreline" / "Section: six cylinders").
+- Hood open and Schematic are available only when the engine is visible (engine selected, hood open or see-through); otherwise greyed out with a tooltip.
+- Esc goes back one level: single cylinder → six-cylinder cut → car.

@@ -1,14 +1,25 @@
 # ADR-001 | Core architecture, signal contract and timing
 
-- Task: ENG-001-A5. Owner: systems_architect (session vss-design). **Revision 5, 2026-12-30**, supersedes rev 4 (which passed recheck R3c with A-low-4, LOW). Status: proposed, awaiting recheck by vss-review.
+- Task: ENG-001-A6. Owner: systems_architect (session vss-design). **Revision 6, 2026-12-30**, supersedes rev 5 (passed recheck R3d with lows; committed in 0.1.0, b11dcc8). Status: proposed, awaiting recheck by vss-review.
 - Inputs:
-  - contract project/changes/ENG-001.contract.md **C2.17**. The contract is normative where it is more specific than this ADR.
-  - review record project/changes/ENG-001.reviews.md (R1, R3, R3v, R4v, C2.8 recheck, R3b, R3c);
-  - engineering/ENG-001_engine_spec.md **rev 5** (§4, §5);
-  - data/BNR34.engine.params.json rev 2026-12-29.3.
+  - contract project/changes/ENG-001.contract.md **C2.18**. The contract is normative where it is more specific than this ADR.
+  - review record project/changes/ENG-001.reviews.md (R1, R3, R3v, R4v, C2.8 recheck, R3b, R3c, R3d);
+  - engineering/ENG-001_engine_spec.md **rev 6** (§4, §5);
+  - data/BNR34.engine.params.json rev 2026-12-30.6.
 - Stack: bound by contract §1 (C++20 `vss_core`, MSVC `/fp:precise`, Godot 4.8.stable GDExtension front end built against godot-cpp 10.0.1-stable, commit 7d69bf214ce5f4bd2a75ce9047f606bdd536e679, submodule third_party/godot-cpp (contract C2.11); in-process for ENG-001). This ADR stays language-neutral where the contract does not bind it.
 
 ## 0. Changes
+
+### Revision 6 (recheck R3d lows; contract C2.18; lead and validation items)
+
+| Finding | Change | Section |
+|---|---|---|
+| R3d A-low-1 | V-03 cases cited as i1–i6 (hook 15). | §6, §9 |
+| R3d A-low-2 | The §11 layout-1 rule is met by per-tick H on the re-recorded I1a scenarios. Old I1a recording files are refused at load for a package-hash mismatch, not replayed. | §11 |
+| R3d E-low-5 (lead ruling) | `ecu.basic_ice@1` requires the new parameter `idle_pi_stall_rpm` (params rev 2026-12-30.6). | §3 |
+| Contract C2.18 | Hash row 7: the stored SI setpoint is reset to the mode default on mode entry. | §7.2 |
+| Lead (speed source) | `crank.speed_source` is declared by the component type in the core registry (ice.mean_value@1, ice.prescribed_speed@0). The loader counts typed components and refuses zero or two; a package `capabilities` list that disagrees with its types is refused. | §2 |
+| Validation | A fault is recorded in the replay body only; the event log has no fault kind. The fault-injection hook is named **hook 16** (test builds only); hook 15 is listed in §9. | §5.1, §9, §11 |
 
 ### Revision 5 (recheck R3c A-low-4; contract C2.15–C2.17)
 
@@ -78,7 +89,7 @@ H1 substep scheme; θ* stepping; input semantics; hash list; single-writer check
 ```
 
 - **Core services**, a fixed list owned by the core and not by any package: `core.input`, `core.timectl`, `core.sched`, `core.crank`, `core.events`, `core.record`, `core.snapshot`. Only these, plus the components listed in the manifest, may write signals.
-- **Speed source**: exactly one component in a package declares the capability `crank.speed_source`. It owns the ω state and publishes `engine.omega` (component id `engine` in both the BNR34 package and the I1a test package, so the signal name does not change between increments). A package with zero or two speed sources is refused at load.
+- **Speed source (rev 6 wording, lead)**: `crank.speed_source` is declared by the **component type** in the core's type registry, not by the package. Today the declaring types are `ice.mean_value@1` and `ice.prescribed_speed@0`. The loader counts the package's components whose type declares it, and refuses a package with zero or two. The package-level `capabilities` list must agree with what its component types provide, or the package is refused. The speed source owns the ω state and publishes `engine.omega` (component id `engine` in both the BNR34 package and the I1a test package, so the signal name does not change between increments). A package with zero or two speed sources is refused at load, and so is a package whose `capabilities` list disagrees with its component types (both have negative test packages, I1b).
 - **Shared crank integrator `core.crank`** (C2.10, R2 N3). It writes `engine.theta`, and only it does. It needs no engine component: it integrates dθ/dt = ω from whichever speed source the package has (§5.1, §5.2). I1a uses it with `ice.prescribed_speed@0`; I1b keeps the same code with `ice.mean_value@1`.
 - Core API (C++ names bound by the implementation): `load(package)`, `reset(initial_state_id)`, `load_snapshot(file)`, `submit(InputCommand)`, `advance(n)`, `advance_until_angle(θ_target)`, `step_angle(Δ)`, `snapshot()`, `event_log(range)`, `state_hash()`, `describe()`. Clock interface for TimeControl so tests can drive a synthetic clock.
 - Kinematics (piston, rod, valve lift, cam angle) are pure functions of θ and package geometry, so the view and the simulation cannot disagree.
@@ -121,7 +132,7 @@ H1 substep scheme; θ* stepping; input semantics; hash list; single-writer check
 - **`idle_warm` (C2.15)**: generated by a recorded vss_cli scenario from `engine_off` and a start, until validation's steady criterion holds (5 rpm, 0.1 kPa). The scenario and its H are recorded next to the state file.
 - **When it is written (C2.2, R3 A-a)**: this BNR34 manifest is written in **I1b**, from the names in this revision. I1a builds and tests the loader against test packages only (§11).
 - **Parameters (L12)**: one parameter file per package, referenced in place (contract §4). Each component type declares the parameter ids it requires. The loader resolves ids in the file's `parameters` array and refuses the package if one is missing, giving the type and id. There are no URI fragments for parameters. The only JSON Pointer is `#/sources` (RFC 6901), which points at the source register.
-- Required ids per type, from params rev 2026-12-29.3:
+- Required ids per type, from params rev 2026-12-30.6:
   - `ice.mean_value@1`:
     - geometry: displacement, bore, stroke, rod_length, firing_tdc_offsets, cam_ratio, intake_* and exhaust_* events, valve_lift_profile_shape;
     - inertia and volumes: engine_inertia, intake_volume_post_throttle, charge_temperature, ambient_*, gas_constant_air, gamma_air;
@@ -129,7 +140,7 @@ H1 substep scheme; θ* stepping; input semantics; hash list; single-writer check
     - combustion: fuel_lhv, afr_*, indicated_efficiency_*, fmep_coeffs, friction_fade_rpm, volumetric_eff_table;
     - turbo: turbo_* and boost_limit_wastegate;
     - other: starter_torque, starter_cutout_rpm, plenum_pressure_floor.
-  - `ecu.basic_ice@1`: idle_speed_target, idle_pi_gains, idle_bypass_area_base, idle_bypass_area_max, idle_active_pedal_max, rev_limit_fuel_cut, rev_limit_hysteresis.
+  - `ecu.basic_ice@1`: idle_speed_target, idle_pi_gains, idle_bypass_area_base, idle_bypass_area_max, idle_active_pedal_max, **idle_pi_stall_rpm** (params rev 2026-12-30.6, engineering rev 6 §4.4), rev_limit_fuel_cut, rev_limit_hysteresis.
   - `dyno.absorber@1`: none from the vehicle file. Its core constants come from engineering rev 3 §4.5 (K_p = 21.6 N·m/(rad/s), K_i = 720 N·m/(rad/s·s), T_max = 600 N·m, constant_torque ramp 0.2 s) and are recorded in the package version.
   - `controls.pedals@1` and `vehicle.static_stub@1`: none. Ramp times are core constants (contract §3.2).
   - `ice.prescribed_speed@0` (test only): its constants are in the test package (ω_idle = 94.25 rad/s, k = 600 rad/s, τ = 0.2 s; contract §5).
@@ -239,7 +250,7 @@ Writers allowed: the core services from §2, plus manifest components pedals, ec
   - ω > 2π·9,000/60 rad/s (`overspeed`).
   - Then core.sched restores the full state saved at the start of the tick (one copy of the carried state per tick), sets `sim.fault`, and enters the halted state. `advance`, `advance_until_angle` and `step_angle` then return status "faulted" and run no tick, until `reset` or `load_snapshot` clears the fault.
   - No value is ever silently clamped to the floor or the speed limit.
-  - Because no tick runs after a fault, `sim.fault` cannot affect a later hashed state, so it is not hashed. The last hash is that of the last accepted tick. The fault, its tick and its reason are recorded in the replay body and the event log.
+  - Because no tick runs after a fault, `sim.fault` cannot affect a later hashed state, so it is not hashed. The last hash is that of the last accepted tick. The fault, its tick and its reason are recorded in the **replay body only** (`{tick, fault, reason}`, §7.1). The event log has no fault kind (validation ruling, A6).
 
 ### 5.2 Unwrapped angle (core.crank)
 - Store `rev: int64` and `frac: float64 ∈ [0, 2π)`.
@@ -297,7 +308,7 @@ This section restates the contract as the `core.input` and `pedals` per-tick alg
   - (C2.13 b) Analog changes are compared with the last value *submitted*. An exact 0 is submitted inside the rest dead zone.
   - (C2.14 c) OS auto-repeat (echo) key-downs are never submitted.
   - (C2.14 d, C2.16) The adapter declares its analog change threshold ε (0.001) and rest dead zone (raw < 0.02). Validation gates |p(k) − control(k)| ≤ ε on every tick of a release, with control(k) the dead-zoned value.
-  - (C2.14 e) Hook 15, I2 test builds only: a scripted stream of OS-level events replaces real input, so V-03 g and i1–i5 run headless.
+  - (C2.14 e) Hook 15, I2 test builds only: a scripted stream of OS-level events replaces real input, so V-03 g and i1–i6 run headless (hook 15, §9).
 - Pause does not block input: commands are stamped with the next tick to run and apply when it runs.
 - Pedal state carried between ticks (all hashed, §7.2 row 11): key_raw, key_down, ramp, deferred_release, analog_applied, analog_carry, analog_latched, key_latched.
 
@@ -325,7 +336,7 @@ JSON lines.
   | 4 | turbo states | none in ENG-001 (zero length; p_b is the lumped turbo state) |
   | 5 | idle PI integrator I_idle | binary64 |
   | 6 | limiter state (cutting), fuel_cut flag | 2 × uint8 |
-  | 7 | dyno mode (0 none, 1 constant_torque, 2 constant_speed, 3 fan), setpoint (SI, converted by the dyno component when applied: N·m for constant_torque, rad/s for constant_speed, k_fan in N·m·s²/rad² for fan; engineering rev 5 §4.5), PI integrator | uint8, binary64, binary64 |
+  | 7 | dyno mode (0 none, 1 constant_torque, 2 constant_speed, 3 fan), setpoint (SI, converted by the dyno component when applied: N·m for constant_torque, rad/s for constant_speed, k_fan in N·m·s²/rad² for fan; engineering rev 6 §4.5; on mode entry it is reset to that mode's default, contract C2.18: 0, 0, ω at entry, k_fan(392)), PI integrator | uint8, binary64, binary64 |
   | 8 | ignition (0 off, 1 start, 2 run) | uint8 |
   | 9 | engine_on | uint8 |
   | 10 | dyno load-ramp progress (0…1) | binary64 |
@@ -385,6 +396,8 @@ The estimates are unmeasured. Measure with a headless benchmark (10⁶ ticks, `v
   - The flags in force are written to the replay header (`test_switches`). Shipped builds refuse them.
 - **Hook 14 (C2.7)**: `--n-sub <n>` in test builds (§5.1). `vss_cli --describe`, available in every build because it only reads, reports dt, n_sub, n_sub_source, λ_max, hash_layout, package id, version and hash, and the build id, as JSON.
 - **Hook 3**: step and advance calls return the record in §5.4.
+- **Hook 15 (C2.14 e), I2 test builds only**: an adapter test seam. A scripted stream of OS-level events (key down, up and echo; focus lost and gained; pad connect and disconnect; timestamped pad axis traces) replaces real input, so V-03 g and i1–i6 run headless in CI.
+- **Hook 16 (I1b), test builds only**: fault injection. A scripted fault (nonfinite, plenum_floor or overspeed) is forced at a chosen tick, so the fault guard (§5.1) can be tested: restore-on-reject, halt, sim.fault, "faulted" in hook 3, and the replay record. Shipped builds do not contain it.
 - Seams:
   1. Headless CLI: scenario → trace CSV, event log and hashes.
   2. Kinematics tested without the solver.
@@ -401,9 +414,9 @@ The estimates are unmeasured. Measure with a headless benchmark (10⁶ ticks, `v
 
 ## 11. Increment mapping
 - **I1a** (contract §5, passed and frozen): core.input, core.timectl, core.sched, **core.crank**, core.events, core.record, core.snapshot; pedals; `ice.prescribed_speed@0`; loader and validator against test packages only; hash layout 1; hooks 3, 12 (flags accepted, no effect without the controllers), 14 and `--describe`. Load-time n_sub = 8.
-- **I1b**: ecu, dyno (with anti-windup), `ice.mean_value@1`, vehicle stub; the **BNR34 manifest** (§3) and its states; hash layout 2. Everything in I1a is re-recorded, and the I1a recordings must still give the I1a hashes under layout 1.
+- **I1b**: ecu, dyno (with anti-windup), `ice.mean_value@1`, vehicle stub; the **BNR34 manifest** (§3) and its states; hash layout 2. Everything in I1a is re-recorded, and the I1a recordings must still give the I1a hashes under layout 1. That is met by the **per-tick H** of the re-recorded I1a scenarios under layout 1, compared tick by tick with the I1a values (R3d A-low-2). Old I1a recording files are not replayed: the loader refuses them because their package hash does not match the current build's package.
   - **Moved from I1a to I1b (C2.15)**: I1a does not have these, and none can be reached under the prescribed-speed law.
-    - The fault guard (§5.1): sim.fault, restore-on-reject, "faulted" in hook 3 and the `{tick, fault, reason}` replay record. It comes with a test-only fault-injection hook.
+    - The fault guard (§5.1): sim.fault, restore-on-reject, "faulted" in hook 3 and the `{tick, fault, reason}` replay record. It comes with the test-only fault-injection hook, **hook 16** (§9).
     - Speed-source discovery by capability `crank.speed_source` (§2), with the zero-source and two-source refusal and its negative test package.
     - The ω clamp and Δθ ≥ 0 at each substep in core.crank (§5.1, §5.2).
     - λ_max computed from the package: 1/τ for prescribed_speed, the engineering formula for BNR34 (§5.1).

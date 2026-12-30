@@ -1,13 +1,25 @@
 # ENG-001-E | RB26DETT engine: physics specification (reduced order)
 
-- Owner: vehicle_engineer (session vss-design). **Revision 5 (2026-12-30.5)**, supersedes rev 4, which passed recheck R3c. Rev 5 rules on the I1b defaults of contract C2.15 §7, adds the stall rule for the idle PI and corrects the λ_max figure. Rev 5 is not yet re-reviewed.
+- Owner: vehicle_engineer (session vss-design). **Revision 6 (2026-12-30.6)**, supersedes rev 5 (passed recheck R3d with lows; committed in 0.1.0, b11dcc8). Rev 6 closes the R3d lows and adds contract C2.18. Rev 6 is not yet re-reviewed.
 - Vehicle pin: 2000 Nissan Skyline GT-R V·spec II, BNR34 road car, Japanese market, RB26DETT.
-- Parameter record: `data/BNR34.engine.params.json` rev 2026-12-29.3. Every value's status, sources, source quality and uncertainty live there. This document gives the equations.
+- Parameter record: `data/BNR34.engine.params.json` rev 2026-12-30.6 (adds `idle_pi_stall_rpm`). Every value's status, sources, source quality and uncertainty live there. This document gives the equations.
 - Calculators (independent of the implementation):
   - `engineering/calc/ENG-001_steady_state.ps1`, output in `ENG-001_steady_state.out.txt`; reproduce with `pwsh -File engineering/calc/ENG-001_steady_state.ps1 -Tune`.
   - `engineering/calc/ENG-001_dyno_pi.ps1` (rev 4: dyno PI sizing, anti-windup and setpoint steps), output in `ENG-001_dyno_pi.out.txt`, which holds four runs (default, `-J 0.10`, `-J 0.30`, `-NoAW`; the setpoint-step section always runs with anti-windup on).
 
-## 0. Changes in revision 5 (contract C2.15 defaults; lead approval of the stall rule)
+## 0. Changes in revision 6 (recheck R3d lows; contract C2.18)
+
+| Finding | Change | Section |
+|---|---|---|
+| R3d E-low-1 | The live §5.1 text already gave 7.33e3 in rev 5. The old figure survived only as a quote in the rev-5 change row, and that quote is reworded. | §0a |
+| R3d E-low-2 | Cranking wind-up numbers corrected: a nominal 30–45 ms crank ≈ 1e-5 m² (10–14 % of range); a 0.25 s slow restart ≈ 80 %. Rev 5's "about half in 0.2–0.3 s" withdrawn; the slow-restart reason for applying the rule in start is kept. | §4.4 |
+| R3d E-low-3 | Hand-back tick stated: end-of-tick I_idle = K_i·e·dt = 2.6e-7 m² at 300 rpm, and A_idle = A_max. | §4.4 |
+| R3d E-low-4 | Lead ruling: the low-speed reset wins over the frozen cases. `--freeze-idle-pi` freezes I_idle and A_idle in every case, including below 300 rpm. | §4.4 |
+| R3d E-low-5 | Lead ruling: the threshold is the data parameter `idle_pi_stall_rpm` = 300 (estimated, design choice). Data revision bumped. | §4.4, data/ |
+| Contract C2.18 | Dyno mode entry resets the stored setpoint to the mode default: none 0; constant_torque 0 with the ramp restarted; constant_speed ω at entry (bumpless) with I := 0; fan k_fan(392). Submission order stands, so send dyno_mode first. | §4.5 |
+| Evidence | R3d's independent checks, and vss-build's integrated I1b results for the start, hand-back and constant_speed re-entry, are cited. | §4.4, §4.5 |
+
+## 0a. Changes in revision 5 (contract C2.15 defaults; lead approval of the stall rule)
 
 | Item | Ruling or change | Section |
 |---|---|---|
@@ -16,8 +28,8 @@
 | Dyno setpoint units | **Confirmed with a definition for fan mode**: the dyno component converts the setpoint to SI when it is applied, and the hash stores SI. In `fan` mode the setpoint is T_ref, the absorbed torque at N_ref = 4,400 rpm. It is stored as k_fan = T_ref/ω_ref². The default 392 N·m gives k_fan = 1.846390e-3 N·m·s². | §4.5 |
 | constant_torque ramp | **Confirmed**: it restarts only on mode entry and ramps to the current setpoint. A setpoint change mid-ramp scales the ramp; after the ramp it is a step. | §4.5, §5.3 |
 | η_v | **Confirmed**: linear in rpm between knots, constant outside [600, 8,000] rpm (as since rev 2). | §4.2 |
-| Stall rule (lead approved 2026-12-30) | The idle PI is inactive while N < 300 rpm, and I_idle is **reset to 0** on every such tick. The approval said "with ignition = run". **Rev 5 applies it in start as well**: without that, the PI winds I_idle to about half its range during the ≈ 0.2–0.3 s of cranking and flares on start. The hand-back is stated. | §4.4, §5.3 |
-| λ_max | Corrected to use η_v,max = 0.8743: 7,257.9 + 67.4 ≈ 7,325 s⁻¹ (was "+ 51 ≈ 7.31e3"). n_sub stays 8. | §5.1 |
+| Stall rule (lead approved 2026-12-30) | The idle PI is inactive while N < 300 rpm, and I_idle is **reset to 0** on every such tick. The approval said "with ignition = run". **Rev 5 applies it in start as well**, against cranking wind-up (rev 5 overstated its size; corrected in rev 6). The hand-back is stated. | §4.4, §5.3 |
+| λ_max | Corrected to use η_v,max = 0.8743: 7,257.9 + 67.4 ≈ 7,325 s⁻¹, i.e. 7.33e3 (the rev-4 figure used η_v at N_max, + 51). n_sub stays 8. | §5.1 |
 
 ## 0b. Changes in revision 4 (recheck R3b low notes)
 
@@ -165,11 +177,20 @@ Constants: R = 287 J/(kg·K), γ = 1.4, T_c = 313 K, V_m = 2.5 L, √(R·T_c) = 
 
 ### 4.4 Idle control (generic PI, not Nissan's strategy)
 - Active when engine_on, α < 0.02, dyno mode = none and 300 rpm ≤ N < N_target + 500 rpm. Otherwise inactive, as follows.
-- **Low speed (rev 5, stall rule; lead approved 2026-12-30 for run, extended here to start)**: while N < 300 rpm with ignition = start or run, the PI is inactive. **I_idle := 0 on every such tick**, and A_idle = A0, the base steady bypass.
-  - Why reset rather than hold: at N < 300 the error is 650–950 rpm. Held or integrating, I_idle would carry wind-up from a stall or from cranking into the restart. At K_i = 4.0e-7 m²/(rpm·s), it would reach about half its range in the ≈ 0.2–0.3 s of cranking (estimate, not run). Reset is also stateless: it needs no extra hashed flag, and repeated crossings near 300 rpm only re-zero it.
-  - Why start as well: cranking runs with ignition = start, so limiting the rule to run (the approved wording) would leave the cranking wind-up in place.
-  - **Hand-back on restart**: start cranks the engine through 300 rpm. From the first tick with N ≥ 300, the PI is active with I_idle = 0, and A_idle = clamp(A0 + K_p·e, 0, A_idle,max). At 300 rpm, K_p·e = 2.0e-7 × 650 = 1.3e-4 m², so the bypass starts at A_idle,max (fully open) and closes as N approaches 950 rpm, while I_idle builds from 0. The starter still adds T_start below 400 rpm, and the driver moves ignition to run. The run-up and the settling onto 950 rpm are validation's `idle_warm` scenario (contract C2.15). The size of any idle flare is not computed here.
-- **Other inactive cases** (α ≥ 0.02, dyno mode ≠ none, N ≥ N_target + 500 rpm, engine_on false): I_idle frozen, A_idle = clamp(A0 + I_idle, 0, A_idle,max).
+- **Low speed (stall rule; rev 5, lead ruling: start or run)**: while N < N_stall with ignition = start or run, the PI is inactive. **I_idle := 0 on every such tick**, and A_idle = A0, the base steady bypass. N_stall = `idle_pi_stall_rpm` = 300 rpm (data/, status estimated, basis: design choice; rev 6, R3d E-low-5).
+  - **Precedence (rev 6, R3d E-low-4, lead ruling)**: the low-speed reset **wins over the frozen cases** below. With N < N_stall, I_idle := 0 even if α ≥ 0.02 or dyno mode ≠ none. The only exception is the test hook `--freeze-idle-pi` (hook 12), which freezes I_idle **and** A_idle at the fixture's values in every case, including below N_stall.
+  - Why reset rather than hold: at N < 300 the error is 650–950 rpm, so held or integrating, I_idle would carry wind-up into the restart. Reset is also stateless: it needs no extra hashed flag, and repeated crossings near 300 rpm only re-zero it.
+  - **Size of the cranking wind-up without the rule (rev 6, R3d E-low-2, corrected)**: K_i·e ≈ 4.0e-7 × 800 = 3.2e-4 m²/s, with a mean error of about 800 rpm over a 0 → 300 rpm crank. The upward range is A_idle,max − A0 = 1.013e-4 m².
+    - A nominal crank reaches 300 rpm in 30–45 ms and would wind up about **1e-5 m²** (10–14 % of the range).
+    - A slow restart, for example 0.25 s under a weak start or a load, would wind up about **80 %** (the slowest crossing in the reviewer's model, 216 ms, gives 68 %).
+    - Rev 5's "about half its range in 0.2–0.3 s" was wrong and is withdrawn. The reason to apply the rule in start as well is the slow restart; for a nominal crank the effect is small.
+  - **Review evidence (R3d, independent model)**: the unloaded net torque is +30 … +153 N·m over 100–600 rpm, so cranking crosses 300 rpm once (30–216 ms). Overrun from 8,000 rpm never drops below 718 rpm. The switch cannot chatter: the bypass area acts only through dp_m/dt, and under external load there is at most one step of frozen I. **No hysteresis is needed in I1b**; recheck when a drivetrain load arrives.
+  - **Hand-back on restart**: start cranks the engine through N_stall. The first tick with N ≥ N_stall starts with I_idle = 0. With the update-then-use order of the "Active" line below:
+    - the end-of-tick I_idle = K_i·e·dt (rev 6, R3d E-low-3) = 4.0e-7 × 650 × 1e-3 = **2.6e-7 m²** at N = 300 (e = 650 rpm);
+    - A_idle = clamp(A0 + K_p·e + I_idle, 0, A_idle,max) = A_idle,max, because K_p·e = 2.0e-7 × 650 = 1.3e-4 m². The bypass starts fully open and closes as N approaches 950 rpm, while I_idle builds from there.
+  - The starter still adds T_start below 400 rpm, and the driver moves ignition to run.
+  - Integrated evidence (vss-build, I1b, engine_off, 1.5 s in start, then run): I_idle stays exactly 0 while cranking below 300 rpm, and A_idle = A_max at hand-back. Speed peaks at 968 rpm and settles at 950.000 rpm with p_m 26.129 kPa and p_b 101.412 kPa.
+- **Other inactive cases** (α ≥ 0.02, dyno mode ≠ none, N ≥ N_target + 500 rpm, engine_on false), when N ≥ N_stall or ignition = off: I_idle frozen, A_idle = clamp(A0 + I_idle, 0, A_idle,max).
 - Active: e = N_target − N; I_idle ← clamp(I_idle + K_i·e·dt, −A0, A_idle,max − A0); A_idle = clamp(A0 + K_p·e + I_idle, 0, A_idle,max).
 - N_target = 950 rpm; A0 = 1.87e-5 m² (steady bypass at 950 rpm); A_idle,max = 1.2e-4 m²; updated once per tick, zero-order hold.
 
@@ -184,7 +205,19 @@ Constants: R = 287 J/(kg·K), γ = 1.4, T_c = 313 K, V_m = 2.5 L, √(R·T_c) = 
 | constant_speed | N_set [rpm] | ω_set = 2π·N_set/60 [rad/s] |
 | fan | T_ref [N·m], the absorbed torque at the fixed reference speed N_ref = 4,400 rpm | k_fan = T_ref/ω_ref² [N·m·s²/rad²], ω_ref = 460.767 rad/s. The default T_ref = 392 N·m gives k_fan = 1.846390e-3. |
 
-- **constant_torque ramp**: the ramp restarts only on entry to constant_torque. It runs r = min(1, t_since_entry/0.2 s) and T_load = r·T_set, always using the **current** setpoint.
+- **Mode entry (rev 6, contract C2.18)**: entering a mode resets the stored setpoint to that mode's default, because a stored SI value from another mode has no meaning in this one.
+
+  | Mode entered | Stored setpoint after entry | Also on entry |
+  |---|---|---|
+  | none | 0 | — |
+  | constant_torque | T_set := 0 N·m | the ramp restarts (r := 0) |
+  | constant_speed | ω_set := ω at the end of the previous tick (bumpless) | I := 0 |
+  | fan | k_fan for T_ref = 392 N·m at 4,400 rpm (1.846390e-3) | — |
+
+  - Commands keep submission order. A setpoint submitted **before** the mode command in the same tick is overwritten by the reset, so fixtures, the CLI scenario helper and the UI send `dyno_mode` first.
+  - Entering constant_speed with no new setpoint holds the entry speed. With I := 0, the first tick has u = K_p·0 + 0 = 0, and the integrator then builds the holding torque.
+  - Integrated check (vss-build, I1b): re-entering constant_speed at 6,800 rpm under WOT with no setpoint holds 6,800.000 rpm.
+- **constant_torque ramp**: the ramp restarts only on entry to constant_torque. It runs r = min(1, t_since_entry/0.2 s) and T_load = r·T_set, always using the **current** setpoint. A setpoint that arrives after entry uses the current r; it does not restart the ramp (lead, C2.18).
   - A setpoint change during the ramp rescales it, with no restart.
   - A change after the ramp is a step in T_load at that tick (§5.3 row 15).
   - r is the hashed load-ramp progress (ADR-001 §7.2 row 10).
@@ -363,8 +396,8 @@ Method: every source was opened. Pages were read through a web-fetch tool (text 
 4. New: should the dyno PI constants (§4.5) become package parameters, so that a future heavier engine can retune them? For ENG-001 they are core constants of `dyno.absorber@1`.
 
 ## 10. Handoff
-- systems_architect (A5): the ω clamp at each substep (§4.1), the floor and overspeed fault handling (§4.2, §4.7) and the dyno PI state (§4.5) are aligned with ADR-001 rev 5. Rev 5 adds no hashed field: the stall rule is stateless, and the fan setpoint is stored as k_fan in the existing setpoint slot. Rev 4 changes no hashed field: I is still one binary64; only its reset rule changed.
-- implementation_engineer (vss-build, I1b): rev 5 changes `ecu.basic_ice@1`: idle PI inactive at N < 300 rpm in start or run, with I_idle := 0 each such tick (§4.4). It also fixes the fan setpoint as T_ref at 4,400 rpm, stored as k_fan (§4.5), and confirms the other C2.15 defaults. Rev 4 still applies: setpoint changes keep I, and f_fade uses max(N, 0) in every RK4 stage.
+- systems_architect (A6): the ω clamp at each substep (§4.1), the floor and overspeed fault handling (§4.2, §4.7) and the dyno PI state (§4.5) are aligned with ADR-001 rev 6. Rev 5 and rev 6 add no hashed field: the stall rule is stateless, and the fan setpoint is stored as k_fan in the existing setpoint slot. Rev 4 changes no hashed field: I is still one binary64; only its reset rule changed.
+- implementation_engineer (vss-build, I1b): rev 6 adds the data parameter `idle_pi_stall_rpm` (300) for `ecu.basic_ice@1`, the low-speed precedence over the frozen cases, `--freeze-idle-pi` winning in every case, and the C2.18 mode-entry defaults (already implemented). Rev 5 still applies: idle PI inactive at N < 300 rpm in start or run, with I_idle := 0 each such tick (§4.4). It also fixes the fan setpoint as T_ref at 4,400 rpm, stored as k_fan (§4.5), and confirms the other C2.15 defaults. Rev 4 still applies: setpoint changes keep I, and f_fade uses max(N, 0) in every RK4 stage.
 - validation_engineer: §4.5 now specifies the dyno PI and its anti-windup, for V-09 C (R3v N-5). The smooth box now states p_m < p_amb separately. D4 sums W_clamp per substep. D5 checks θ at substep level.
 - implementation_engineer (I1b, after review): §4 is complete as written; data/ is read-only.
-- delivery_reviewer (vss-review): review rev 5 (C2.15 defaults, stall rule, λ_max correction).
+- delivery_reviewer (vss-review): review rev 6 (R3d lows, C2.18).

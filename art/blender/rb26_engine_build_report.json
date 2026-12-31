@@ -1,0 +1,852 @@
+{
+  "checks": {
+    "budget_ok": true,
+    "coplanar_opposite_examples_lod0": [],
+    "coplanar_opposite_examples_lod1": [],
+    "coplanar_opposite_faces_lod0": 0,
+    "coplanar_opposite_faces_lod1": 0,
+    "crankpin1_x_at_17p3deg_m": -0.010958,
+    "drive_rule_max_error": {
+      "cam_nose_deg": 1.4236274068935018e-05,
+      "crankpin_mesh_vs_oracle_m": 6.17839704849645e-08,
+      "piston_m": 6.774994454339378e-09,
+      "rod_bigend_mesh_vs_crankpin_mesh_m": 6.799876925421066e-08,
+      "rod_smallend_mesh_vs_pin_m": 1.1641532182693481e-10,
+      "valve_m": 0.0
+    },
+    "drive_rule_within_v17": true,
+    "glb_bytes": 4412304,
+    "glb_extras_on_piston_1": true,
+    "glb_reimport_names_match": true,
+    "glb_root_present": true,
+    "lobe_vs_valve_axis_at_peak_deg": 0.0,
+    "lod1_pairs_missing": [],
+    "materials_per_node_max": 1,
+    "nonmanifold_edges": {},
+    "piston_valve_clearance_min_m": 0.005501,
+    "privacy_failures": {},
+    "required_nodes_missing": [],
+    "rotation_clockwise_seen_from_front": true,
+    "triangles_lod0": 127846,
+    "triangles_lod1": 29286,
+    "valve_inclination_deg": 15.767
+  },
+  "nodes": {
+    "block": {
+      "class": "block",
+      "lod": 0,
+      "materials": [
+        "mat_block"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 15136,
+      "type": "MESH"
+    },
+    "block_LOD1": {
+      "class": "block",
+      "lod": 1,
+      "materials": [
+        "mat_block"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 2312,
+      "type": "MESH"
+    },
+    "cam_exhaust": {
+      "class": "cam",
+      "lod": "both",
+      "materials": [
+        "mat_cam"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 2488,
+      "type": "MESH"
+    },
+    "cam_intake": {
+      "class": "cam",
+      "lod": "both",
+      "materials": [
+        "mat_cam"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 2488,
+      "type": "MESH"
+    },
+    "charge_pipe": {
+      "class": "charge_pipe",
+      "lod": 0,
+      "materials": [
+        "mat_intake"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 7512,
+      "type": "MESH"
+    },
+    "charge_pipe_LOD1": {
+      "class": "charge_pipe",
+      "lod": 1,
+      "materials": [
+        "mat_intake"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 952,
+      "type": "MESH"
+    },
+    "coil_cover": {
+      "class": "coil_cover",
+      "lod": 0,
+      "materials": [
+        "mat_coil_cover"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 4540,
+      "type": "MESH"
+    },
+    "coil_cover_LOD1": {
+      "class": "coil_cover",
+      "lod": 1,
+      "materials": [
+        "mat_coil_cover"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 244,
+      "type": "MESH"
+    },
+    "covers": {
+      "class": "cover",
+      "lod": 0,
+      "materials": [
+        "mat_cover"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 6340,
+      "type": "MESH"
+    },
+    "covers_LOD1": {
+      "class": "cover",
+      "lod": 1,
+      "materials": [
+        "mat_cover"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 236,
+      "type": "MESH"
+    },
+    "crank": {
+      "class": "crank",
+      "lod": "both",
+      "materials": [
+        "mat_crank"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 1196,
+      "type": "MESH"
+    },
+    "engine_origin": {
+      "class": "placement",
+      "lod": null,
+      "type": "EMPTY"
+    },
+    "exhaust_manifold": {
+      "class": "exhaust",
+      "lod": 0,
+      "materials": [
+        "mat_exhaust"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 13616,
+      "type": "MESH"
+    },
+    "exhaust_manifold_LOD1": {
+      "class": "exhaust",
+      "lod": 1,
+      "materials": [
+        "mat_exhaust"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 2236,
+      "type": "MESH"
+    },
+    "front_drive": {
+      "class": "drive",
+      "lod": 0,
+      "materials": [
+        "mat_drive"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 7544,
+      "type": "MESH"
+    },
+    "front_drive_LOD1": {
+      "class": "drive",
+      "lod": 1,
+      "materials": [
+        "mat_drive"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 1012,
+      "type": "MESH"
+    },
+    "head": {
+      "class": "head",
+      "lod": 0,
+      "materials": [
+        "mat_head"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 10890,
+      "type": "MESH"
+    },
+    "head_LOD1": {
+      "class": "head",
+      "lod": 1,
+      "materials": [
+        "mat_head"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 2138,
+      "type": "MESH"
+    },
+    "hoses": {
+      "class": "hose",
+      "lod": 0,
+      "materials": [
+        "mat_hose"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 12732,
+      "type": "MESH"
+    },
+    "hoses_LOD1": {
+      "class": "hose",
+      "lod": 1,
+      "materials": [
+        "mat_hose"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 1048,
+      "type": "MESH"
+    },
+    "intake_runners": {
+      "class": "intake",
+      "lod": 0,
+      "materials": [
+        "mat_intake"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 12580,
+      "type": "MESH"
+    },
+    "intake_runners_LOD1": {
+      "class": "intake",
+      "lod": 1,
+      "materials": [
+        "mat_intake"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 1412,
+      "type": "MESH"
+    },
+    "piston_1": {
+      "class": "piston",
+      "lod": "both",
+      "materials": [
+        "mat_piston"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 248,
+      "type": "MESH"
+    },
+    "piston_2": {
+      "class": "piston",
+      "lod": "both",
+      "materials": [
+        "mat_piston"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 248,
+      "type": "MESH"
+    },
+    "piston_3": {
+      "class": "piston",
+      "lod": "both",
+      "materials": [
+        "mat_piston"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 248,
+      "type": "MESH"
+    },
+    "piston_4": {
+      "class": "piston",
+      "lod": "both",
+      "materials": [
+        "mat_piston"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 248,
+      "type": "MESH"
+    },
+    "piston_5": {
+      "class": "piston",
+      "lod": "both",
+      "materials": [
+        "mat_piston"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 248,
+      "type": "MESH"
+    },
+    "piston_6": {
+      "class": "piston",
+      "lod": "both",
+      "materials": [
+        "mat_piston"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 248,
+      "type": "MESH"
+    },
+    "plenum": {
+      "class": "plenum",
+      "lod": 0,
+      "materials": [
+        "mat_intake"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 3336,
+      "type": "MESH"
+    },
+    "plenum_LOD1": {
+      "class": "plenum",
+      "lod": 1,
+      "materials": [
+        "mat_intake"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 204,
+      "type": "MESH"
+    },
+    "port_ex_1": {
+      "class": "port_ex",
+      "lod": "both",
+      "materials": [
+        "mat_exhaust"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 76,
+      "type": "MESH"
+    },
+    "port_ex_2": {
+      "class": "port_ex",
+      "lod": "both",
+      "materials": [
+        "mat_exhaust"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 76,
+      "type": "MESH"
+    },
+    "port_ex_3": {
+      "class": "port_ex",
+      "lod": "both",
+      "materials": [
+        "mat_exhaust"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 76,
+      "type": "MESH"
+    },
+    "port_ex_4": {
+      "class": "port_ex",
+      "lod": "both",
+      "materials": [
+        "mat_exhaust"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 76,
+      "type": "MESH"
+    },
+    "port_ex_5": {
+      "class": "port_ex",
+      "lod": "both",
+      "materials": [
+        "mat_exhaust"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 76,
+      "type": "MESH"
+    },
+    "port_ex_6": {
+      "class": "port_ex",
+      "lod": "both",
+      "materials": [
+        "mat_exhaust"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 76,
+      "type": "MESH"
+    },
+    "port_in_1": {
+      "class": "port_in",
+      "lod": "both",
+      "materials": [
+        "mat_intake"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 76,
+      "type": "MESH"
+    },
+    "port_in_2": {
+      "class": "port_in",
+      "lod": "both",
+      "materials": [
+        "mat_intake"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 76,
+      "type": "MESH"
+    },
+    "port_in_3": {
+      "class": "port_in",
+      "lod": "both",
+      "materials": [
+        "mat_intake"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 76,
+      "type": "MESH"
+    },
+    "port_in_4": {
+      "class": "port_in",
+      "lod": "both",
+      "materials": [
+        "mat_intake"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 76,
+      "type": "MESH"
+    },
+    "port_in_5": {
+      "class": "port_in",
+      "lod": "both",
+      "materials": [
+        "mat_intake"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 76,
+      "type": "MESH"
+    },
+    "port_in_6": {
+      "class": "port_in",
+      "lod": "both",
+      "materials": [
+        "mat_intake"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 76,
+      "type": "MESH"
+    },
+    "rod_1": {
+      "class": "rod",
+      "lod": "both",
+      "materials": [
+        "mat_rod"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 212,
+      "type": "MESH"
+    },
+    "rod_2": {
+      "class": "rod",
+      "lod": "both",
+      "materials": [
+        "mat_rod"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 212,
+      "type": "MESH"
+    },
+    "rod_3": {
+      "class": "rod",
+      "lod": "both",
+      "materials": [
+        "mat_rod"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 212,
+      "type": "MESH"
+    },
+    "rod_4": {
+      "class": "rod",
+      "lod": "both",
+      "materials": [
+        "mat_rod"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 212,
+      "type": "MESH"
+    },
+    "rod_5": {
+      "class": "rod",
+      "lod": "both",
+      "materials": [
+        "mat_rod"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 212,
+      "type": "MESH"
+    },
+    "rod_6": {
+      "class": "rod",
+      "lod": "both",
+      "materials": [
+        "mat_rod"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 212,
+      "type": "MESH"
+    },
+    "spark_1": {
+      "class": "spark",
+      "lod": "both",
+      "materials": [
+        "mat_spark"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 104,
+      "type": "MESH"
+    },
+    "spark_2": {
+      "class": "spark",
+      "lod": "both",
+      "materials": [
+        "mat_spark"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 104,
+      "type": "MESH"
+    },
+    "spark_3": {
+      "class": "spark",
+      "lod": "both",
+      "materials": [
+        "mat_spark"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 104,
+      "type": "MESH"
+    },
+    "spark_4": {
+      "class": "spark",
+      "lod": "both",
+      "materials": [
+        "mat_spark"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 104,
+      "type": "MESH"
+    },
+    "spark_5": {
+      "class": "spark",
+      "lod": "both",
+      "materials": [
+        "mat_spark"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 104,
+      "type": "MESH"
+    },
+    "spark_6": {
+      "class": "spark",
+      "lod": "both",
+      "materials": [
+        "mat_spark"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 104,
+      "type": "MESH"
+    },
+    "turbo_housings": {
+      "class": "turbo",
+      "lod": 0,
+      "materials": [
+        "mat_turbo"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 17752,
+      "type": "MESH"
+    },
+    "turbo_housings_LOD1": {
+      "class": "turbo",
+      "lod": 1,
+      "materials": [
+        "mat_turbo"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 1624,
+      "type": "MESH"
+    },
+    "turbo_wheel_front": {
+      "class": "wheel",
+      "lod": "both",
+      "materials": [
+        "mat_wheel"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 156,
+      "type": "MESH"
+    },
+    "turbo_wheel_rear": {
+      "class": "wheel",
+      "lod": "both",
+      "materials": [
+        "mat_wheel"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 156,
+      "type": "MESH"
+    },
+    "valve_ex_1_a": {
+      "class": "valve_ex",
+      "lod": "both",
+      "materials": [
+        "mat_valve_ex"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 212,
+      "type": "MESH"
+    },
+    "valve_ex_1_b": {
+      "class": "valve_ex",
+      "lod": "both",
+      "materials": [
+        "mat_valve_ex"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 212,
+      "type": "MESH"
+    },
+    "valve_ex_2_a": {
+      "class": "valve_ex",
+      "lod": "both",
+      "materials": [
+        "mat_valve_ex"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 212,
+      "type": "MESH"
+    },
+    "valve_ex_2_b": {
+      "class": "valve_ex",
+      "lod": "both",
+      "materials": [
+        "mat_valve_ex"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 212,
+      "type": "MESH"
+    },
+    "valve_ex_3_a": {
+      "class": "valve_ex",
+      "lod": "both",
+      "materials": [
+        "mat_valve_ex"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 212,
+      "type": "MESH"
+    },
+    "valve_ex_3_b": {
+      "class": "valve_ex",
+      "lod": "both",
+      "materials": [
+        "mat_valve_ex"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 212,
+      "type": "MESH"
+    },
+    "valve_ex_4_a": {
+      "class": "valve_ex",
+      "lod": "both",
+      "materials": [
+        "mat_valve_ex"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 212,
+      "type": "MESH"
+    },
+    "valve_ex_4_b": {
+      "class": "valve_ex",
+      "lod": "both",
+      "materials": [
+        "mat_valve_ex"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 212,
+      "type": "MESH"
+    },
+    "valve_ex_5_a": {
+      "class": "valve_ex",
+      "lod": "both",
+      "materials": [
+        "mat_valve_ex"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 212,
+      "type": "MESH"
+    },
+    "valve_ex_5_b": {
+      "class": "valve_ex",
+      "lod": "both",
+      "materials": [
+        "mat_valve_ex"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 212,
+      "type": "MESH"
+    },
+    "valve_ex_6_a": {
+      "class": "valve_ex",
+      "lod": "both",
+      "materials": [
+        "mat_valve_ex"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 212,
+      "type": "MESH"
+    },
+    "valve_ex_6_b": {
+      "class": "valve_ex",
+      "lod": "both",
+      "materials": [
+        "mat_valve_ex"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 212,
+      "type": "MESH"
+    },
+    "valve_in_1_a": {
+      "class": "valve_in",
+      "lod": "both",
+      "materials": [
+        "mat_valve_in"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 212,
+      "type": "MESH"
+    },
+    "valve_in_1_b": {
+      "class": "valve_in",
+      "lod": "both",
+      "materials": [
+        "mat_valve_in"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 212,
+      "type": "MESH"
+    },
+    "valve_in_2_a": {
+      "class": "valve_in",
+      "lod": "both",
+      "materials": [
+        "mat_valve_in"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 212,
+      "type": "MESH"
+    },
+    "valve_in_2_b": {
+      "class": "valve_in",
+      "lod": "both",
+      "materials": [
+        "mat_valve_in"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 212,
+      "type": "MESH"
+    },
+    "valve_in_3_a": {
+      "class": "valve_in",
+      "lod": "both",
+      "materials": [
+        "mat_valve_in"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 212,
+      "type": "MESH"
+    },
+    "valve_in_3_b": {
+      "class": "valve_in",
+      "lod": "both",
+      "materials": [
+        "mat_valve_in"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 212,
+      "type": "MESH"
+    },
+    "valve_in_4_a": {
+      "class": "valve_in",
+      "lod": "both",
+      "materials": [
+        "mat_valve_in"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 212,
+      "type": "MESH"
+    },
+    "valve_in_4_b": {
+      "class": "valve_in",
+      "lod": "both",
+      "materials": [
+        "mat_valve_in"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 212,
+      "type": "MESH"
+    },
+    "valve_in_5_a": {
+      "class": "valve_in",
+      "lod": "both",
+      "materials": [
+        "mat_valve_in"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 212,
+      "type": "MESH"
+    },
+    "valve_in_5_b": {
+      "class": "valve_in",
+      "lod": "both",
+      "materials": [
+        "mat_valve_in"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 212,
+      "type": "MESH"
+    },
+    "valve_in_6_a": {
+      "class": "valve_in",
+      "lod": "both",
+      "materials": [
+        "mat_valve_in"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 212,
+      "type": "MESH"
+    },
+    "valve_in_6_b": {
+      "class": "valve_in",
+      "lod": "both",
+      "materials": [
+        "mat_valve_in"
+      ],
+      "nonmanifold_edges": 0,
+      "tris": 212,
+      "type": "MESH"
+    }
+  },
+  "task": "ENG-001-M6 (ART2b)"
+}

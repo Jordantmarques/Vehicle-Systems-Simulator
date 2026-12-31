@@ -1,6 +1,6 @@
 # D5 concept render scripts (ENG-001-D5 / D6)
 
-Original project scripts. The engine geometry is blocking built in code from data/BNR34.engine.params.json values plus labelled estimates. The only input file is the project body model art/export/bnr34_body.glb. It derives from "Nissan Skyline R34 GT-R" by tikiteyboo (Blend Swap #92438), CC BY 3.0, modified, The script loads it only for the `in_car` view (line 265), so only that render (D5_01_in_car.png) contains CC BY 3.0 material. It needs the credit line from art/CREDITS.md. The stand, cutaway and schematic renders contain no third-party content.
+Original project scripts. The engine geometry is blocking built in code from data/BNR34.engine.params.json values plus labelled estimates. The only input file is the project body model art/export/bnr34_body.glb. It derives from "Nissan Skyline R34 GT-R" by tikiteyboo (Blend Swap #92438), CC BY 3.0, modified. The script loads it only for the `in_car` view (line 265), so only that render (D5_01_in_car.png) contains CC BY 3.0 material. It needs the credit line from art/CREDITS.md. The stand, cutaway and schematic renders contain no third-party content.
 
 | File | What it does |
 |---|---|

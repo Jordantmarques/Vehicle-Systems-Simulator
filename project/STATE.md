@@ -98,3 +98,10 @@ All are recorded in DECISIONS.md:
 
 ### Privacy
 From this version on, committed files contain no local user paths: the 8 art/review PNGs were stripped, and AGENTS.md has a new rule. Older history is unchanged (user decision).
+
+## Update 2026-12-31, version 0.2.2 (commit 89822c6)
+- Sound method D8e has passed: R21, R25 and R30, plus the closure check. The demos and their credits are in design/sound/.
+- The user approved the final engine look (G-ENG). The ART2b/ART3 geometry review (R32) is running.
+- Under review: ADR rev 14.1 (R34) and D6j with D9 rev .2 (R33).
+- I2-1b is in progress at vss-build.
+- Waiting on the user: the R1 audio download.

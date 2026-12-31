@@ -1,6 +1,6 @@
 {
  "file": "bnr34_body.glb",
- "bytes": 8269564,
+ "bytes": 8395348,
  "images": 0,
  "textures": 0,
  "cameras": 0,
@@ -231,6 +231,15 @@
   }
  ],
  "nodes": {
+  "bay_liner": {
+   "parent": "bnr34",
+   "world_translation": [
+    0,
+    0,
+    0
+   ],
+   "triangles": 524
+  },
   "body": {
    "parent": "bnr34",
    "world_translation": [
@@ -366,6 +375,15 @@
    ],
    "triangles": 11603
   },
+  "hood_hinge_arm": {
+   "parent": "hood",
+   "world_translation": [
+    0.0,
+    0.9407,
+    -0.7586
+   ],
+   "triangles": 24
+  },
   "hood": {
    "parent": "bnr34",
    "world_translation": [
@@ -499,6 +517,15 @@
     0,
     0
    ]
+  },
+  "bay_liner_LOD1": {
+   "parent": "bnr34_LOD1",
+   "world_translation": [
+    0,
+    0,
+    0
+   ],
+   "triangles": 396
   },
   "body_LOD1": {
    "parent": "bnr34_LOD1",
@@ -635,6 +662,15 @@
    ],
    "triangles": 1815
   },
+  "hood_hinge_arm_LOD1": {
+   "parent": "hood_LOD1",
+   "world_translation": [
+    0.0,
+    0.9407,
+    -0.7586
+   ],
+   "triangles": 24
+  },
   "hood_LOD1": {
    "parent": "bnr34_LOD1",
    "world_translation": [
@@ -768,6 +804,15 @@
     0,
     0
    ]
+  },
+  "bay_liner_LOD2": {
+   "parent": "bnr34_LOD2",
+   "world_translation": [
+    0,
+    0,
+    0
+   ],
+   "triangles": 268
   },
   "body_LOD2": {
    "parent": "bnr34_LOD2",
@@ -904,6 +949,15 @@
    ],
    "triangles": 432
   },
+  "hood_hinge_arm_LOD2": {
+   "parent": "hood_LOD2",
+   "world_translation": [
+    0.0,
+    0.9407,
+    -0.7586
+   ],
+   "triangles": 24
+  },
   "hood_LOD2": {
    "parent": "bnr34_LOD2",
    "world_translation": [
@@ -1037,14 +1091,61 @@
     0,
     0
    ]
+  },
+  "pick_body": {
+   "parent": "bnr34_pick",
+   "world_translation": [
+    0,
+    0,
+    0
+   ],
+   "triangles": 778
+  },
+  "pick_engine_bay": {
+   "parent": "bnr34_pick",
+   "world_translation": [
+    0,
+    0,
+    0
+   ],
+   "triangles": 12
+  },
+  "bnr34_pick": {
+   "parent": null,
+   "world_translation": [
+    0,
+    0,
+    0
+   ]
+  },
+  "engine_mount": {
+   "parent": null,
+   "world_translation": [
+    0,
+    0.4,
+    -1.005
+   ]
   }
  },
  "lod_triangles": {
-  "bnr34": 254425,
-  "bnr34_LOD1": 59943,
-  "bnr34_LOD2": 14932
+  "bnr34": 254973,
+  "bnr34_LOD1": 60363,
+  "bnr34_LOD2": 15224,
+  "bnr34_pick": 790
  },
  "hero_bounds_by_part_godot": {
+  "bay": {
+   "min": [
+    -0.8,
+    0.14,
+    -1.97
+   ],
+   "max": [
+    0.8,
+    0.905,
+    -0.955
+   ]
+  },
   "body": {
    "min": [
     -0.89,

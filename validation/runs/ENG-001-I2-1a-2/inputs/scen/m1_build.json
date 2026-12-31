@@ -1,0 +1,1 @@
+{ "package": "../../../../../build/vi2a-src/packages/bnr34_vspec2_2000", "initial_state": "idle_warm", "dt": 0.001, "seed": 0, "ticks": 400, "inputs": [ { "tick": 0, "channel": "in.accelerator_analog", "value": 1.0 } ] }

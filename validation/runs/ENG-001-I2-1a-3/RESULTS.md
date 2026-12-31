@@ -1,0 +1,13 @@
+# ENG-001-I2-1a-3: V-14 l (I1 regression of the I2-1a build, I2 plan rev 2 §10.1)
+
+- validation_engineer (vss-review), 2026-12-30. **Verdict: PASS.** Every compared output is byte-identical.
+- Code: the I2-1a snapshot build of ENG-001-I2-1a-2 (`build/vi2a-src`, manifest 36a6e1538ba1063aab9fa4a110a22bad58b46c4a12cd1c6bdc40e205149e148f) against the freeze-4 snapshot build `build/vr1b4-src` (0.2.0 code; checked against ENG-001-I1b.freeze4.manifest, 0 files differing). Script `scripts/run_v14l.ps1` rev 2; plan `inputs/ENG-001_I2-1a_validation_plan.md` (sha256 9fb43273eeaf85b58e9aa6e6ea7d19c71c810d5d57f0f757db83bb8c4dee5096). Detail: `results_v14l.json`.
+
+| Part | Result | What was shown |
+|---|---|---|
+| l1 (7 runs) | PASS 7 / 7 | V01, V15_f4, V13_a_A, FXIDLE_regen and V09B3 α 0.05 at dt 1000, 500, 250 µs: trace.csv, hashes.csv, events.jsonl and ops.jsonl byte-identical to the committed ENG-001-I1b-4 outputs on the same package 945f606b; run.json differs only in command_line, package (dir), saved_state (file path), scenario and wall_time_s; regenerated idle_warm state identical in every key. |
+| l2 ON (7 fixtures, 5 replays) | PASS (see note) | tap_hold, short, step_cycle, bnr34_dyno, bnr34_fault (overspeed injected at tick 2000, exit 7 both), tap_hold `--n-sub 1`, idle_warm generation: all outputs byte-identical between the 0.2.0 and I2-1a binaries; the tap_hold recording body identical; its replays headless, 60 fps, 144 fps, uncapped and jitter 5–50 ms identical. |
+| l2 OFF | PASS (see note) | bnr34_dyno and idle_warm generation byte-identical; the prescribed fixtures and their replays are refused by both OFF builds identically (exit 2, "test-only type … refused: this build has VSS_TEST_COMPONENTS=OFF"), as the OFF build must. |
+
+- **Note on the script's FAIL flags (disclosed).** `results_v14l.json` marks 12 l2 rows FAIL. In every one, all compared outputs are identical. The flags come from two script criteria stricter than the plan's: (1) the script required equal `package.hash`. The reference snapshot carries params rev .7, I2-1a carries .8, so the BNR34 hash is 22d0ed44 vs 945f606b and the prescribed package (which reads the same data file; its own files are identical) f7aa863e vs 9ccf714a. Plan §10.1 lists package_hash as allowed "where the package bytes change", and l1 shows the I2-1a build on the .8 package reproduces I1b-4. (2) The OFF rows required exit 0 or 7, but the OFF build's refusal of test packages is the expected behaviour, identical in both builds. The verdict applies the plan's criterion; no expected value was changed.
+- **Fixture not found:** `tap_every1` (plan §10.1 list) is not among core/tests/scenarios in either snapshot; not run.

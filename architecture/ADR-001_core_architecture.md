@@ -1,15 +1,54 @@
 # ADR-001 | Core architecture, signal contract and timing
 
-- Task: ENG-001-A9. Owner: systems_architect (session vss-design). **Revision 10, 2026-12-30**, supersedes rev 9 (A8c, review R3h: CHANGES REQUIRED) and rev 8 (passed review R3g; committed in 0.1.6). Status: proposed, awaiting review by vss-review.
+- Task: ENG-001-A12. Owner: systems_architect (session vss-design). **Revision 13, 2026-12-30**, supersedes rev 12 (A11, review R22: **PASS**, 1 LOW to close before I2-5 freezes, 4 nits), rev 11 (A10b, review R20: CHANGES REQUIRED, 1 MEDIUM, 1 LOW, nits), rev 10 (A9, passed review R16, with lows for the next revision), rev 9 (A8c, review R3h: CHANGES REQUIRED) and rev 8 (passed review R3g; committed in 0.1.6). Status: proposed, awaiting review by vss-review. Rev 12 passed R22 (gate G-ADR open). Rev 13 closes R22 B-L1 and the nits and fills the five hook 13 gaps from I2 plan rev 3 §2.3, before I2-1b fixes the hook 13 key set.
 - Inputs:
-  - contract project/changes/ENG-001.contract.md **C2.27** (rev 10 binds C2.26: load-time state check, hook 18, hook 17 reserved; rev 8 bound C2.22 and C2.23). The contract is normative where it is more specific than this ADR.
-  - review record project/changes/ENG-001.reviews.md (R1, R3, R3v, R4v, C2.8 recheck, R3b, R3c, R3d, R3e, R3f, R3g, R3h, R11c);
+  - contract project/changes/ENG-001.contract.md **C2.29** (rev 12 binds C2.29: the hook 13 field names, key order and schema tag are fixed by this ADR; rev 11 bound C2.28: hook 13 field list owned here, hook 19; rev 10 bound C2.26: load-time state check, hook 18, hook 17 reserved; rev 8 bound C2.22 and C2.23). The contract is normative where it is more specific than this ADR.
+  - review record project/changes/ENG-001.reviews.md (R1, R3, R3v, R4v, C2.8 recheck, R3b, R3c, R3d, R3e, R3f, R3g, R3h, R11c, R16, R18, R20, R22);
   - validation/ENG-001_cases_I2_draft.md §1 (hook 13 fields, proposal 13a; frame capture);
   - engineering/ENG-001_engine_spec.md **rev 10** (§4, §5; revs 9 and 10 change no equation or number);
   - data/BNR34.engine.params.json rev 2026-12-30.8 (text-only change to `idle_bypass_area_min`; the required ids in §3 are those of rev .7).
 - Stack: bound by contract §1 (C++20 `vss_core`, MSVC `/fp:precise`, Godot 4.8.stable GDExtension front end built against godot-cpp 10.0.1-stable, commit 7d69bf214ce5f4bd2a75ce9047f606bdd536e679, submodule third_party/godot-cpp (contract C2.11); in-process for ENG-001). This ADR stays language-neutral where the contract does not bind it.
 
 ## 0. Changes
+
+### Revision 13 (A12: review R22 part B; I2 plan rev 3 hook 13 gaps)
+
+| Finding | Change | Section |
+|---|---|---|
+| R22 B-L1 | The engine counters count only what the renderer can draw this frame. A node outside its visibility range, measured from the main camera, is not counted, so LOD0 and LOD1 nodes switched by visibility ranges are never counted together. Automatic mesh LOD is not used under `engine`, so the index count is the count drawn. | §9 (x) |
+| R22 B-N1 | The number format is exhaustive: a named `%.9g` list, integers as integers, and every other number `%.17g`. `rate` means `sim.rate`. | §9 |
+| R22 B-N2 | The resume step back is **at most** one tick: it equals dt when acc = 0. | §5.4 |
+| R22 B-N3 | The value observed in the resume frame is stated: the accumulator is fed in that frame, so the displayed time changes by rate·real_dt − (1 − α)·dt. `advance_until_angle` goes with step_angle (either direction). The step counter is no longer named like the snapshot index. | §5.4 |
+| I2 plan rev 3 §2.3 gaps | New fields: (iv-b) `selection`, (iv-c) `indicators` (limiter label, behind-realtime warning and slow-motion hint, with their visibility and text), (viii) `tooltip` per control, and (xiii) `overlay` (the F3 overlay, its visibility and its strings as displayed). | §9 |
+| — | Schema stays `"hook13/1"`: I2-1b has not fixed the key set yet. No signal, hashed field, timing rule or shipped behaviour changes. | §9 |
+
+### Revision 12 (A11: review R20 part B; contract C2.29; validation d2.15 hook 13 gaps)
+
+| Finding | Change | Section |
+|---|---|---|
+| R20 B-M1 | Hook 13 (x) gains `triangles_engine` and `draw_calls_engine`, counted over the engine node subtree. These are derived figures, not renderer counters. The engine_visual §5 budgets are gated on them; the main-view counters are reported but do not gate those budgets. | §9 (x) |
+| R20 B-L1 | Contract C2.29 says this ADR owns the hook 13 names, key order and schema tag. Rev 12 binds C2.29. | header, §9 |
+| R20 O1, A-L3 | Resume can move the displayed time **back** by up to one tick: a plain pause shows core state at t_core, and resume shows interpolated state at t_core − (1 − α)·dt. While paused, the displayed sim time is t_core, also when θ* is shown. The turbo angle follows the signed change, with no clamp (engine_visual §2). | §5.4, §9 (iii) |
+| R20 B-N1 | The hook 9 synthetic clock is stated apart from the driver's person-like actions. It replaces the real_dt source of the §5.4 accumulator; ticks still run only through TimeControl. | §9 |
+| R20 B-N2 | `alpha` is a top-level key after `theta_display`, followed by the new `display_sim_time`. | §9 (iii) |
+| R20 B-N3 | Number format: float32 values (transforms, shader uniforms, colours) `%.9g`; double values (`sim_time`, `display_sim_time`, `driving_value`, `rate`) `%.17g`. | §9 |
+| R20 B-N4 | Punctuation in (ix). | §9 (ix) |
+| R20 B-N5 | Controls the vehicle architecture never supports are absent from `controls`; `hidden` is a supported control not shown in the current layout. | §9 (viii) |
+| d2.15 gaps (lead rulings on V16) | New (iii-b) `view` (hood angle and the four view options), (v) highlight `material` and `color`, (xii) `settings` (reduced motion and its source, text scale), and the driver actions `set_reduced_motion` and the Hood open toggle by name. Control border style stays a frame check (hook 19), not a field. | §9 |
+| — | Schema stays `"hook13/1"`: no I2 freeze has fixed the hook 13 key set yet. No signal, hashed field, timing rule or shipped behaviour changes. | §9 |
+
+### Revision 11 (A10: review R16 lows; R18 A-L4; contract C2.28; hook 13 names)
+
+| Finding | Change | Section |
+|---|---|---|
+| A10-L1 | Hook 13 has two parts with different rules: the **readout** only reads; the **driver** acts only through the normal UI and adapter path, as a person could, and has no other write path into Sim. The old "it only reads" sentence covered both. | §9 |
+| R16 nit | Cites C2.28 (hook 13 list, hook 19). | header, §9 |
+| R16 nit | §9 hooks are listed in number order (3, 12–19), followed by the build option and seams. | §9 |
+| R16 nit | "Guard invariant" was used both for the fault guard's tests and for the whole load check. The load check is now the **load-time state check**, with two kinds: the fault-guard invariants and the clamp invariant (ω ≥ 0). Hook 18 skips the load-time state check, both kinds. | §3, §9 |
+| R18 A-L4 | Hook 13 gains fields (vii) material parameters and particle state, (viii) control state in Godot terms, (ix) accessibility names, and (x) rendering adapter and renderer counters. | §9 |
+| Godot 4.8 check (vss-build, A10b) | Every API name in (vii)–(x) exists in the pinned Godot 4.8 (godot-cpp 7d69bf2). Three fixes: `renderer` records the driver name, API version and rendering method separately; `focusable` means keyboard-focusable (FOCUS_ALL) and `focus_mode` is recorded; renderer counters are recorded for all viewports and for the main 3D view, and describe the previous frame. `a11y` is never null in 4.8. | §9 |
+| I2 plan Q6 | Hook 13 field names, key order, number format and the schema tag are fixed here (architect ruling to vss-build, 2026-12-30); implementation_engineer records them in the I2 freeze. | §9 |
+| — | No signal, hashed field, timing rule or shipped behaviour changes. | — |
 
 ### Revision 10 (A9: review R3h; contract C2.26; I2 hooks)
 
@@ -169,12 +208,12 @@ H1 substep scheme; θ* stepping; input semantics; hash list; single-writer check
 - **No `events` field (C2.15)**: event angles come only from the package's parameter file in data/: the valve open angles and durations, and the spark phase, per the cylinder phasing. The loader computes them once at load. There is no events.json.
 - **`idle_warm` (C2.15)**: generated by a recorded vss_cli scenario from `engine_off` and a start, until validation's steady criterion holds (5 rpm, 0.1 kPa). The scenario and its H are recorded next to the state file.
 - **State validity at load (R3f-L1, rev 8)**: `reset` and `load_snapshot` refuse a state whose `I_idle` lies outside [idle_bypass_area_min − idle_bypass_area_base, idle_bypass_area_max − idle_bypass_area_base], with a message naming that range and the value found. No state reached by the rev-7 idle PI lies outside it, so this only catches hand-edited or foreign files.
-- **State validity at load, guard invariants (contract C2.26; R11c note, architect ruling, rev 9; rev 10 A9)**: `reset` and `load_snapshot` also refuse a state that no accepted tick could have ended in. Two kinds of invariant are checked once on the loaded state, for the components the package has:
-  - the fault guard's state tests (§5.1): any carried value non-finite, ω > 2π·9,000/60 rad/s (overspeed), or p_m < plenum_pressure_floor;
-  - the crank clamp invariant (§5.1, ω clamp at every substep end): ω < 0 is refused. This is not a guard test: a tick never faults on ω < 0, the clamp sets it to 0.
+- **State validity at load: the load-time state check (contract C2.26; R11c note, architect ruling, rev 9; rev 10 A9; named in rev 11)**: `reset` and `load_snapshot` also refuse a state that no accepted tick could have ended in. Two kinds of invariant are checked once on the loaded state, for the components the package has:
+  - the **fault-guard invariants**, i.e. the fault guard's state tests (§5.1): any carried value non-finite, ω > 2π·9,000/60 rad/s (overspeed), or p_m < plenum_pressure_floor;
+  - the **clamp invariant** (§5.1, ω clamp at every substep end): ω < 0 is refused. This is not a guard test: a tick never faults on ω < 0, the clamp sets it to 0.
   - The message names the field, the limit and the value found.
   - Why refuse: every accepted tick ends inside these limits (§5.1 and the ω clamp), so such a state is hand-edited or foreign, the same case as R3f-L1. Accepting it would start a run outside the domain the hashes, the guard and the validation rely on. Without the check, a loaded ω above the limit faults at the first RHS evaluation of the first tick, so a bad file shows up as a run that halts at tick 0 instead of as a load error naming the field.
-  - Tests (A9-M1): of the two R11b M-1 stage-only overspeed tests, only the **prescribed** one loads a state above the limit (ω = limit + 0.05 rad/s); it uses **hook 18** (C2.26, §9), a test-builds-only loader variant that skips the guard-invariant check and nothing else (the R3f-L1 and layout checks still apply). The **BNR34** test loads ω = limit − 0.465 rad/s (the stage-only crossing comes from the RK4 stages, not the start state), which the shipped loader accepts, so it keeps the normal `load_snapshot`. Hook 18 is compiled only with the test components, like hook 16, and is never in shipped builds.
+  - Tests (A9-M1): of the two R11b M-1 stage-only overspeed tests, only the **prescribed** one loads a state above the limit (ω = limit + 0.05 rad/s); it uses **hook 18** (C2.26, §9), a test-builds-only loader variant that skips the load-time state check (both kinds) and nothing else (the R3f-L1 and layout checks still apply). The **BNR34** test loads ω = limit − 0.465 rad/s (the stage-only crossing comes from the RK4 stages, not the start state), which the shipped loader accepts, so it keeps the normal `load_snapshot`. Hook 18 is compiled only with the test components, like hook 16, and is never in shipped builds.
   - Endpoint tests for the I2 freeze: ω = 2π·9,000/60 accepted; nextafter(limit, +∞) refused; ω = 0 and −0.0 accepted; nextafter(0, −∞) refused; p_m = floor accepted, nextafter(floor, −∞) refused; NaN, +Inf and −Inf in any carried value refused (A9-L3; ω = +Inf is refused as non-finite, before the overspeed test). The shipped loader refuses the prescribed M-1 state and accepts the BNR34 M-1 state; hook 18 accepts both.
   - The core does not check this yet; queued with R3f-L1 for the first I2 code freeze (vss-build).
 - **When it is written (C2.2, R3 A-a)**: this BNR34 manifest is written in **I1b**, from the names in this revision. I1a builds and tests the loader against test packages only (§11).
@@ -327,7 +366,8 @@ Writers allowed: the core services from §2, plus manifest components pedals, ec
   - `advance(n)`: afterwards θ* := core θ, θ*_base := θ*, n := 0 (Δ kept).
   - `advance_until_angle(θ_target)` returning ok: θ* := θ_target, θ*_base := θ*, n := 0 (Δ kept), with tick minimality. On "not reached" the stopped/slow-crank rule applies; on "crank stopped" nothing changes.
 - **Hook 3 return value** (contract C2.8 and C2.9; "faulted" bookkeeping per R3b A-low-3, with the fault guard in I1b per C2.15): every step and advance call returns {ticks run, core θ, θ*, status ∈ {ok, not reached, crank stopped, faulted}, θ*_base, n, Δ}.
-- **Resume**: θ* is discarded and the display returns to interpolated core state (a forward jump of less than one tick). Δ persists until a step of another size is requested.
+- **Displayed sim time.** Running, the display shows interpolated state, at displayed sim time (m + α)·dt between snapshot(m) and snapshot(m + 1), where m + 1 is the latest completed tick (m is the snapshot index, not the step counter n). Paused, the displayed sim time is the core time t_core = tick·dt, also while kinematics(θ*) is shown; signals other than θ show core state (rev 12, R20 A-L3).
+- **Resume**: θ* is discarded and the display returns to interpolated core state, with α = acc/dt (acc is not fed while paused). In displayed sim time this is a step **back** of (1 − α)·dt, **at most one tick** (α ∈ [0, 1), so 1 − α ∈ (0, 1]; it is exactly dt when acc = 0, a normal case under the synthetic clock), from t_core to t_core − (1 − α)·dt (rev 12, R20 O1; rev 11 wrongly said "a forward jump"; rev 13, R22 B-N2). **In the resume frame** the accumulator is fed again before the display is drawn, so the change observed in that frame is rate·real_dt − (1 − α)·dt, counted with the ticks that frame runs. It is negative only when rate·real_dt < (1 − α)·dt (slow motion or small synthetic frames). At 1× and 60 fps it is at least +15.7 ms (rev 13, R22 B-N3). In θ, after a plain pause or an `advance(n)` it is also a step back. After a step_angle or an `advance_until_angle`, the displayed θ may move either way by at most one tick of crank angle, because θ* lies in (θ_core(k_end − 1), θ_core(k_end)]. Displays that integrate over displayed sim time (the turbo wheels, engine_visual §2) use the signed change and do not clamp it. A monotonicity check across a pause and resume must allow this one step. Δ persists until a step of another size is requested.
 - No step back (contract Q2).
 
 ## 6. Inputs (contract §3.2, normative)
@@ -432,31 +472,74 @@ JSON lines.
 The estimates are unmeasured. Measure with a headless benchmark (10⁶ ticks, `vss_cli --bench`) and in-app frame timing, then report on the named hardware. Over budget is a finding for review, never a reason to change the scheme without a new ADR revision (§5.1).
 
 ## 9. Test builds, hooks and seams
-- **`VSS_TEST_COMPONENTS`** (CMake option, default OFF):
-  - With it ON, the loader accepts `@0` component types, but only from packages under `core/tests/` (test packages live in `core/tests/packages/<id>/`). A shipped build (OFF) refuses `@0` types from any path, and refuses an `@0` package from any path in any build.
-  - The I1a test package uses `controls.pedals@1` and `ice.prescribed_speed@0` (id `engine`, capability `crank.speed_source`).
-  - Negative test packages (duplicate writer, missing parameter id, two speed sources, `@0` outside core/tests/) also live there.
+- Hooks are listed in number order (rev 11). Hook numbers not listed here are defined in the contract and the validation cases; this section lists the hooks the architecture defines or constrains.
+- **Hook 3**: step and advance calls return the record in §5.4.
 - **Hook 12 (C2.6 names), test builds only, per run**:
   - `--freeze-idle-pi`: the idle PI integrator and output are held at their values in the loaded fixture;
   - `--no-limiter`: the fuel-cut limiter never cuts;
   - `--freeze-dyno-pi`: the dyno PI integrator and output are held at fixture values.
   - The flags in force are written to the replay header (`test_switches`). Shipped builds refuse them.
+- **Hook 13 (C2.28, C2.29; I2, app test builds only), field list (validation proposal 13a; systems_architect owns this list, its names, key order and schema tag, C2.29)**: a scripted UI driver plus an in-app readout. Never in shipped builds.
+  - **Driver (writes, through the normal path only; A10-L1).** It issues the actions a person could: navigation (select, deeper, up one level, home); the view-option toggles by name (`translucent`, `section`, `hood_open`, `schematic`); `set_reduced_motion` (on or off, through the in-app reduced-motion toggle, ui.md §5) and the text size control; orbit, pan, zoom; and the inputs of §6. Every action goes through the same UI handlers and the input adapter (§6) as a real event. The driver has no other write path into Sim, no access to Sim state, and does not change what is rendered except as those actions would.
+  - **Clock (rev 12, R20 B-N1).** Separately from those actions, a hook 13 run may use the hook 9 synthetic clock. It replaces the real_dt source of the §5.4 accumulator, nothing else; ticks still run only through TimeControl. It is not an action a person could issue and is not a Sim write.
+  - **Readout (only reads).** One JSON object per rendered frame, written as JSONL. Nothing in it writes sim state or changes what is rendered.
+  - **Format.**
+    - Keys appear in the order below. The first key is `schema`: `"hook13/1"`. A change to names, order or meaning bumps it.
+    - Numbers (exhaustive, rev 13, R22 B-N1):
+      - `%.9g`, which round-trips float32: values that are float32 in Godot. These are transform components (`origin`, `basis`, camera `target`), `azimuth_deg`, `elevation_deg`, `distance_m`, `materials` parameter values, and the components of every `color`.
+      - Integers are printed as JSON integers: `frame`, `tick`, `counters_frame`, `cyl`, `first_frame`, `last_frame`, particle `count`, and the renderer counts.
+      - **Every other number is printed with `%.17g`**. Examples: `sim_time`, `display_sim_time`, `alpha`, `rate` (that is, `sim.rate` in (i)), `theta_display.frac` and `deg`, `event_deg`, `hood_angle_deg`, `driving_value`, `particles.rate`, `cpu_ms_render_ui`, `gpu_ms`, `text_scale`. `%.17g` of a float32 widened to double is also exact.
+    - Positions are in Godot metres, world frame, Y-up.
+    - A transform is `{origin: [x, y, z], basis: [M00, M01, M02, M10, M11, M12, M20, M21, M22]}`. M is row-major 3×3 with world = M·local + origin; M's columns are Godot's basis.x, basis.y and basis.z. No quaternion.
+  - (i) `frame` (int, from 0), `tick` (latest completed tick), `sim_time` (= tick·dt, from the core, not wall time), `H` (16 lowercase hex chars, H(tick)), `paused` (bool, `sim.paused`), `rate` (`sim.rate`).
+  - (ii) `nodes`: {name: transform | `{missing: true}`}. The key set is fixed from I2-1; nodes not built yet are `{missing: true}`.
+    - Names: `piston_1`…`piston_6`, `rod_1`…`rod_6`, `crank`, `cam_intake`, `cam_exhaust`, `turbo_wheel_front`, `turbo_wheel_rear`.
+    - The 24 valves: `valve_in_<cyl>_a`, `valve_in_<cyl>_b`, `valve_ex_<cyl>_a`, `valve_ex_<cyl>_b`. Suffix `a` is the valve of the pair nearer the cylinder-1 end of the head; `b` is the other.
+    - `camera`: transform plus `target` (orbit pivot [x, y, z]), `azimuth_deg`, `elevation_deg`, `distance_m`.
+  - (iii) `theta_display`: {`rev`, `frac`, `deg`}, the displayed θ (§5.4). `deg` is the cylinder-1 cycle angle, 0–720, as in the event log. Then two top-level keys (rev 12, R20 B-N2): `alpha`, 0..1, or null while paused; and `display_sim_time`, the displayed sim time of §5.4 in seconds ((n + α)·dt running, t_core paused).
+  - (iii-b) `view` (rev 12; d2.15 gap F2): {`hood_angle_deg` (the hood's displayed swing, 0 shut to the open angle, engine_visual §1.1), `hood_open` (bool, the toggle), `translucent` (bool, the toggle), `section` (bool, the toggle), `section_cut` (`"body"`, `"six_cylinders"` or null when Section is off; ui.md §3.1), `schematic` (bool, the toggle)}. These are the view state, so a check need not infer it from `controls`.
+  - (iv) `status_text`, `banner_text` (null if none) and `readouts`: {`rpm`, `torque`, `boost`, `manifold`, `gear`, `speed`}. Keys are stable snake_case, not the UI labels. Each value is the string exactly as displayed, units included.
+  - (iv-b) `selection` (rev 13; I2 plan rev 3 gap): {`level` (`"car"`, `"body"`, `"engine"` or `"cylinder"`; `"car"` when nothing is selected), `cylinder` (1–6 when `level` is `"cylinder"`, else null), `breadcrumb` (the breadcrumb items as displayed, in order, for example ["Vehicle", "Engine", "Cyl 1"])}. This is the UI's selection state, not inferred from outlines.
+  - (iv-c) `indicators` (rev 13; I2 plan rev 3 gaps): {`limiter`, `behind_realtime`, `slow_motion_hint`}. Each is {`visible` (bool: the control is visible in tree and not fully transparent this frame), `text` (the string as displayed, or null when not visible)}. `limiter` is the amber rev-limiter label (ui.md §3.5). `behind_realtime` is the behind-realtime warning (ui_extras, G-VIS placement). `slow_motion_hint` is the "Too fast to follow" hint (engine_visual §3; its hysteresis is checked on `visible`).
+  - (v) `highlights`: [{`cyl`, `kind`, `event_deg`, `first_frame`, `last_frame`, `material`, `color`}]. `kind` uses the core's event kind names exactly: TDC, BDC, EVO, EVC, IVO, IVC, spark. `material` is the name of the material that draws the highlight; `color` is its colour this frame as [r, g, b, a], linear, 0..1 (rev 12; d2.15 gap, V-18 d).
+  - (vi) `cpu_ms_render_ui`, `gpu_ms` (null when the driver gives no GPU time).
+  - (vii) `materials` and `particles` (R18 A-L4; V-17 c and e). `materials`: {material name: {parameter: value}} for every material parameter driven by a signal (for example heat colour scale, Schematic flow tint, body opacity). Values are the shader uniforms as set this frame. `particles`: {emitter name: {`count` (live particles), `emitting` (bool), `rate` (per second), `driving_value` (the signal value the emitter used this frame)}}.
+  - (viii) `controls` (R18 A-L4; V-21 c/d2): {control id: {`state`, `focus_mode`, `focusable`, `focused`, `pressed`, `tooltip`}}. `tooltip` is the control's `Control.tooltip_text` as set this frame (the empty string if none). A greyed control's tooltip is the text that activating it shows in the status line, ui.md §3.1 (rev 13).
+    - `state` is one of `"enabled"`, `"greyed"` (unavailable in the current state, ui.md §3.4: drawn greyed, still focusable), `"hatched"` (not in this milestone) or `"hidden"` (a supported control not shown in the current layout). Controls the vehicle architecture never supports (ui.md §3.4: absent) do not appear in `controls` at all (rev 12, R20 B-N5). The control border style is not a field; it is checked on hook 19 frames.
+    - Godot terms: `greyed` and `hatched` are Godot `BaseButton.disabled = true` plus the project's theme variation (`greyed` or `hatched`). `focus_mode` is the Control.FocusMode name as a string (`FOCUS_NONE`, `FOCUS_CLICK`, `FOCUS_ALL`, `FOCUS_ACCESSIBILITY`). `focusable` means keyboard-focusable: `focus_mode == FOCUS_ALL` (UI §6 item 11 requires keyboard-only use). `pressed` is `BaseButton.button_pressed` for toggles, null otherwise. "aria-disabled" is a mockup term only.
+    - Control ids are stable snake_case names: `view_translucent`, `view_section`, `view_hood_open`, `view_schematic`, the breadcrumb items, the time controls, and so on. implementation_engineer lists them in the I2 freeze.
+  - (ix) `a11y` (R18 A-L4; V-23 b): {control id: {`name`, `description`}}. These are the accessibility name and description given to the Godot accessibility layer (Godot 4.5+ `Control.accessibility_name` / `accessibility_description`). Both exist in the pinned Godot 4.8, so the values are never null (an unset name is the empty string).
+  - (x) `renderer` (R18 A-L4; V-24):
+    - `adapter` = `RenderingServer.get_video_adapter_name()`; `driver` = `get_current_rendering_driver_name()` (for example "vulkan", "d3d12"); `api_version` = `get_video_adapter_api_version()`; `method` = `get_current_rendering_method()` (for example "forward_plus").
+    - `triangles_total`, `draw_calls_total`: `RenderingServer.get_rendering_info(RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME / RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)`, summed over every viewport, including SubViewports such as the mini-view and a hook 19 capture.
+    - `triangles_main`, `draw_calls_main`: the main 3D view only, `Viewport.get_render_info(RENDER_INFO_TYPE_VISIBLE, RENDER_INFO_PRIMITIVES_IN_FRAME / RENDER_INFO_DRAW_CALLS_IN_FRAME)`. They count everything visible in that view (body, ground, contact shadow, outlines, engine). They are reported for the ADR §8 frame budget; they do not gate the engine budgets.
+    - The counters above describe the previous rendered frame, so they are recorded with `counters_frame` = frame − 1 (null on frame 0).
+    - `triangles_engine`, `draw_calls_engine` (rev 12, R20 B-M1): **derived** figures for the current frame, not renderer counters. They are computed over the subtree of the scene node `engine` (the whole engine model, including turbo wheels, Schematic materials' meshes and flow particles):
+      - a node counts if `is_visible_in_tree()` is true **and** it is inside its visibility range (rev 13, R22 B-L1). The range is `GeometryInstance3D.visibility_range_begin` / `visibility_range_end`, with 0 meaning no limit at that end. The distance is the one Godot 4.8 itself uses for visibility ranges, from the main 3D view's camera. implementation_engineer confirms in the pinned engine source whether that is to the node's world-space AABB centre or to its origin, and records it in the I2 freeze. The node counts when begin ≤ distance < end. The fade margins and hysteresis are ignored: a node inside its range on either side of a margin counts;
+      - so engine LODs switched by visibility ranges are counted one at a time. Where both LOD nodes are inside their ranges in the same frame (an overlap or a fade), both count, and the figure stays an upper bound;
+      - **automatic mesh LOD is not used under `engine`**: engine meshes are imported without generated LODs. So the index count of a surface is the count drawn. A mesh under `engine` that has generated LODs is a build error, refused by the I2 asset check (implementation_engineer). Engine LODs are separate nodes switched by visibility ranges, or by `visible`;
+      - there is no frustum or occlusion culling, so apart from that the figures are an upper bound for the engine;
+      - the readout caches primitives per mesh resource: `surface_get_arrays` copies the arrays, and the readout's own cost must stay out of (vi);
+      - MeshInstance3D: for each surface, primitives = index count / 3 (vertex count / 3 if the surface has no index array), and one draw call per surface; a surface whose material is drawn in more than one pass (for example the Section cap or an outline pass) adds one draw call and its primitives per extra pass;
+      - MultiMeshInstance3D: the mesh's per-surface primitives × visible instances (`visible_instance_count`, or `instance_count` when that is −1), one draw call per surface;
+      - GPUParticles3D: `amount` × the primitives of each draw-pass mesh, one draw call per draw pass;
+      - shadow passes are not counted.
+    - V-24 gates the engine_visual §5 columns "Engine triangles" and "Engine draw calls" on `triangles_engine` and `draw_calls_engine`. "Not drawn" in §5 means the `engine` node is not visible in tree, so both are 0.
+  - (xi) `engine_control`: `"off"`, `"cranking"`, `"running"` or `"did_not_start"` (user decision "Engine start control", I2 plan Q1).
+  - (xii) `settings` (rev 12; d2.15 gap F6): {`reduced_motion` (bool, in effect this frame), `reduced_motion_source` (`"system"` when it follows the operating-system setting, `"toggle"` when the in-app toggle set it), `text_scale` (1.0, 1.5 or 2.0, ui.md §1)}. The driver sets reduced motion with `set_reduced_motion` through the in-app toggle, so V-17 f, V-18 e, V-20 d and V-23 d can run.
+  - (xiii) `overlay` (rev 13; I2 plan rev 3 gap): the F3 debug overlay. {`visible` (bool), `lines` (its text lines exactly as displayed, in order, or [] when hidden)}. V-25 c compares its tick, sim time and H(k) strings with (i).
+  - Schema: rev 12 added fields (iii-b), (xii), and new keys in (iii), (v) and (x). Rev 13 adds (iv-b), (iv-c), (xiii) and `tooltip` in (viii). Both keep `"hook13/1"`, because no I2 freeze has fixed the key set yet. The key order is (i), (ii), (iii) with `alpha` and `display_sim_time`, (iii-b), (iv), (iv-b), (iv-c), (v) … (xii), (xiii). After the first I2 freeze that implements hook 13, any change to names, order or meaning bumps the schema (`"hook13/2"`).
+  - implementation_engineer implements these names unchanged and records the final control and material ids in the I2 freeze.
 - **Hook 14 (C2.7)**: `--n-sub <n>` in test builds (§5.1). `vss_cli --describe`, available in every build because it only reads, reports dt, n_sub, n_sub_source, λ_max, hash_layout, package id, version and hash, and the build id, as JSON.
-- **Hook 3**: step and advance calls return the record in §5.4.
 - **Hook 15 (C2.14 e), I2 test builds only**: an adapter test seam. A scripted stream of OS-level events (key down, up and echo; focus lost and gained; pad connect and disconnect; timestamped pad axis traces) replaces real input, so V-03 g and i1–i6 run headless in CI.
 - **Hook 16 (I1b), test builds only**: fault injection. A scripted fault (nonfinite, plenum_floor or overspeed) is forced at a chosen tick, so the fault guard (§5.1) can be tested: restore-on-reject, halt, sim.fault, "faulted" in hook 3, and the replay record. Shipped builds do not contain it.
 - **Hook 17 (reserved, C2.26)**: the offline audio render (`vss_cli audio …`, sound concept design/ENG-001_sound.md appendix A). Not defined here until the sound design is approved.
-- **Hook 18 (C2.26), test builds only**: a `load_snapshot` variant that skips only the guard-invariant check of §3 (non-finite, overspeed, plenum floor, ω < 0). The layout, schema and R3f-L1 I_idle checks still apply. Used by the prescribed R11b M-1 test. Never in shipped builds.
-- **Hook 13 (I2, app test builds), field list (validation proposal 13a, rev 10; systems_architect owns this list)**: a scripted UI driver plus an in-app readout, written per frame to a JSONL stream:
-  - (i) latest completed tick, sim time, H(k), `sim.paused`, `sim.rate`;
-  - (ii) world transforms of the named scene nodes: pistons 1–6, rods 1–6, crank, both cams, the 24 valves, both turbo wheels, and the camera (with its azimuth, elevation and distance);
-  - (iii) displayed θ and α for the frame (§5.4);
-  - (iv) the status-line text, the banner text and every readout string as displayed;
-  - (v) the active highlight list {cyl, kind, event angle, first frame, last frame};
-  - (vi) per-frame CPU time of render + UI, and GPU time where the driver gives it;
-  - the driver accepts navigation actions (select, deeper, up one level, home, the view-option toggles, orbit, pan, zoom) and the hook 9 synthetic clock, so UI cases run without a person.
-  - It only reads: nothing in it writes sim state or changes what is rendered. Field names are fixed by implementation_engineer in I2 and recorded in the I2 freeze.
-- **Hook 19 (I2, app test builds only)**: frame capture. At a stated frame number of a hook 13 run, write a PNG at a stated resolution (default 1920 × 1080) plus that frame's hook 13 record. Used by V-23 (overlap, contrast) and V-11. Never in shipped builds.
+- **Hook 18 (C2.26), test builds only**: a `load_snapshot` variant that skips only the load-time state check of §3, both kinds (fault-guard invariants: non-finite, overspeed, plenum floor; clamp invariant: ω < 0). The layout, schema and R3f-L1 I_idle checks still apply. Used by the prescribed R11b M-1 test. Never in shipped builds.
+- **Hook 19 (C2.28; I2, app test builds only)**: frame capture. At a stated frame number of a hook 13 run, write a PNG at a stated resolution (default 1920 × 1080) plus that frame's hook 13 record. Used by V-23 (overlap, contrast) and V-11. Never in shipped builds.
+- **`VSS_TEST_COMPONENTS`** (CMake option, default OFF):
+  - With it ON, the loader accepts `@0` component types, but only from packages under `core/tests/` (test packages live in `core/tests/packages/<id>/`). A shipped build (OFF) refuses `@0` types from any path, and refuses an `@0` package from any path in any build.
+  - The I1a test package uses `controls.pedals@1` and `ice.prescribed_speed@0` (id `engine`, capability `crank.speed_source`).
+  - Negative test packages (duplicate writer, missing parameter id, two speed sources, `@0` outside core/tests/) also live there.
 - Seams:
   1. Headless CLI: scenario → trace CSV, event log and hashes.
   2. Kinematics tested without the solver.

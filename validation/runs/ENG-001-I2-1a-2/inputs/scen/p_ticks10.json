@@ -1,0 +1,1 @@
+{ "package": "../../../../../build/vi2a-src/core/tests/packages/prescribed", "initial_state": "prescribed", "dt": 0.001, "seed": 0, "ticks": 10, "inputs": [] }

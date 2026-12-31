@@ -1,0 +1,40 @@
+{
+  "format": "vss.state_provenance",
+  "generated_by": {
+    "command_line": "vss_cli run --scenario validation/runs/ENG-001-I2-1a-1/inputs/scen/m1_build.json --package build/vi2a-src/packages/bnr34_vspec2_2000 --out validation/runs/ENG-001-I2-1a-1/out/k2_build --no-limiter --save-state validation/runs/ENG-001-I2-1a-1/inputs/states/k2_wot400_saved.json --state-id k2_wot400",
+    "core_build_id": "vss_core 0.2.0 (MSVC 194435230, Release, test_components=ON, hash_layouts 1,2)",
+    "core_version": "0.2.0",
+    "dt": 0.001,
+    "final_hash": "46cdab78b0803891",
+    "final_theta": {
+      "deg": 7497.750254756601,
+      "frac": 5.1967222941545925,
+      "rev": 20
+    },
+    "initial_state_hash": "9268fe98687d0a43",
+    "initial_state_id": "idle_warm",
+    "n_sub": 8,
+    "package_hash_at_generation": "945f606b9dc46959a66782ade7175082bd6f8359895c3be3cb6bf95b237c9f5b",
+    "package_id": "bnr34_vspec2_2000",
+    "scenario": "m1_build.json",
+    "ticks": 400
+  },
+  "hash_layout": 2,
+  "normalisation": "tick := 0, theta.rev := theta.rev mod 2 (crank and cam phase kept)",
+  "state": "k2_wot400_saved.json",
+  "state_hash": "6ac91023a8164d16",
+  "state_id": "k2_wot400",
+  "steady_criterion": "validation_engineer's: 5 rpm and 0.1 kPa (ADR-001 §3, C2.15 §7 B5); reported, not judged here",
+  "steady_last_1s": {
+    "p_b_end_Pa": 113343.42707608682,
+    "p_m_end_Pa": 112739.68282408657,
+    "p_m_max_Pa": 112739.68282408657,
+    "p_m_min_Pa": 75129.27293573333,
+    "p_m_range_Pa": 37610.40988835324,
+    "rpm_end": 5152.235448371316,
+    "rpm_max": 5152.235448371316,
+    "rpm_min": 953.1439083212756,
+    "rpm_range": 4199.091540050041,
+    "window_ticks": 400
+  }
+}

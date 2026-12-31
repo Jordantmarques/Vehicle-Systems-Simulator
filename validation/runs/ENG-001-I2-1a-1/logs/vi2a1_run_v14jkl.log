@@ -1,0 +1,51 @@
+FAIL 49
+PASS 41
+FAIL setup package hash is the I2 binding 945f606b… :: 
+FAIL j3 refused: j3_omega_below_m0 :: exit 2; no trace: True; missing: [/omega: below minimum 0]; stderr: vss_cli: run needs --scenario <file> and --out <dir>
+FAIL j3 refused: j3_omega_below_m0_off :: exit 2; no trace: True; missing: [/omega: below minimum 0]; stderr: vss_cli: run needs --scenario <file> and --out <dir>
+FAIL j5 refused: j5_dyno_integrator_pinf :: exit 2; no trace: True; missing: [number overflow]; stderr: vss_cli: run needs --scenario <file> and --out <dir>
+FAIL k3 refused: j5_dyno_integrator_pinf_hook18 :: exit 2; no trace: True; missing: [number overflow]; stderr: vss_cli: run needs --scenario <file> and --out <dir>
+FAIL j5 refused: j5_dyno_integrator_minf :: exit 2; no trace: True; missing: [number overflow]; stderr: vss_cli: run needs --scenario <file> and --out <dir>
+FAIL k3 refused: j5_dyno_integrator_minf_hook18 :: exit 2; no trace: True; missing: [number overflow]; stderr: vss_cli: run needs --scenario <file> and --out <dir>
+FAIL j5 refused: j5_dyno_ramp_pinf :: exit 2; no trace: True; missing: [number overflow]; stderr: vss_cli: run needs --scenario <file> and --out <dir>
+FAIL k3 refused: j5_dyno_ramp_pinf_hook18 :: exit 2; no trace: True; missing: [number overflow]; stderr: vss_cli: run needs --scenario <file> and --out <dir>
+FAIL j5 refused: j5_dyno_ramp_minf :: exit 2; no trace: True; missing: [number overflow]; stderr: vss_cli: run needs --scenario <file> and --out <dir>
+FAIL k3 refused: j5_dyno_ramp_minf_hook18 :: exit 2; no trace: True; missing: [number overflow]; stderr: vss_cli: run needs --scenario <file> and --out <dir>
+FAIL j5 refused: j5_dyno_setpoint_pinf :: exit 2; no trace: True; missing: [number overflow]; stderr: vss_cli: run needs --scenario <file> and --out <dir>
+FAIL k3 refused: j5_dyno_setpoint_pinf_hook18 :: exit 2; no trace: True; missing: [number overflow]; stderr: vss_cli: run needs --scenario <file> and --out <dir>
+FAIL j5 refused: j5_dyno_setpoint_minf :: exit 2; no trace: True; missing: [number overflow]; stderr: vss_cli: run needs --scenario <file> and --out <dir>
+FAIL k3 refused: j5_dyno_setpoint_minf_hook18 :: exit 2; no trace: True; missing: [number overflow]; stderr: vss_cli: run needs --scenario <file> and --out <dir>
+FAIL j5 refused: j5_ecu_I_idle_pinf :: exit 2; no trace: True; missing: [number overflow]; stderr: vss_cli: run needs --scenario <file> and --out <dir>
+FAIL k3 refused: j5_ecu_I_idle_pinf_hook18 :: exit 2; no trace: True; missing: [number overflow]; stderr: vss_cli: run needs --scenario <file> and --out <dir>
+FAIL j5 refused: j5_ecu_I_idle_minf :: exit 2; no trace: True; missing: [number overflow]; stderr: vss_cli: run needs --scenario <file> and --out <dir>
+FAIL k3 refused: j5_ecu_I_idle_minf_hook18 :: exit 2; no trace: True; missing: [number overflow]; stderr: vss_cli: run needs --scenario <file> and --out <dir>
+FAIL j5 refused: j5_omega_pinf :: exit 2; no trace: True; missing: [number overflow]; stderr: vss_cli: run needs --scenario <file> and --out <dir>
+FAIL k3 refused: j5_omega_pinf_hook18 :: exit 2; no trace: True; missing: [number overflow]; stderr: vss_cli: run needs --scenario <file> and --out <dir>
+FAIL j5 refused: j5_omega_minf :: exit 2; no trace: True; missing: [number overflow]; stderr: vss_cli: run needs --scenario <file> and --out <dir>
+FAIL k3 refused: j5_omega_minf_hook18 :: exit 2; no trace: True; missing: [number overflow]; stderr: vss_cli: run needs --scenario <file> and --out <dir>
+FAIL j5 refused: j5_p_b_pinf :: exit 2; no trace: True; missing: [number overflow]; stderr: vss_cli: run needs --scenario <file> and --out <dir>
+FAIL k3 refused: j5_p_b_pinf_hook18 :: exit 2; no trace: True; missing: [number overflow]; stderr: vss_cli: run needs --scenario <file> and --out <dir>
+FAIL j5 refused: j5_p_b_minf :: exit 2; no trace: True; missing: [number overflow]; stderr: vss_cli: run needs --scenario <file> and --out <dir>
+FAIL k3 refused: j5_p_b_minf_hook18 :: exit 2; no trace: True; missing: [number overflow]; stderr: vss_cli: run needs --scenario <file> and --out <dir>
+FAIL j5 refused: j5_p_m_pinf :: exit 2; no trace: True; missing: [number overflow]; stderr: vss_cli: run needs --scenario <file> and --out <dir>
+FAIL k3 refused: j5_p_m_pinf_hook18 :: exit 2; no trace: True; missing: [number overflow]; stderr: vss_cli: run needs --scenario <file> and --out <dir>
+FAIL j5 refused: j5_p_m_minf :: exit 2; no trace: True; missing: [number overflow]; stderr: vss_cli: run needs --scenario <file> and --out <dir>
+FAIL k3 refused: j5_p_m_minf_hook18 :: exit 2; no trace: True; missing: [number overflow]; stderr: vss_cli: run needs --scenario <file> and --out <dir>
+FAIL j5 refused: j5_pedals_analog_applied_pinf :: exit 2; no trace: True; missing: [number overflow]; stderr: vss_cli: run needs --scenario <file> and --out <dir>
+FAIL k3 refused: j5_pedals_analog_applied_pinf_hook18 :: exit 2; no trace: True; missing: [number overflow]; stderr: vss_cli: run needs --scenario <file> and --out <dir>
+FAIL j5 refused: j5_pedals_analog_applied_minf :: exit 2; no trace: True; missing: [number overflow]; stderr: vss_cli: run needs --scenario <file> and --out <dir>
+FAIL k3 refused: j5_pedals_analog_applied_minf_hook18 :: exit 2; no trace: True; missing: [number overflow]; stderr: vss_cli: run needs --scenario <file> and --out <dir>
+FAIL j5 refused: j5_pedals_analog_carry_pinf :: exit 2; no trace: True; missing: [number overflow]; stderr: vss_cli: run needs --scenario <file> and --out <dir>
+FAIL k3 refused: j5_pedals_analog_carry_pinf_hook18 :: exit 2; no trace: True; missing: [number overflow]; stderr: vss_cli: run needs --scenario <file> and --out <dir>
+FAIL j5 refused: j5_pedals_analog_carry_minf :: exit 2; no trace: True; missing: [number overflow]; stderr: vss_cli: run needs --scenario <file> and --out <dir>
+FAIL k3 refused: j5_pedals_analog_carry_minf_hook18 :: exit 2; no trace: True; missing: [number overflow]; stderr: vss_cli: run needs --scenario <file> and --out <dir>
+FAIL j5 refused: j5_pedals_ramp_pinf :: exit 2; no trace: True; missing: [number overflow]; stderr: vss_cli: run needs --scenario <file> and --out <dir>
+FAIL k3 refused: j5_pedals_ramp_pinf_hook18 :: exit 2; no trace: True; missing: [number overflow]; stderr: vss_cli: run needs --scenario <file> and --out <dir>
+FAIL j5 refused: j5_pedals_ramp_minf :: exit 2; no trace: True; missing: [number overflow]; stderr: vss_cli: run needs --scenario <file> and --out <dir>
+FAIL k3 refused: j5_pedals_ramp_minf_hook18 :: exit 2; no trace: True; missing: [number overflow]; stderr: vss_cli: run needs --scenario <file> and --out <dir>
+FAIL j5 refused: j5_theta_frac_pinf :: exit 2; no trace: True; missing: [number overflow]; stderr: vss_cli: run needs --scenario <file> and --out <dir>
+FAIL k3 refused: j5_theta_frac_pinf_hook18 :: exit 2; no trace: True; missing: [number overflow]; stderr: vss_cli: run needs --scenario <file> and --out <dir>
+FAIL j5 refused: j5_theta_frac_minf :: exit 2; no trace: True; missing: [number overflow]; stderr: vss_cli: run needs --scenario <file> and --out <dir>
+FAIL k3 refused: j5_theta_frac_minf_hook18 :: exit 2; no trace: True; missing: [number overflow]; stderr: vss_cli: run needs --scenario <file> and --out <dir>
+FAIL j6 refused: j6_I_below :: exit 2; no trace: True; missing: [-8.7000000000000014E-06]; stderr: vss_cli: state file refused by the load-time state check (C2.26): ecu.I_idle = -8.7000000000000014e-06 m^2 is outside [-8.6999999999999997e-06, 0.0001013] m^2 (idle_bypass_area_min - idle_bypass_area_base, idle_bypass_area_max - idle_bypass_area_base)
+FAIL j6 refused: j6_I_below_off :: exit 2; no trace: True; missing: [-8.7000000000000014E-06]; stderr: vss_cli: state file refused by the load-time state check (C2.26): ecu.I_idle = -8.7000000000000014e-06 m^2 is outside [-8.6999999999999997e-06, 0.0001013] m^2 (idle_bypass_area_min - idle_bypass_area_base, idle_bypass_area_max - idle_bypass_area_base)

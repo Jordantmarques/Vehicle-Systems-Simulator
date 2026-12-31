@@ -23,6 +23,8 @@ vss_test(test_mv_engine)
 vss_test(test_mv_model)
 vss_test(test_controllers)
 vss_test(test_bnr34)
+# I2-1a: load-time state check (C2.26) and hook 18, endpoint tests.
+vss_test(test_state_check)
 
 # V-12 c(i): same packages, shipped-equivalent core (VSS_TEST_COMPONENTS=OFF).
 add_executable(test_package_notest test_package_notest.cpp)
@@ -128,3 +130,19 @@ set_tests_properties(cli_idle_warm_reproducible PROPERTIES FIXTURES_SETUP cli_id
 add_test(NAME cli_idle_warm_matches_package COMMAND ${CMAKE_COMMAND} -E compare_files
          "${VSS_CLI_OUT}/idle_warm.json" "${VSS_BNR34}/states/idle_warm.json")
 set_tests_properties(cli_idle_warm_matches_package PROPERTIES FIXTURES_REQUIRED cli_idle_warm)
+# I2-1a (C2.26, hook 18): vss_cli run --state-file loads through load_snapshot (load-time state check, refusal exit 2);
+# --load-unchecked (test builds only) routes it through hook 18, so the M-1 prescribed state loads and tick 0 faults (exit 7).
+set(VSS_C226_STATE "${CMAKE_CURRENT_SOURCE_DIR}/states/c226_prescribed_overspeed.json")
+add_test(NAME cli_state_file_refused COMMAND vss_cli run --scenario "${CMAKE_CURRENT_SOURCE_DIR}/scenarios/tap_hold.json"
+         --out "${VSS_CLI_OUT}/c226_refused" --state-file "${VSS_C226_STATE}")
+set_tests_properties(cli_state_file_refused PROPERTIES WILL_FAIL TRUE)
+add_test(NAME cli_state_file_refused_msg COMMAND vss_cli run --scenario "${CMAKE_CURRENT_SOURCE_DIR}/scenarios/tap_hold.json"
+         --out "${VSS_CLI_OUT}/c226_refused" --state-file "${VSS_C226_STATE}")
+set_tests_properties(cli_state_file_refused_msg PROPERTIES
+                     PASS_REGULAR_EXPRESSION "load-time state check \\(C2\\.26\\): omega = 942\\.52779607693799 rad/s is above the overspeed limit")
+add_test(NAME cli_load_unchecked COMMAND vss_cli run --scenario "${CMAKE_CURRENT_SOURCE_DIR}/scenarios/tap_hold.json"
+         --out "${VSS_CLI_OUT}/c226_unchecked" --state-file "${VSS_C226_STATE}" --load-unchecked)
+set_tests_properties(cli_load_unchecked PROPERTIES PASS_REGULAR_EXPRESSION "halted: fault overspeed at tick 0")
+add_test(NAME cli_state_file_tap_hold COMMAND vss_cli run --scenario "${CMAKE_CURRENT_SOURCE_DIR}/scenarios/tap_hold.json"
+         --out "${VSS_CLI_OUT}/c226_tap" --state-file "${CMAKE_CURRENT_SOURCE_DIR}/packages/prescribed/states/prescribed.json")
+set_tests_properties(cli_state_file_tap_hold PROPERTIES PASS_REGULAR_EXPRESSION "ran 10000 ticks, final H 9cab9245ef3e0332 \\(layout 1\\)")

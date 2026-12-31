@@ -84,6 +84,14 @@ public:
 
 std::string core_build_id();
 
+// Load-time state check (contract C2.26, ADR-001 §3 "State validity at load"). Returns every failed check, in this
+// order: any carried value non-finite (NaN, +Inf, -Inf); omega < 0 (clamp invariant); omega > 2 pi 9000/60
+// (overspeed); p_m below the plenum floor (mean-value only); then ecu.I_idle outside [A_min - A0, A_max - A0]
+// (R3f-L1, mean-value only). A value already refused as non-finite is not tested again by the later checks. Each
+// message names the field, the limit and the value (%.17g). guard_invariants = false (hook 18) skips the first four
+// checks (fault-guard and clamp invariants) and keeps the I_idle range.
+std::vector<std::string> state_check(const SimState& s, EngineModel model, const MvConfig& mv, bool guard_invariants);
+
 class Sim {
 public:
     Sim();
@@ -95,9 +103,14 @@ public:
     EngineModel model() const { return pkg_.model; }
 
     // Resets to a named initial state of the package, or to a state file (snapshot). Clears queue, event log and
-    // any fault.
+    // any fault. Both refuse a state that fails state_check() (C2.26), with every failed check in *error.
     bool reset(const std::string& initial_state_id, std::string* error = nullptr);
     bool load_snapshot(const std::string& state_file, std::string* error = nullptr);
+#if VSS_TEST_COMPONENTS
+    // Hook 18 (C2.26, ADR-001 §9), test builds only, never shipped: load_snapshot without the fault-guard and clamp
+    // invariant checks. Schema, layout and the I_idle range (R3f-L1) still apply.
+    bool load_snapshot_unchecked(const std::string& state_file, std::string* error = nullptr);
+#endif
     const std::string& initial_state_id() const { return initial_state_id_; }
     std::uint64_t initial_state_hash() const { return initial_hash_; }
     // The current state as a vss.state document (format 0.2.0) that reset()/load_snapshot() accept.
@@ -202,7 +215,7 @@ public:
 
 private:
     bool tick_once();
-    bool apply_state_json(const std::string& path, const std::string& id, std::string* error);
+    bool apply_state_json(const std::string& path, const std::string& id, std::string* error, bool guard_invariants = true);
     void refresh_outputs();  // out_ for the current state (after reset / load_snapshot)
     void update_n_sub();
     void apply_switches_to_state();

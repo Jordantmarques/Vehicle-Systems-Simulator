@@ -58,3 +58,43 @@ Walk the user through the Freesound downloads. Then:
 - the design pane builds the D8 sample demo for user approval;
 - D6f and its recheck;
 - vss-build starts the I2 freeze plan (Godot app shell, engine visual, C2.26/C2.28 hooks).
+
+## Update 2026-12-30, version 0.2.1
+
+### I2-1a closed
+I2-1a adds the C2.26 load-time state check, hook 18 and `vss_cli --load-unchecked`. It passed:
+- R23, the code review (PASS);
+- V-14 j–l, validation runs ENG-001-I2-1a-2 and -3 (PASS); run -1 is void.
+- The core version string is unchanged until the I2 milestone.
+- Run outputs that are not committed are listed in project/changes/ENG-001-I2-1a.commit_exclusions.txt.
+
+### Reviews passed
+- ADR rev 12 (R22) and ADR rev 13 (R27). Rev 13 is committed.
+
+### Open work
+| Item | Status | Next |
+|---|---|---|
+| D6i | CHANGES REQUIRED (R28) | D6j |
+| D9 | CHANGES REQUIRED (R27) | D9 rev .2 |
+| D8c sound | CHANGES REQUIRED (R25) | D8d |
+| ART2 engine blocking | CHANGES REQUIRED (R26; rods, metadata) | ART2b, with the detailed model in real colours |
+| I2 plan rev 4 | under R29 | — |
+| Cases d2.16 → V17 | waits for D6j | — |
+| ADR rev 14 | queued: R27 lows, new nodes, frame and crank sense, About focus rule | — |
+
+### User decisions today
+All are recorded in DECISIONS.md:
+- the A1 listening check;
+- the D8b and D8c sound;
+- D9 approved;
+- engine visual details 4 and 5;
+- RB26 blocking direction, colours and detail;
+- the engine bay;
+- the R1 licence;
+- local paths.
+
+### Waiting on the user
+- The R1 audio download (yt-dlp).
+
+### Privacy
+From this version on, committed files contain no local user paths: the 8 art/review PNGs were stripped, and AGENTS.md has a new rule. Older history is unchanged (user decision).

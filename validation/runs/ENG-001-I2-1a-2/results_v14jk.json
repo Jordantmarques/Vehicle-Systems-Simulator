@@ -1,0 +1,555 @@
+{
+  "limits": {
+    "omega_max": "942.47779607693803",
+    "omega_next_up": "942.47779607693815",
+    "omega_below_m0": "-4.9406564584124654e-324",
+    "p_floor": "1000",
+    "p_floor_next_down": "999.99999999999989",
+    "I_lo": "-8.6999999999999997e-06",
+    "I_hi": "0.0001013",
+    "I_lo_out": "-8.7000000000000014e-06",
+    "I_hi_out": "0.00010130000000000001"
+  },
+  "checks": [
+    {
+      "sub": "setup",
+      "check": "package hash is the I2 binding 945f606b…",
+      "result": "PASS",
+      "detail": "945f606b9dc46959a66782ade7175082bd6f8359895c3be3cb6bf95b237c9f5b"
+    },
+    {
+      "sub": "setup",
+      "check": "ON and OFF give the same idle_warm H (10 ticks)",
+      "result": "PASS",
+      "detail": ""
+    },
+    {
+      "sub": "j8",
+      "check": "accepted: j8_idle_warm_file",
+      "result": "PASS",
+      "detail": "exit 0; H(1..10) equal to --state run: True"
+    },
+    {
+      "sub": "j8",
+      "check": "accepted: j8_engine_off_file",
+      "result": "PASS",
+      "detail": "exit 0; H(1..10) equal to --state run: True"
+    },
+    {
+      "sub": "j8",
+      "check": "accepted: j8_idle_warm_file_off",
+      "result": "PASS",
+      "detail": "exit 0; H(1..10) equal to --state run: True"
+    },
+    {
+      "sub": "j8",
+      "check": "accepted: j8_prescribed_file",
+      "result": "PASS",
+      "detail": "exit 0; H(1..10) equal to --state run: True"
+    },
+    {
+      "sub": "j8",
+      "check": "accepted: j8_prescribed_stopped_file",
+      "result": "PASS",
+      "detail": "exit 0; H(1..10) equal to --state run: True"
+    },
+    {
+      "sub": "j1",
+      "check": "accepted: j1_omega_max",
+      "result": "PASS",
+      "detail": "exit 0"
+    },
+    {
+      "sub": "j1",
+      "check": "accepted: j1_omega_max_off",
+      "result": "PASS",
+      "detail": "exit 0"
+    },
+    {
+      "sub": "j1",
+      "check": "accepted: j1_omega_p0",
+      "result": "PASS",
+      "detail": "exit 0"
+    },
+    {
+      "sub": "j1",
+      "check": "accepted: j1_omega_p0_off",
+      "result": "PASS",
+      "detail": "exit 0"
+    },
+    {
+      "sub": "j1",
+      "check": "accepted: j1_omega_m0",
+      "result": "PASS",
+      "detail": "exit 0"
+    },
+    {
+      "sub": "j1",
+      "check": "accepted: j1_omega_m0_off",
+      "result": "PASS",
+      "detail": "exit 0"
+    },
+    {
+      "sub": "j2",
+      "check": "refused: j2_omega_next_up",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file refused by the load-time state check (C2.26): omega = 942.47779607693815 rad/s is above the overspeed limit 942.47779607693803 rad/s (2 pi 9000/60)"
+    },
+    {
+      "sub": "j2",
+      "check": "refused: j2_omega_next_up_off",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file refused by the load-time state check (C2.26): omega = 942.47779607693815 rad/s is above the overspeed limit 942.47779607693803 rad/s (2 pi 9000/60)"
+    },
+    {
+      "sub": "j3",
+      "check": "refused: j3_omega_below_m0",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file invalid: /omega: below minimum 0 (value -4.9406564584124654e-324)"
+    },
+    {
+      "sub": "j3",
+      "check": "refused: j3_omega_below_m0_off",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file invalid: /omega: below minimum 0 (value -4.9406564584124654e-324)"
+    },
+    {
+      "sub": "j4",
+      "check": "accepted: j4_pm_floor",
+      "result": "PASS",
+      "detail": "exit 0"
+    },
+    {
+      "sub": "j4",
+      "check": "refused: j4_pm_below",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file refused by the load-time state check (C2.26): p_m = 999.99999999999989 Pa is below the plenum floor 1000 Pa (plenum_pressure_floor)"
+    },
+    {
+      "sub": "j4",
+      "check": "accepted: j4_pm_floor_off",
+      "result": "PASS",
+      "detail": "exit 0"
+    },
+    {
+      "sub": "j4",
+      "check": "refused: j4_pm_below_off",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file refused by the load-time state check (C2.26): p_m = 999.99999999999989 Pa is below the plenum floor 1000 Pa (plenum_pressure_floor)"
+    },
+    {
+      "sub": "j5",
+      "check": "refused: j5_dyno_integrator_pinf",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file is not valid JSON: [json.exception.out_of_range.406] number overflow parsing '1e400'"
+    },
+    {
+      "sub": "k3",
+      "check": "refused: j5_dyno_integrator_pinf_hook18",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file is not valid JSON: [json.exception.out_of_range.406] number overflow parsing '1e400'"
+    },
+    {
+      "sub": "j5",
+      "check": "refused: j5_dyno_integrator_minf",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file is not valid JSON: [json.exception.out_of_range.406] number overflow parsing '-1e400'"
+    },
+    {
+      "sub": "k3",
+      "check": "refused: j5_dyno_integrator_minf_hook18",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file is not valid JSON: [json.exception.out_of_range.406] number overflow parsing '-1e400'"
+    },
+    {
+      "sub": "j5",
+      "check": "refused: j5_dyno_ramp_pinf",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file is not valid JSON: [json.exception.out_of_range.406] number overflow parsing '1e400'"
+    },
+    {
+      "sub": "k3",
+      "check": "refused: j5_dyno_ramp_pinf_hook18",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file is not valid JSON: [json.exception.out_of_range.406] number overflow parsing '1e400'"
+    },
+    {
+      "sub": "j5",
+      "check": "refused: j5_dyno_ramp_minf",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file is not valid JSON: [json.exception.out_of_range.406] number overflow parsing '-1e400'"
+    },
+    {
+      "sub": "k3",
+      "check": "refused: j5_dyno_ramp_minf_hook18",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file is not valid JSON: [json.exception.out_of_range.406] number overflow parsing '-1e400'"
+    },
+    {
+      "sub": "j5",
+      "check": "refused: j5_dyno_setpoint_pinf",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file is not valid JSON: [json.exception.out_of_range.406] number overflow parsing '1e400'"
+    },
+    {
+      "sub": "k3",
+      "check": "refused: j5_dyno_setpoint_pinf_hook18",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file is not valid JSON: [json.exception.out_of_range.406] number overflow parsing '1e400'"
+    },
+    {
+      "sub": "j5",
+      "check": "refused: j5_dyno_setpoint_minf",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file is not valid JSON: [json.exception.out_of_range.406] number overflow parsing '-1e400'"
+    },
+    {
+      "sub": "k3",
+      "check": "refused: j5_dyno_setpoint_minf_hook18",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file is not valid JSON: [json.exception.out_of_range.406] number overflow parsing '-1e400'"
+    },
+    {
+      "sub": "j5",
+      "check": "refused: j5_ecu_I_idle_pinf",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file is not valid JSON: [json.exception.out_of_range.406] number overflow parsing '1e400'"
+    },
+    {
+      "sub": "k3",
+      "check": "refused: j5_ecu_I_idle_pinf_hook18",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file is not valid JSON: [json.exception.out_of_range.406] number overflow parsing '1e400'"
+    },
+    {
+      "sub": "j5",
+      "check": "refused: j5_ecu_I_idle_minf",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file is not valid JSON: [json.exception.out_of_range.406] number overflow parsing '-1e400'"
+    },
+    {
+      "sub": "k3",
+      "check": "refused: j5_ecu_I_idle_minf_hook18",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file is not valid JSON: [json.exception.out_of_range.406] number overflow parsing '-1e400'"
+    },
+    {
+      "sub": "j5",
+      "check": "refused: j5_omega_pinf",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file is not valid JSON: [json.exception.out_of_range.406] number overflow parsing '1e400'"
+    },
+    {
+      "sub": "k3",
+      "check": "refused: j5_omega_pinf_hook18",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file is not valid JSON: [json.exception.out_of_range.406] number overflow parsing '1e400'"
+    },
+    {
+      "sub": "j5",
+      "check": "refused: j5_omega_minf",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file is not valid JSON: [json.exception.out_of_range.406] number overflow parsing '-1e400'"
+    },
+    {
+      "sub": "k3",
+      "check": "refused: j5_omega_minf_hook18",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file is not valid JSON: [json.exception.out_of_range.406] number overflow parsing '-1e400'"
+    },
+    {
+      "sub": "j5",
+      "check": "refused: j5_p_b_pinf",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file is not valid JSON: [json.exception.out_of_range.406] number overflow parsing '1e400'"
+    },
+    {
+      "sub": "k3",
+      "check": "refused: j5_p_b_pinf_hook18",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file is not valid JSON: [json.exception.out_of_range.406] number overflow parsing '1e400'"
+    },
+    {
+      "sub": "j5",
+      "check": "refused: j5_p_b_minf",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file is not valid JSON: [json.exception.out_of_range.406] number overflow parsing '-1e400'"
+    },
+    {
+      "sub": "k3",
+      "check": "refused: j5_p_b_minf_hook18",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file is not valid JSON: [json.exception.out_of_range.406] number overflow parsing '-1e400'"
+    },
+    {
+      "sub": "j5",
+      "check": "refused: j5_p_m_pinf",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file is not valid JSON: [json.exception.out_of_range.406] number overflow parsing '1e400'"
+    },
+    {
+      "sub": "k3",
+      "check": "refused: j5_p_m_pinf_hook18",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file is not valid JSON: [json.exception.out_of_range.406] number overflow parsing '1e400'"
+    },
+    {
+      "sub": "j5",
+      "check": "refused: j5_p_m_minf",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file is not valid JSON: [json.exception.out_of_range.406] number overflow parsing '-1e400'"
+    },
+    {
+      "sub": "k3",
+      "check": "refused: j5_p_m_minf_hook18",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file is not valid JSON: [json.exception.out_of_range.406] number overflow parsing '-1e400'"
+    },
+    {
+      "sub": "j5",
+      "check": "refused: j5_pedals_analog_applied_pinf",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file is not valid JSON: [json.exception.out_of_range.406] number overflow parsing '1e400'"
+    },
+    {
+      "sub": "k3",
+      "check": "refused: j5_pedals_analog_applied_pinf_hook18",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file is not valid JSON: [json.exception.out_of_range.406] number overflow parsing '1e400'"
+    },
+    {
+      "sub": "j5",
+      "check": "refused: j5_pedals_analog_applied_minf",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file is not valid JSON: [json.exception.out_of_range.406] number overflow parsing '-1e400'"
+    },
+    {
+      "sub": "k3",
+      "check": "refused: j5_pedals_analog_applied_minf_hook18",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file is not valid JSON: [json.exception.out_of_range.406] number overflow parsing '-1e400'"
+    },
+    {
+      "sub": "j5",
+      "check": "refused: j5_pedals_analog_carry_pinf",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file is not valid JSON: [json.exception.out_of_range.406] number overflow parsing '1e400'"
+    },
+    {
+      "sub": "k3",
+      "check": "refused: j5_pedals_analog_carry_pinf_hook18",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file is not valid JSON: [json.exception.out_of_range.406] number overflow parsing '1e400'"
+    },
+    {
+      "sub": "j5",
+      "check": "refused: j5_pedals_analog_carry_minf",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file is not valid JSON: [json.exception.out_of_range.406] number overflow parsing '-1e400'"
+    },
+    {
+      "sub": "k3",
+      "check": "refused: j5_pedals_analog_carry_minf_hook18",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file is not valid JSON: [json.exception.out_of_range.406] number overflow parsing '-1e400'"
+    },
+    {
+      "sub": "j5",
+      "check": "refused: j5_pedals_ramp_pinf",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file is not valid JSON: [json.exception.out_of_range.406] number overflow parsing '1e400'"
+    },
+    {
+      "sub": "k3",
+      "check": "refused: j5_pedals_ramp_pinf_hook18",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file is not valid JSON: [json.exception.out_of_range.406] number overflow parsing '1e400'"
+    },
+    {
+      "sub": "j5",
+      "check": "refused: j5_pedals_ramp_minf",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file is not valid JSON: [json.exception.out_of_range.406] number overflow parsing '-1e400'"
+    },
+    {
+      "sub": "k3",
+      "check": "refused: j5_pedals_ramp_minf_hook18",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file is not valid JSON: [json.exception.out_of_range.406] number overflow parsing '-1e400'"
+    },
+    {
+      "sub": "j5",
+      "check": "refused: j5_theta_frac_pinf",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file is not valid JSON: [json.exception.out_of_range.406] number overflow parsing '1e400'"
+    },
+    {
+      "sub": "k3",
+      "check": "refused: j5_theta_frac_pinf_hook18",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file is not valid JSON: [json.exception.out_of_range.406] number overflow parsing '1e400'"
+    },
+    {
+      "sub": "j5",
+      "check": "refused: j5_theta_frac_minf",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file is not valid JSON: [json.exception.out_of_range.406] number overflow parsing '-1e400'"
+    },
+    {
+      "sub": "k3",
+      "check": "refused: j5_theta_frac_minf_hook18",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file is not valid JSON: [json.exception.out_of_range.406] number overflow parsing '-1e400'"
+    },
+    {
+      "sub": "j6",
+      "check": "accepted: j6_I_lo",
+      "result": "PASS",
+      "detail": "exit 0"
+    },
+    {
+      "sub": "j6",
+      "check": "accepted: j6_I_hi",
+      "result": "PASS",
+      "detail": "exit 0"
+    },
+    {
+      "sub": "j6",
+      "check": "refused: j6_I_below",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file refused by the load-time state check (C2.26): ecu.I_idle = -8.7000000000000014e-06 m^2 is outside [-8.6999999999999997e-06, 0.0001013] m^2 (idle_bypass_area_min - idle_bypass_area_base, idle_bypass_area_max - idle_bypass_area_base)"
+    },
+    {
+      "sub": "j6",
+      "check": "refused: j6_I_above",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file refused by the load-time state check (C2.26): ecu.I_idle = 0.00010130000000000001 m^2 is outside [-8.6999999999999997e-06, 0.0001013] m^2 (idle_bypass_area_min - idle_bypass_area_base, idle_bypass_area_max - idle_bypass_area_base)"
+    },
+    {
+      "sub": "j6",
+      "check": "accepted: j6_I_lo_off",
+      "result": "PASS",
+      "detail": "exit 0"
+    },
+    {
+      "sub": "j6",
+      "check": "accepted: j6_I_hi_off",
+      "result": "PASS",
+      "detail": "exit 0"
+    },
+    {
+      "sub": "j6",
+      "check": "refused: j6_I_below_off",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file refused by the load-time state check (C2.26): ecu.I_idle = -8.7000000000000014e-06 m^2 is outside [-8.6999999999999997e-06, 0.0001013] m^2 (idle_bypass_area_min - idle_bypass_area_base, idle_bypass_area_max - idle_bypass_area_base)"
+    },
+    {
+      "sub": "j6",
+      "check": "refused: j6_I_above_off",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file refused by the load-time state check (C2.26): ecu.I_idle = 0.00010130000000000001 m^2 is outside [-8.6999999999999997e-06, 0.0001013] m^2 (idle_bypass_area_min - idle_bypass_area_base, idle_bypass_area_max - idle_bypass_area_base)"
+    },
+    {
+      "sub": "j7",
+      "check": "refused: j7_three",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file refused by the load-time state check (C2.26): omega = 942.47779607693815 rad/s is above the overspeed limit 942.47779607693803 rad/s (2 pi 9000/60); p_m = 999.99999999999989 Pa is below the plenum floor 1000 Pa (plenum_pressure_floor); ecu.I_idle = 0.00010130000000000001 m^2 is outside [-8.6999999999999997e-06, 0.0001013] m^2 (idle_bypass_area_min - idle_bypass_area_base, idle_bypass_area_max - idle_bypass_area_base)"
+    },
+    {
+      "sub": "j7",
+      "check": "order overspeed < p_m floor < I_idle, joined by \"; \"",
+      "result": "PASS",
+      "detail": "positions 112, 169, 260"
+    },
+    {
+      "sub": "k1",
+      "check": "refused: k1_shipped",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file refused by the load-time state check (C2.26): omega = 942.52779607693799 rad/s is above the overspeed limit 942.47779607693803 rad/s (2 pi 9000/60)"
+    },
+    {
+      "sub": "k1",
+      "check": "hook 18 accepts; run halts by overspeed at tick 0 (exit 7)",
+      "result": "PASS",
+      "detail": "exit 7; stdout: ran 0 ticks, final H 90d7019068ca66d1 (layout 1), 0 events, outputs in validation/runs/ENG-001-I2-1a-2/out/k1_hook18\nhalted: fault overspeed at tick 0 (omega above 9000 rpm)"
+    },
+    {
+      "sub": "k2",
+      "check": "WOT 400-tick state saved",
+      "result": "PASS",
+      "detail": "exit 0"
+    },
+    {
+      "sub": "k2",
+      "check": "accepted: k2_shipped",
+      "result": "PASS",
+      "detail": "exit 7"
+    },
+    {
+      "sub": "k2",
+      "check": "accepted: k2_hook18",
+      "result": "PASS",
+      "detail": "exit 7"
+    },
+    {
+      "sub": "k2",
+      "check": "both loaders: same exit and same H(1..10)",
+      "result": "PASS",
+      "detail": "exits 7/7; stdout: ran 0 ticks, final H d251222f81c9d63c (layout 2), 0 events, outputs in validation/runs/ENG-001-I2-1a-2/out/k2_shipped\nhalted: fault overspeed at tick 0 (omega above 9000 rpm)"
+    },
+    {
+      "sub": "k3",
+      "check": "refused: k3_I_above_hook18",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file refused by the load-time state check (C2.26): ecu.I_idle = 0.00010130000000000001 m^2 is outside [-8.6999999999999997e-06, 0.0001013] m^2 (idle_bypass_area_min - idle_bypass_area_base, idle_bypass_area_max - idle_bypass_area_base)"
+    },
+    {
+      "sub": "k3",
+      "check": "refused: k3_omega_neg_hook18",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file invalid: /omega: below minimum 0 (value -1)"
+    },
+    {
+      "sub": "k3",
+      "check": "refused: k3_layout_hook18",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file has hash_layout 1, package bnr34_vspec2_2000 uses hash_layout 2"
+    },
+    {
+      "sub": "k3",
+      "check": "refused: k3_schema_hook18",
+      "result": "PASS",
+      "detail": "exit 2; no trace: True; missing: []; stderr: vss_cli: state file invalid: /format: must equal \"vss.state\""
+    },
+    {
+      "sub": "k3",
+      "check": "hook 18 accepts p_m below the floor (load not refused)",
+      "result": "PASS",
+      "detail": "exit 7; stdout: ran 0 ticks, final H 70fd04213b002b6c (layout 2), 0 events, outputs in validation/runs/ENG-001-I2-1a-2/out/k3_pm_below_hook18\nhalted: fault plenum_floor at tick 0 (p_m below plenum_pressure_floor)"
+    },
+    {
+      "sub": "k3",
+      "check": "hook 18 accepts omega just above the limit (load not refused)",
+      "result": "PASS",
+      "detail": "exit 7; stdout: ran 0 ticks, final H 7d89c1b453e88cac (layout 2), 0 events, outputs in validation/runs/ENG-001-I2-1a-2/out/k3_overspeed_hook18\nhalted: fault overspeed at tick 0 (omega above 9000 rpm)"
+    },
+    {
+      "sub": "k4",
+      "check": "OFF build: --load-unchecked refused, exit 2, no trace",
+      "result": "PASS",
+      "detail": "exit 2; stderr: vss_cli: --load-unchecked is available only in test builds (VSS_TEST_COMPONENTS=ON)"
+    },
+    {
+      "sub": "x",
+      "check": "--state-file with --state refused (exit 2)",
+      "result": "PASS",
+      "detail": "stderr: vss_cli: --state-file and --state are exclusive"
+    },
+    {
+      "sub": "x",
+      "check": "--state-file with --record refused (exit 2)",
+      "result": "PASS",
+      "detail": "stderr: vss_cli: --state-file cannot be combined with --record"
+    }
+  ]
+}

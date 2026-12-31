@@ -1,5 +1,6 @@
 #include "vss/schema.hpp"
 
+#include <cstdio>
 #include <regex>
 #include <set>
 
@@ -85,10 +86,14 @@ static void validate(const json& s, const json& v, const std::string& ptr, std::
     }
     if (v.is_number()) {
         const double x = v.get<double>();
-        if (s.contains("minimum") && x < s["minimum"].get<double>()) err.push_back(at + ": below minimum " + s["minimum"].dump());
-        if (s.contains("maximum") && x > s["maximum"].get<double>()) err.push_back(at + ": above maximum " + s["maximum"].dump());
+        char got[48];
+        std::snprintf(got, sizeof got, " (value %.17g)", x);  // C2.26: the message names field, limit and value
+        if (s.contains("minimum") && x < s["minimum"].get<double>())
+            err.push_back(at + ": below minimum " + s["minimum"].dump() + got);
+        if (s.contains("maximum") && x > s["maximum"].get<double>())
+            err.push_back(at + ": above maximum " + s["maximum"].dump() + got);
         if (s.contains("exclusiveMinimum") && x <= s["exclusiveMinimum"].get<double>())
-            err.push_back(at + ": must be greater than " + s["exclusiveMinimum"].dump());
+            err.push_back(at + ": must be greater than " + s["exclusiveMinimum"].dump() + got);
     }
     if (v.is_string()) {
         const std::string str = v.get<std::string>();

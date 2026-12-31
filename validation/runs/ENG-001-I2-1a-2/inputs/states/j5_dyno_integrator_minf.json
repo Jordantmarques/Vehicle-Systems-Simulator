@@ -1,0 +1,39 @@
+{
+  "description": "idle_warm (engineering rev 7, 4.6): engine_off, ignition start 0-1.5 s, then run, pedals released, no dyno load, 21.5 s (scenarios/idle_warm.json). Provenance and steady check: idle_warm.json.provenance.json.",
+  "dyno": {
+    "integrator": -1e400,
+    "mode": "none",
+    "ramp": 0.0,
+    "setpoint": 0.0
+  },
+  "ecu": {
+    "I_idle": -3.944873527727002e-08,
+    "engine_on": true,
+    "fuel_cut": false,
+    "limiter_cutting": false
+  },
+  "format": "vss.state",
+  "format_version": "0.2.0",
+  "hash_layout": 2,
+  "id": "idle_warm",
+  "ignition": "run",
+  "omega": 99.48376736325068,
+  "p_b": 101411.6499729938,
+  "p_m": 26129.13015602243,
+  "pedals": {
+    "analog_applied": 0.0,
+    "analog_carry": 0.0,
+    "analog_latched": false,
+    "deferred_release": 0,
+    "key_down": false,
+    "key_latched": false,
+    "key_raw": false,
+    "ramp": 0.0
+  },
+  "rng_state": 0,
+  "theta": {
+    "frac": 4.706243176873826,
+    "rev": 0
+  },
+  "tick": 0
+}

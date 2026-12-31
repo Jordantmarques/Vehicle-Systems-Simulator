@@ -32,3 +32,7 @@ Read the task, relevant sections of the brief and your assigned profile. Do not 
 - Only the main thread commits and pushes, after review passed and project records are updated. Workers never commit, push or rewrite history.
 - Push to `origin main` after every commit. If the push fails, say so in project/STATE.md and to the user; never force-push.
 - Never commit secrets, local settings, build outputs, packaged executables or vehicle assets whose license does not allow redistribution. Keep .gitignore current as new tools arrive.
+
+## Privacy of local paths
+
+Committed files must not contain the local user path or user name. Write paths repo-relative, or as `<scratch>/…` or `<home>/…`. Strip text metadata from images (PNG tEXt/iTXt/zTXt) and save .blend files without absolute paths. Before every commit the lead runs tools/check_no_local_paths.ps1 on the staged files. Already-sealed run evidence is not rewritten (user decision 2026-12-30).

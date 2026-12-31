@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstdio>
 #include <fstream>
 #include <limits>
 #include <sstream>
@@ -165,9 +166,56 @@ void Sim::apply_switches_to_state() {
     sw_.dyno.frozen_T_load = dyno_tick(d, st_.crank.omega, 0.0, none);
 }
 
+static std::string g17(double x) {
+    char b[40];
+    std::snprintf(b, sizeof b, "%.17g", x);
+    return b;
+}
+
+std::vector<std::string> state_check(const SimState& s, EngineModel model, const MvConfig& mv, bool guard_invariants) {
+    std::vector<std::string> e;
+    const bool is_mv = model == EngineModel::MeanValue;
+    if (guard_invariants) {
+        // 1. Non-finite: every carried double, in hash-layout order (ADR-001 §5.1 fault guard, state test).
+        std::vector<std::pair<const char*, double>> carried = {{"theta.frac", s.crank.theta.frac}, {"omega", s.crank.omega}};
+        if (is_mv)
+            carried.insert(carried.end(), {{"p_m", s.p_m},
+                                           {"p_b", s.p_b},
+                                           {"ecu.I_idle", s.ecu.I_idle},
+                                           {"dyno.setpoint", s.dyno.setpoint},
+                                           {"dyno.integrator", s.dyno.I},
+                                           {"dyno.ramp", s.dyno.ramp}});
+        carried.insert(carried.end(), {{"pedals.ramp", s.pedals.ramp},
+                                       {"pedals.analog_applied", s.pedals.analog_applied},
+                                       {"pedals.analog_carry", s.pedals.analog_carry}});
+        for (const auto& [name, v] : carried)
+            if (!std::isfinite(v)) e.push_back(std::string(name) + " = " + g17(v) + " is not finite (limit: a finite value)");
+        const double w = s.crank.omega;
+        // 2. Clamp invariant (ADR-001 §5.1: omega is clamped at 0 at every substep end). -0.0 is accepted.
+        if (std::isfinite(w) && w < 0.0) e.push_back("omega = " + g17(w) + " rad/s is below the clamp limit 0 rad/s");
+        // 3. Overspeed (fault guard): the limit itself is accepted.
+        if (std::isfinite(w) && w > kOverspeedOmega)
+            e.push_back("omega = " + g17(w) + " rad/s is above the overspeed limit " + g17(kOverspeedOmega) +
+                        " rad/s (2 pi 9000/60)");
+        // 4. Plenum floor (fault guard, mean-value only): the floor itself is accepted.
+        if (is_mv && std::isfinite(s.p_m) && mv.mv.p_floor > 0.0 && s.p_m < mv.mv.p_floor)
+            e.push_back("p_m = " + g17(s.p_m) + " Pa is below the plenum floor " + g17(mv.mv.p_floor) +
+                        " Pa (plenum_pressure_floor)");
+    }
+    // 5. I_idle range (R3f-L1): [A_min - A0, A_max - A0], both ends accepted.
+    if (is_mv && (guard_invariants ? std::isfinite(s.ecu.I_idle) : true)) {
+        const double lo = mv.ecu.A_min - mv.ecu.A0, hi = mv.ecu.A_max - mv.ecu.A0;
+        if (!(s.ecu.I_idle >= lo && s.ecu.I_idle <= hi))
+            e.push_back("ecu.I_idle = " + g17(s.ecu.I_idle) + " m^2 is outside [" + g17(lo) + ", " + g17(hi) +
+                        "] m^2 (idle_bypass_area_min - idle_bypass_area_base, idle_bypass_area_max - idle_bypass_area_base)");
+    }
+    return e;
+}
+
 std::int64_t Sim::ticks_for(double seconds) const { return static_cast<std::int64_t>(std::llround(seconds / dt_)); }
 
-bool Sim::apply_state_json(const std::string& path, const std::string& id, std::string* error) {
+bool Sim::apply_state_json(const std::string& path, const std::string& id, std::string* error,
+                           bool guard_invariants) {
     std::ifstream in(path, std::ios::binary);
     if (!in) {
         if (error) *error = "state file not found: " + path;
@@ -233,6 +281,16 @@ bool Sim::apply_state_json(const std::string& path, const std::string& id, std::
         s.dyno.I = d["integrator"].get<double>();
         s.dyno.ramp = d["ramp"].get<double>();
     }
+    // Load-time state check (C2.26): after schema and layout, every failed check listed in order (as C2.21 does).
+    const auto bad = state_check(s, pkg_.model, mv_, guard_invariants);
+    if (!bad.empty()) {
+        if (error) {
+            std::string m = "state file refused by the load-time state check (C2.26):";
+            for (size_t i = 0; i < bad.size(); ++i) m += (i ? "; " : " ") + bad[i];
+            *error = m;
+        }
+        return false;
+    }
     st_ = s;
     prev_crank_ = s.crank;
     det_.init(pkg_.geometry, st_.crank.theta);
@@ -290,6 +348,16 @@ bool Sim::load_snapshot(const std::string& state_file, std::string* error) {
     }
     return apply_state_json(state_file, "file:" + state_file, error);
 }
+
+#if VSS_TEST_COMPONENTS
+bool Sim::load_snapshot_unchecked(const std::string& state_file, std::string* error) {
+    if (!loaded_) {
+        if (error) *error = "no package loaded";
+        return false;
+    }
+    return apply_state_json(state_file, "file:" + state_file, error, false);
+}
+#endif
 
 json Sim::state_json(const std::string& id, const std::string& description) const {
     const auto& p = st_.pedals;

@@ -1,0 +1,14 @@
+FAIL 12
+PASS 18
+FAIL l1 FXIDLE_regen: I2-1a build reproduces ENG-001-I1b-4 :: exit 0; identical: events.jsonl, hashes.csv, ops.jsonl, trace.csv; differing: none; json keys differing: run.json[command_line,package,saved_state,scenario,wall_time_s]; package hash equal: True (945f606b); regenerated state vs I1b-4 keys differing: none
+FAIL l2-on tap_hold: 0.2.0 vs I2-1a :: exits 2/0; identical: ; differing: events.jsonl(missing), hashes.csv(missing), ops.jsonl(missing), run.json(missing), trace.csv(missing); json keys differing: 
+FAIL l2-on short: 0.2.0 vs I2-1a :: exits 2/0; identical: ; differing: events.jsonl(missing), hashes.csv(missing), ops.jsonl(missing), run.json(missing), trace.csv(missing); json keys differing: 
+FAIL l2-on step_cycle: 0.2.0 vs I2-1a :: exits 2/0; identical: ; differing: events.jsonl(missing), hashes.csv(missing), ops.jsonl(missing), run.json(missing), trace.csv(missing); json keys differing: 
+FAIL l2-on tap_hold_nsub1: 0.2.0 vs I2-1a :: exits 2/0; identical: ; differing: events.jsonl(missing), hashes.csv(missing), ops.jsonl(missing), run.json(missing), trace.csv(missing); json keys differing: 
+FAIL l2-on idle_warm_gen: 0.2.0 vs I2-1a :: exits 0/0; identical: events.jsonl, hashes.csv, ops.jsonl, trace.csv; differing: none; json keys differing: run.json[command_line,saved_state,wall_time_s]; saved state keys differing: none
+FAIL l2-on replay headless: 0.2.0 vs I2-1a :: exits 2/0; identical: ; differing: events.jsonl(missing), hashes.csv(missing), replay.json(missing), trace.csv(missing); json keys differing: 
+FAIL l2-on replay fps60: 0.2.0 vs I2-1a :: exits 2/0; identical: ; differing: events.jsonl(missing), hashes.csv(missing), replay.json(missing), trace.csv(missing); json keys differing: 
+FAIL l2-on replay fps144: 0.2.0 vs I2-1a :: exits 2/0; identical: ; differing: events.jsonl(missing), hashes.csv(missing), replay.json(missing), trace.csv(missing); json keys differing: 
+FAIL l2-on replay uncapped: 0.2.0 vs I2-1a :: exits 2/0; identical: ; differing: events.jsonl(missing), hashes.csv(missing), replay.json(missing), trace.csv(missing); json keys differing: 
+FAIL l2-on replay jitter: 0.2.0 vs I2-1a :: exits 2/0; identical: ; differing: events.jsonl(missing), hashes.csv(missing), replay.json(missing), trace.csv(missing); json keys differing: 
+FAIL l2-off idle_warm_gen: 0.2.0 vs I2-1a :: exits 0/0; identical: events.jsonl, hashes.csv, ops.jsonl, trace.csv; differing: none; json keys differing: run.json[command_line,saved_state,wall_time_s]; saved state keys differing: none

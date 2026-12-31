@@ -334,6 +334,18 @@ TEST("M-1 (R11b): Sim mean-value path rejects a stage-only overspeed crossing; s
     Sim sim;
     sim.load(bnr34());
     std::string err;
+    // C2.26: limit - 0.465 rad/s is inside the invariants, so the shipped loader accepts it (and so does hook 18).
+    CHECK(w < kOverspeedOmega);
+    {
+        Sim h;
+        h.load(bnr34());
+        CHECK(h.load_snapshot_unchecked(path, &err) && h.state_hash() == [&] {
+            Sim n;
+            n.load(bnr34());
+            std::string e2;
+            return n.load_snapshot(path, &e2) ? n.state_hash() : 0ULL;
+        }());
+    }
     CHECK(sim.load_snapshot(path, &err) && sim.set_test_switches({"--no-limiter"}));
     CHECK(sim.state().crank.omega == w && sim.state().p_m == st.p_m);
     check_rejected_and_restored(sim, "BNR34");
@@ -362,7 +374,9 @@ TEST("M-1 (R11b): Sim prescribed path rejects a stage-only overspeed crossing; s
     j["omega"] = w;
     const std::string path = write_state(j, "m1_prescribed_state.json");
     std::string err;
-    CHECK(sim.load_snapshot(path, &err));
+    // C2.26 (ADR rev 10 A9-M1): the shipped loader refuses this state (omega above the limit); hook 18 loads it.
+    CHECK(!sim.load_snapshot(path, &err) && err.find("overspeed") != std::string::npos);
+    CHECK(sim.load_snapshot_unchecked(path, &err));
     CHECK(sim.state().crank.omega == w);
     check_rejected_and_restored(sim, "prescribed");
 }

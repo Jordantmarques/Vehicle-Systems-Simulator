@@ -1,0 +1,14 @@
+FAIL 12
+PASS 18
+FAIL l2-on tap_hold: 0.2.0 vs I2-1a :: exits 0/0; identical: events.jsonl, hashes.csv, ops.jsonl, trace.csv; differing: none; json keys differing: run.json[command_line,package,recording,scenario,wall_time_s]; package hash equal: False; saved_state equal without file: True MISMATCH; replay body identical: True
+FAIL l2-on short: 0.2.0 vs I2-1a :: exits 0/0; identical: events.jsonl, hashes.csv, ops.jsonl, trace.csv; differing: none; json keys differing: run.json[command_line,package,scenario,wall_time_s]; package hash equal: False; saved_state equal without file: True MISMATCH
+FAIL l2-on step_cycle: 0.2.0 vs I2-1a :: exits 0/0; identical: events.jsonl, hashes.csv, ops.jsonl, trace.csv; differing: none; json keys differing: run.json[command_line,package,scenario,wall_time_s]; package hash equal: False; saved_state equal without file: True MISMATCH
+FAIL l2-on bnr34_dyno: 0.2.0 vs I2-1a :: exits 0/0; identical: events.jsonl, hashes.csv, ops.jsonl, trace.csv; differing: none; json keys differing: run.json[command_line,package,scenario,wall_time_s]; package hash equal: False; saved_state equal without file: True MISMATCH
+FAIL l2-on bnr34_fault: 0.2.0 vs I2-1a :: exits 7/7; identical: events.jsonl, hashes.csv, ops.jsonl, trace.csv; differing: none; json keys differing: run.json[command_line,package,scenario,wall_time_s]; package hash equal: False; saved_state equal without file: True MISMATCH
+FAIL l2-on tap_hold_nsub1: 0.2.0 vs I2-1a :: exits 0/0; identical: events.jsonl, hashes.csv, ops.jsonl, trace.csv; differing: none; json keys differing: run.json[command_line,package,scenario,wall_time_s]; package hash equal: False; saved_state equal without file: True MISMATCH
+FAIL l2-on idle_warm_gen: 0.2.0 vs I2-1a :: exits 0/0; identical: events.jsonl, hashes.csv, ops.jsonl, trace.csv; differing: none; json keys differing: run.json[command_line,package,saved_state,scenario,wall_time_s]; package hash equal: False; saved_state equal without file: True MISMATCH; saved state keys differing: none
+FAIL l2-off tap_hold: 0.2.0 vs I2-1a :: exits 2/2; identical: ; differing: none; json keys differing: 
+FAIL l2-off short: 0.2.0 vs I2-1a :: exits 2/2; identical: ; differing: none; json keys differing: 
+FAIL l2-off step_cycle: 0.2.0 vs I2-1a :: exits 2/2; identical: ; differing: none; json keys differing: 
+FAIL l2-off bnr34_dyno: 0.2.0 vs I2-1a :: exits 0/0; identical: events.jsonl, hashes.csv, ops.jsonl, trace.csv; differing: none; json keys differing: run.json[command_line,package,scenario,wall_time_s]; package hash equal: False; saved_state equal without file: True MISMATCH
+FAIL l2-off idle_warm_gen: 0.2.0 vs I2-1a :: exits 0/0; identical: events.jsonl, hashes.csv, ops.jsonl, trace.csv; differing: none; json keys differing: run.json[command_line,package,saved_state,scenario,wall_time_s]; package hash equal: False; saved_state equal without file: True MISMATCH; saved state keys differing: none

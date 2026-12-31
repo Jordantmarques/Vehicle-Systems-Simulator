@@ -1,0 +1,11 @@
+b10cb7263359d4c8dd41af5e134120fa8143e6a80f8cbf697441f7fa689e2e95  design/sound/check/A1check_1_1.5-8.5s.wav  672044
+73b51416bf7b5a03e7999d88ff39217007c0e4c5d45a3b6acc46801a0b1ef76b  design/sound/check/A1check_2_8.5-13.5s.wav  480044
+f67b688a095ef8e6571d25b953cb1e628f54c267003773644d79ff35b167e5d5  design/sound/check/A1check_3_49.5-52.5s.wav  288044
+487fd7c9c2d69c1958fc6ba2254ff3752a9569d400139ef49409d1bce09cf51b  design/sound/check/A1check_4_130.5-134.5s.wav  384044
+1735ddff62c93d92265b99eaf47b7aa9988d936e5de9bf6db9484701739bd8b4  design/sound/check/A1check_5_147.5-149.5s.wav  192044
+0b25eb81d656bcc8d1f18e4ee8a8f18c4d64d2680131d145314fc85381c4cdff  design/sound/check/README.md  1494
+0742d5ae42b1dcd2ad911e9ecd503b98aec2ac68f22489bf539917a195b63d8b  design/sound/src/check_clips.py  1592
+264215bc1cc4f67241a3d7a923ce45d93cc273753657ff3d3d60c11c5aa0aba4  design/sound/src/music_scan.py  3325
+e48504c4da11c7b11cd943240a8786b75f451e479ebd9de65a45b3db1ef500e8  design/sound/src/prepare_grains.py  17985
+35c75bf83c9f3278f69ece6ead38d822d77fee520f6ab2a4236bab9bf3412199  design/sound/src/render_samples.py  18917
+422ac059fcc8a69c998b066bda2d4e5aa73b7e1d8ec399157bdb0d2ddfab3191  design/sound/src/test_prepare_grains.py  7347

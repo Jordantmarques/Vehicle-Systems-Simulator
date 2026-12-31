@@ -3,6 +3,9 @@
 //   vss_cli run      --scenario <file.json> --out <dir> [--package <dir>] [--state <id>] [--dt <s>] [--seed <n>] [--event-capacity <n>]
 //                    [--hash-every <n>] [--record <file> [--record-hash-every <n>, default 100]] [--n-sub <n>]* [--freeze-idle-pi]* [--no-limiter]* [--freeze-dyno-pi]*
 //                    [--inject-fault <tick>[:nonfinite|plenum_floor|overspeed]]* (hook 16)
+//                    [--state-file <file> [--load-unchecked]*]  start from a vss.state file instead of --state <id>
+//                    (load_snapshot with the C2.26 load-time state check; --load-unchecked = hook 18, which skips the
+//                    fault-guard and clamp invariants; not with --record). A refused state file exits 2.
 //                    [--save-state <file> --state-id <id> [--state-description <text>]]  final state as a vss.state file
 //                    (tick 0, theta.rev mod 2) with <file>.provenance.json (scenario, H, steady check over the last 1 s)
 //                    Exit 0 ok, 7 the run was halted by a fault (fault record in run.json and in the recording).
@@ -81,7 +84,7 @@ struct Args {
 const char* kValueOpts[] = {"--scenario", "--out", "--package", "--state", "--dt", "--seed", "--hash-every", "--record",
                             "--n-sub", "--replay", "--ticks", "--deg", "--event-capacity", "--fps", "--rate",
                             "--jitter-ms", "--jitter-seed", "--record-hash-every", "--inject-fault", "--save-state",
-                            "--state-id", "--state-description"};
+                            "--state-id", "--state-description", "--state-file"};
 
 bool takes_value(const std::string& a) {
     for (auto* v : kValueOpts)
@@ -368,7 +371,24 @@ int cmd_run(const Args& a) {
     if (!apply_test_flags(a, sim, rec, err)) return fail(err);
     const std::string state = a.get("--state", sc.value("initial_state", ""));
     if (a.has("--event-capacity")) sim.set_event_capacity(std::stoull(a.get("--event-capacity")));
-    if (!sim.reset(state, &err)) return fail(err);
+    if (a.has("--load-unchecked") && !VSS_TEST_COMPONENTS)
+        return fail("--load-unchecked is available only in test builds (VSS_TEST_COMPONENTS=ON)");
+    if (a.has("--load-unchecked") && !a.has("--state-file")) return fail("--load-unchecked needs --state-file <file>");
+    if (a.has("--state-file")) {
+        // A recording must start from a package initial state (replay resets to initial_state_id).
+        if (a.has("--record")) return fail("--state-file cannot be combined with --record");
+        if (a.has("--state")) return fail("--state-file and --state are exclusive");
+        const std::string sf = a.get("--state-file");
+        bool ok = false;
+#if VSS_TEST_COMPONENTS
+        if (a.has("--load-unchecked")) ok = sim.load_snapshot_unchecked(sf, &err);  // hook 18 (C2.26)
+        else
+#endif
+            ok = sim.load_snapshot(sf, &err);
+        if (!ok) return fail(err);
+    } else if (!sim.reset(state, &err)) {
+        return fail(err);
+    }
 
     fs::create_directories(out);
     const int hash_every = std::stoi(a.get("--hash-every", "100"));

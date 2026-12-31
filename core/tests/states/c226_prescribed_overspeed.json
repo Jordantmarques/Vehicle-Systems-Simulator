@@ -1,0 +1,25 @@
+{
+  "format": "vss.state",
+  "format_version": "0.1.0",
+  "id": "c226_prescribed_overspeed",
+  "description": "C2.26 / hook 18 CLI test: the prescribed fixture with omega = 2 pi 9000/60 + 0.05 rad/s (the R11b M-1 prescribed start state). The shipped loader refuses it; vss_cli run --load-unchecked (hook 18) loads it and the first tick faults (overspeed at a stage).",
+  "hash_layout": 1,
+  "tick": 0,
+  "theta": {
+    "rev": 0,
+    "frac": 0.0
+  },
+  "omega": 942.527796076938,
+  "ignition": "run",
+  "pedals": {
+    "key_raw": false,
+    "key_down": false,
+    "ramp": 0.0,
+    "deferred_release": 0,
+    "analog_applied": 0.0,
+    "analog_carry": 0.0,
+    "analog_latched": false,
+    "key_latched": false
+  },
+  "rng_state": 0
+}

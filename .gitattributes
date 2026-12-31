@@ -5,3 +5,4 @@
 *.blend binary
 *.wav binary
 validation/runs/ENG-001-I1b-*/** -text
+validation/runs/ENG-001-I2-1a-*/** -text

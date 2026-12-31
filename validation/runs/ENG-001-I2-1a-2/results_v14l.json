@@ -1,0 +1,194 @@
+{
+  "allowed_json_keys": [
+    "command_line",
+    "core_build_id",
+    "wall_time_s",
+    "scenario",
+    "package",
+    "replay",
+    "out",
+    "initial_state_id"
+  ],
+  "checks": [
+    {
+      "sub": "setup",
+      "check": "reference snapshot build\\vr1b4-src matches the freeze-4 manifest",
+      "result": "PASS",
+      "detail": "0 files differ"
+    },
+    {
+      "sub": "l1",
+      "check": "V01: I2-1a build reproduces ENG-001-I1b-4",
+      "result": "PASS",
+      "detail": "exit 0; identical: events.jsonl, hashes.csv, ops.jsonl, trace.csv; differing: none; json keys differing: run.json[command_line,package,scenario,wall_time_s]; package hash equal: True (945f606b)"
+    },
+    {
+      "sub": "l1",
+      "check": "V15_f4: I2-1a build reproduces ENG-001-I1b-4",
+      "result": "PASS",
+      "detail": "exit 0; identical: events.jsonl, hashes.csv, ops.jsonl, trace.csv; differing: none; json keys differing: run.json[command_line,package,scenario,wall_time_s]; package hash equal: True (945f606b)"
+    },
+    {
+      "sub": "l1",
+      "check": "V13_a_A: I2-1a build reproduces ENG-001-I1b-4",
+      "result": "PASS",
+      "detail": "exit 0; identical: events.jsonl, hashes.csv, ops.jsonl, trace.csv; differing: none; json keys differing: run.json[command_line,package,scenario,wall_time_s]; package hash equal: True (945f606b)"
+    },
+    {
+      "sub": "l1",
+      "check": "FXIDLE_regen: I2-1a build reproduces ENG-001-I1b-4",
+      "result": "FAIL",
+      "detail": "exit 0; identical: events.jsonl, hashes.csv, ops.jsonl, trace.csv; differing: none; json keys differing: run.json[command_line,package,saved_state,scenario,wall_time_s]; package hash equal: True (945f606b); regenerated state vs I1b-4 keys differing: none"
+    },
+    {
+      "sub": "l1",
+      "check": "V09B3_a0.05_dt1000us: I2-1a build reproduces ENG-001-I1b-4",
+      "result": "PASS",
+      "detail": "exit 0; identical: events.jsonl, hashes.csv, ops.jsonl, trace.csv; differing: none; json keys differing: run.json[command_line,package,scenario,wall_time_s]; package hash equal: True (945f606b)"
+    },
+    {
+      "sub": "l1",
+      "check": "V09B3_a0.05_dt500us: I2-1a build reproduces ENG-001-I1b-4",
+      "result": "PASS",
+      "detail": "exit 0; identical: events.jsonl, hashes.csv, ops.jsonl, trace.csv; differing: none; json keys differing: run.json[command_line,package,scenario,wall_time_s]; package hash equal: True (945f606b)"
+    },
+    {
+      "sub": "l1",
+      "check": "V09B3_a0.05_dt250us: I2-1a build reproduces ENG-001-I1b-4",
+      "result": "PASS",
+      "detail": "exit 0; identical: events.jsonl, hashes.csv, ops.jsonl, trace.csv; differing: none; json keys differing: run.json[command_line,package,scenario,wall_time_s]; package hash equal: True (945f606b)"
+    },
+    {
+      "sub": "l2-on",
+      "check": "tap_hold: 0.2.0 vs I2-1a",
+      "result": "FAIL",
+      "detail": "exits 2/0; identical: ; differing: events.jsonl(missing), hashes.csv(missing), ops.jsonl(missing), run.json(missing), trace.csv(missing); json keys differing: "
+    },
+    {
+      "sub": "l2-on",
+      "check": "short: 0.2.0 vs I2-1a",
+      "result": "FAIL",
+      "detail": "exits 2/0; identical: ; differing: events.jsonl(missing), hashes.csv(missing), ops.jsonl(missing), run.json(missing), trace.csv(missing); json keys differing: "
+    },
+    {
+      "sub": "l2-on",
+      "check": "step_cycle: 0.2.0 vs I2-1a",
+      "result": "FAIL",
+      "detail": "exits 2/0; identical: ; differing: events.jsonl(missing), hashes.csv(missing), ops.jsonl(missing), run.json(missing), trace.csv(missing); json keys differing: "
+    },
+    {
+      "sub": "l2-on",
+      "check": "bnr34_dyno: 0.2.0 vs I2-1a",
+      "result": "PASS",
+      "detail": "exits 0/0; identical: events.jsonl, hashes.csv, ops.jsonl, trace.csv; differing: none; json keys differing: run.json[command_line,wall_time_s]"
+    },
+    {
+      "sub": "l2-on",
+      "check": "bnr34_fault: 0.2.0 vs I2-1a",
+      "result": "PASS",
+      "detail": "exits 7/7; identical: events.jsonl, hashes.csv, ops.jsonl, trace.csv; differing: none; json keys differing: run.json[command_line,wall_time_s]"
+    },
+    {
+      "sub": "l2-on",
+      "check": "tap_hold_nsub1: 0.2.0 vs I2-1a",
+      "result": "FAIL",
+      "detail": "exits 2/0; identical: ; differing: events.jsonl(missing), hashes.csv(missing), ops.jsonl(missing), run.json(missing), trace.csv(missing); json keys differing: "
+    },
+    {
+      "sub": "l2-on",
+      "check": "idle_warm_gen: 0.2.0 vs I2-1a",
+      "result": "FAIL",
+      "detail": "exits 0/0; identical: events.jsonl, hashes.csv, ops.jsonl, trace.csv; differing: none; json keys differing: run.json[command_line,saved_state,wall_time_s]; saved state keys differing: none"
+    },
+    {
+      "sub": "l2-on",
+      "check": "replay headless: 0.2.0 vs I2-1a",
+      "result": "FAIL",
+      "detail": "exits 2/0; identical: ; differing: events.jsonl(missing), hashes.csv(missing), replay.json(missing), trace.csv(missing); json keys differing: "
+    },
+    {
+      "sub": "l2-on",
+      "check": "replay fps60: 0.2.0 vs I2-1a",
+      "result": "FAIL",
+      "detail": "exits 2/0; identical: ; differing: events.jsonl(missing), hashes.csv(missing), replay.json(missing), trace.csv(missing); json keys differing: "
+    },
+    {
+      "sub": "l2-on",
+      "check": "replay fps144: 0.2.0 vs I2-1a",
+      "result": "FAIL",
+      "detail": "exits 2/0; identical: ; differing: events.jsonl(missing), hashes.csv(missing), replay.json(missing), trace.csv(missing); json keys differing: "
+    },
+    {
+      "sub": "l2-on",
+      "check": "replay uncapped: 0.2.0 vs I2-1a",
+      "result": "FAIL",
+      "detail": "exits 2/0; identical: ; differing: events.jsonl(missing), hashes.csv(missing), replay.json(missing), trace.csv(missing); json keys differing: "
+    },
+    {
+      "sub": "l2-on",
+      "check": "replay jitter: 0.2.0 vs I2-1a",
+      "result": "FAIL",
+      "detail": "exits 2/0; identical: ; differing: events.jsonl(missing), hashes.csv(missing), replay.json(missing), trace.csv(missing); json keys differing: "
+    },
+    {
+      "sub": "l2-off",
+      "check": "tap_hold: 0.2.0 vs I2-1a",
+      "result": "PASS",
+      "detail": "exits 2/2; identical: ; differing: none; json keys differing: "
+    },
+    {
+      "sub": "l2-off",
+      "check": "short: 0.2.0 vs I2-1a",
+      "result": "PASS",
+      "detail": "exits 2/2; identical: ; differing: none; json keys differing: "
+    },
+    {
+      "sub": "l2-off",
+      "check": "step_cycle: 0.2.0 vs I2-1a",
+      "result": "PASS",
+      "detail": "exits 2/2; identical: ; differing: none; json keys differing: "
+    },
+    {
+      "sub": "l2-off",
+      "check": "bnr34_dyno: 0.2.0 vs I2-1a",
+      "result": "PASS",
+      "detail": "exits 0/0; identical: events.jsonl, hashes.csv, ops.jsonl, trace.csv; differing: none; json keys differing: run.json[command_line,wall_time_s]"
+    },
+    {
+      "sub": "l2-off",
+      "check": "idle_warm_gen: 0.2.0 vs I2-1a",
+      "result": "FAIL",
+      "detail": "exits 0/0; identical: events.jsonl, hashes.csv, ops.jsonl, trace.csv; differing: none; json keys differing: run.json[command_line,saved_state,wall_time_s]; saved state keys differing: none"
+    },
+    {
+      "sub": "l2-off",
+      "check": "replay headless: both builds give the same exit",
+      "result": "PASS",
+      "detail": "exits 2/2 (OFF has no prescribed test components)"
+    },
+    {
+      "sub": "l2-off",
+      "check": "replay fps60: both builds give the same exit",
+      "result": "PASS",
+      "detail": "exits 2/2 (OFF has no prescribed test components)"
+    },
+    {
+      "sub": "l2-off",
+      "check": "replay fps144: both builds give the same exit",
+      "result": "PASS",
+      "detail": "exits 2/2 (OFF has no prescribed test components)"
+    },
+    {
+      "sub": "l2-off",
+      "check": "replay uncapped: both builds give the same exit",
+      "result": "PASS",
+      "detail": "exits 2/2 (OFF has no prescribed test components)"
+    },
+    {
+      "sub": "l2-off",
+      "check": "replay jitter: both builds give the same exit",
+      "result": "PASS",
+      "detail": "exits 2/2 (OFF has no prescribed test components)"
+    }
+  ]
+}

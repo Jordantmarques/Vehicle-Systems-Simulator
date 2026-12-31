@@ -96,3 +96,70 @@ Append the date, task ID, decision, reason, affected packages, evidence, compati
 
 ## 2026-12-30 — RB26 recording licences checked by the user
 - User checked the original YouTube pages: only video 1 (GWgYGT9IM4E, "Nissan Skyline GT-R R34 V-Spec - Raw Sound 4K", Matteo Torrisi Officina Del Pilota) shows "Creative Commons Attribution license (reuse allowed)". A1 is allowed; A2 and A3 are not confirmed and are excluded unless rechecked.
+
+## 2026-12-30 — Engine start control — User decided
+- One press (button or E) starts the engine automatically: it cranks until the engine fires (cranking stops once it runs, 3 s maximum), then runs. Pressing again switches it off.
+
+## 2026-12-30 — Sound source A1 listening check — User decided
+- Of five candidate clean spans of A1, the user heard only clips 1 and 2 (A1 0:01.5–0:13.5) as engine-only. Spans 3–5 (49.5–52.5 s, 130.5–134.5 s, 147.5–149.5 s) are excluded.
+- User chose to continue with a demo from what we have: real R34 grains where covered, crisper labelled synthesis elsewhere; the user judges the demo, then decides further sourcing.
+
+## 2026-12-30 — App extras D9 (G-VIS) — User approved
+- Stand-in engine block (grey hatched box, "Engine model pending") until the 3D engine model lands: User approved.
+- About/credits: "About" text button at the far right of the top bar, modal sheet with credits, trademark note, sound and software notices: User approved.
+- Windows identity: "Vehicle Systems Simulator", VehicleSystemsSimulator.exe, piston-and-crank icon, portable unsigned zip with NOTICES.txt and README.txt: User approved.
+- Amber "⚠ Behind real time" right of the rate selector, ≥ 1.0 s hold, never while paused: User approved.
+
+## 2026-12-30 — Engine sound D8b demo — User decided
+- D8b (A1 grains 2,000–4,500 rpm + crisper labelled synthesis + B1/B3/B6 one-shots at Full): "Good direction" — keep the sample-plus-synthesis approach and refine it.
+- D8-7: search for more free, engine-only RB26 recordings (CC0 or CC BY), above all idle, 5,000–8,000 rpm, limiter and starter.
+
+## 2026-12-30 — Engine visual details 4 (R20 A-M1/A-L2) — User decided
+- Translucent: keep the approved mockup behaviour. Selecting the engine turns the Translucent toggle ON (shown pressed); T toggles the body opaque/see-through; going back to the car (Home/Esc) clears it. Supersedes the lead ruling "engine selection does not set the Translucent toggle".
+- Inspector: the rest of the body is drawn see-through at 16 %.
+- Schematic: after it turns itself off, it stays off; the user turns it back on.
+
+## 2026-12-30 — Lead rulings (no new visible behaviour)
+- R19 M-1: every view that shows the engine bay through or without the body (engine selected, Translucent, Section cutting the body, Hood open) is gated on G-BAY (bay liner, hinge). I2-4a ships no bay-revealing view before G-BAY.
+- R19 L-6: the studio light must match the approved D2 look; the I2 renders at G-VIS/G-ENG are compared side by side with D2 screenshots for the user.
+- R21 H1: real-time sound uses a causal scheme (next EVO predicted from current speed, corrected at the next StepRecord); no added audio delay beyond the D7b seam's budget.
+- R21 M2: design/sound/check/ is git-ignored; check clips are not deliverables.
+
+## 2026-12-30 — RB26 recording R1 licence — User checked
+- R1 (YouTube oZL2RAcG2p4, "Nissan skyline GT-R R34" by Chr BMW): the user saw "Creative Commons Attribution license (reuse allowed)" on the page. Allowed under D8-1 with credit.
+- The user reports the engine is off until 1:02, then on only briefly. Only the span after 1:02 is of use (start, short idle); it still needs the music/voice scan and the user's listening check.
+
+## 2026-12-30 — RB26 engine blocking (ART2) — User approved direction
+- The grey blocking-in (ENG-001-ART2, renders art/review/ENG-001_rb26_blocking_*_700.png) is approved as the direction. The user asks for the final model to be "as detailed as possible".
+- Model both the coil packs with their cover plate and the charge pipe from the turbos to the intake, as on the real engine.
+- The final renders still go to the user at G-ENG.
+
+## 2026-12-30 — Engine sound D8c levels — User approved
+- D8c effect levels, relative to engine RMS: blow-off peak +6 dB at full boost, whistle RMS −12 dB at full boost, pops peak +6 ±4 dB. The user judged them "about right" against D8b's louder effects.
+
+## 2026-12-30 — Engine bay (G-BAY, task M5) — User approved
+- Hood-open render (D5 in-car camera, hood at 58°): the inner aprons, suspension towers and lower firewall are in body paint, as on the real R34. The wheel tubs, undertray and radiator support are trim black. User approved.
+- Radiator and piping detail come with the final engine.
+
+## 2026-12-30 — Engine visual details 5 (R22) — User decided
+- With the engine selected and Translucent turned off by T, turning on the six-cylinder Section keeps the body opaque. The user's T choice wins; press T to see through. (D6h designer detail 9.)
+- Schematic follows the visibility rule everywhere: when the body is opaque and the engine cannot be seen, Schematic turns off and greys out.
+- Stall while running: "Engine stalled. Press E to start."; one press restarts. User approved (D6h detail 11).
+
+## 2026-12-30 — Lead rulings recorded for citation (R22 A-P1)
+- Engine start timeout (vss-build Q1): K_fire = 50 ticks as app config start_fire_confirm_ticks. If the engine has not fired after 3 s of cranking, ignition goes off and the status shows "Engine did not start (3 s cranking limit)"; the next press retries. The start sequencer lives in godot_ext.
+- V16 rulings (small adjustments inside the approved design):
+  - Ease curve smoothstep p(u) = 3u² − 2u³ for the 600 ms selection flight and the 400 ms hood swing (wall time). Under reduced motion: a cut or a snap.
+  - Slow-motion hint hysteresis: on above 45° per frame; off below 40° per frame, after it has shown for at least 0.5 s.
+  - Backspace while the accelerator has focus is consumed and does nothing.
+  - Hook 13 gains (iii-b) view, highlight material and colour, and (xii) settings with set_reduced_motion. Border style is checked on hook-19 frames.
+
+## 2026-12-30 — Detailed RB26 (M6) — User decided
+- The realistic mode uses the real R34 engine colours: red crackle cam covers, red upper and black lower timing covers, a silver cast plenum and runners, black pulleys, belt and hoses, and aluminium heat shields. Still one material per node, with new nodes where needed. The Schematic mode is unchanged. This supersedes the neutral engine palette for realistic mode.
+- Spend the remaining detail budget before G-ENG: hose clamps, fasteners, vacuum lines, ignition harness, sensors and connectors, pulley grooves, cast fillets. The budget stays ≤ 150k LOD0 and ≤ 40k LOD1.
+- Visual Q4 is settled from cited photos: intake on the car's right, turbos on the left.
+
+## 2026-12-30 — Local user paths in the repository — User decided
+- Scrub going forward. From the next commit, committed text uses neutral paths (repo-relative, or `<scratch>/…`, `<home>/…`). Images carry no text metadata.
+- An automatic check refuses staged files that contain the local user path.
+- Existing history is not rewritten. Sealed run evidence whose hashes depend on the old text stays as committed.

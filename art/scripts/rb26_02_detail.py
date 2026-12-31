@@ -62,11 +62,17 @@ DECK = R + ROD + COMP_H
 HEAD_H = 0.125
 HT = DECK + HEAD_H       # head top
 CAM_Z = DECK + 0.095
-CAM_X = 0.048
-CAM_BASE = 0.017         # lobe base-circle radius
-VALVE_X = 0.024          # valve seat centre offset from the bore axis
+VALVE_INCL_DEG = 23.0    # data/ rev .10 valve_inclination (46 deg included, DSP1; ENG-001-ART5, user decision 2026-12-31)
+CAM_BASE = 0.016         # data/ rev .10 cam_base_circle_diameter 32.0 mm (OEM, DSP2): base radius 16 mm (ART5)
+VALVE_X = 0.0235         # valve seat centre offset from the bore axis (ART5: 24 -> 23.5 mm, so the 23 deg valve head clears the bore edge)
 VALVE_DY = 0.017
+VALVE_LASH = 0.0         # bucket top to base circle. ART5 (lead ruling): 0, a display simplification; the real cold lash
+                         # is 0.45 in / 0.38 ex mm (MEK1), invisible at display scale. ART2b-ART4: 0.3 mm
+BUCKET_R = 0.0155        # bucket tappet radius: 31 mm OEM diameter (data/ rev .10 note, DSP1; ART5). ART2b-ART4: 13.5 mm
 SEAT_Z = DECK + 0.010    # valve seat centre (pent-roof chamber; R26 L-3 inclined valves need the head face raised)
+# Each valve axis points at its cam centre (R26 L-3), so the cams sit where the axis at VALVE_INCL_DEG meets CAM_Z
+# (ART5: 60.1 mm off the bore axis; ART2b-ART4: 48 mm, which gave 15.8 deg).
+CAM_X = VALVE_X + (CAM_Z - SEAT_Z) * math.tan(math.radians(VALVE_INCL_DEG))
 BELL_Y = -0.345
 TX, TZ = -0.235, DECK - 0.03          # turbo axis (x, z); axes along Y, compressor in front (R2, R3)
 
@@ -103,6 +109,51 @@ def nose_angle(phi, peak, side):
     return math.radians(SENSE * wrap360(phi - peak) / 2.0) + side * PSI
 
 def phi_of(theta, c): return (theta - TDC_OFF[c]) % 720.0
+
+def cam_profile(dur, lmax, base=None, n_dir=5760, n_out=72):
+    """ART4 (R32 L-A1): lobe outline for a flat (bucket) follower. The follower lift wanted at cam angle psi from the
+    nose is h(psi) = base + L sin^2(pi (psi + dc/2) / dc), dc = dur/2 (cam) inside the window, base outside. The lobe
+    is the largest convex shape whose support function stays <= h (the intersection of the half-planes
+    x cos psi + y sin psi <= h(psi)), so the bucket never penetrates it; where the law is not convex-realisable the
+    support is slightly lower (a small positive gap, measured by the build). n_dir = 5760 half-planes (0.0625 deg):
+    ART5 found 1440 clipped the sharp nose of the 16 mm-base lobe by 0.04-0.05 mm (R38). Returns n_out points (x along the nose,
+    y across), anticlockwise, as a list of (x, y)."""
+    base = CAM_BASE if base is None else base
+    dc = math.radians(dur / 2.0)
+    ps = [-math.pi + 2 * math.pi * j / n_dir for j in range(n_dir)]
+    def hh(psi):
+        d = psi + dc / 2
+        return base + (lmax * math.sin(math.pi * d / dc) ** 2 if 0 <= d < dc else 0.0)
+    H = [hh(q) for q in ps]
+    cs = [(math.cos(q), math.sin(q)) for q in ps]
+    pts = []
+    for j in range(n_dir):
+        j2 = (j + 1) % n_dir
+        (c1, s1), (c2, s2) = cs[j], cs[j2]
+        det = c1 * s2 - s1 * c2
+        x = (H[j] * s2 - H[j2] * s1) / det; y = (c1 * H[j2] - c2 * H[j]) / det
+        if all(x * c + y * sn <= h + 1e-10 for (c, sn), h in zip(cs, H)):
+            pts.append((x, y))
+    pts.sort(key=lambda p: math.atan2(p[1], p[0]))
+    out, last = [], None
+    for k in range(n_out):                      # resample by polar angle: chords lie inside the hull (gap grows, never < 0)
+        a = -math.pi + 2 * math.pi * k / n_out
+        q = min(pts, key=lambda p: abs(((math.atan2(p[1], p[0]) - a) + math.pi) % (2 * math.pi) - math.pi))
+        if q != last: out.append(q); last = q
+    return out
+
+def lobe(name, centre, b, prof, y0, y1, m):
+    """Prism of the cam profile `prof` about `centre` (cam axis along Y), nose toward (-sin b, 0, -cos b)."""
+    nose = Vector((-math.sin(b), 0.0, -math.cos(b))); t = Vector((math.cos(b), 0.0, -math.sin(b)))
+    bm = bmesh.new()
+    ring = [centre + px * nose + py * t for px, py in prof]
+    A = [bm.verts.new((q.x, y0, q.z)) for q in ring]; Bv = [bm.verts.new((q.x, y1, q.z)) for q in ring]
+    n = len(ring)
+    bm.faces.new(A); bm.faces.new(list(reversed(Bv)))
+    for k in range(n):
+        bm.faces.new([A[k], A[(k + 1) % n], Bv[(k + 1) % n], Bv[k]][::-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return _obj(name, bm, m)
 
 # ---------- scene ----------
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -398,14 +449,12 @@ for side, cname, open_, dur in ((1, 'cam_intake', IVO, IDUR), (-1, 'cam_exhaust'
     x = side * CAM_X; parts = [cyl(f'{cname}_shaft', (x, -0.30, CAM_Z), (x, 0.33, CAM_Z), 0.012, M['cam'], 24),
                                cyl(f'{cname}_pulley', (x, 0.345, CAM_Z), (x, 0.36, CAM_Z), 0.065, M['cam'], 48)]
     peak = open_ + dur / 2
+    prof = cam_profile(dur, ILIFT if side > 0 else ELIFT)       # nose lift = valve lift (R32 L-A1)
     for i in range(1, 7):
         b = nose_angle(phi_of(0.0, i), peak, side)
-        nose = Vector((-math.sin(b), 0, -math.cos(b)))
         for k in (-1, 1):
             vy = ycyl(i) + k * VALVE_DY
-            parts.append(cyl(f'{cname}_base{i}{k}', (x, vy - 0.007, CAM_Z), (x, vy + 0.007, CAM_Z), CAM_BASE, M['cam'], 24))
-            c = Vector((x, vy, CAM_Z)) + 0.012 * nose
-            parts.append(cyl(f'{cname}_nose{i}{k}', (c.x, vy - 0.007, c.z), (c.x, vy + 0.007, c.z), 0.010, M['cam'], 24))
+            parts.append(lobe(f'{cname}_lobe{i}{k}', Vector((x, vy, CAM_Z)), b, prof, vy - 0.007, vy + 0.007, M['cam']))
     node(cname, parts, (x, 0, CAM_Z), 'cam', {'drive': 'cam', 'axis': AX_CRANK, 'angle': 'theta / 2 (rad), same sense as the crank'})
 
 VALVES = {}
@@ -418,10 +467,10 @@ for i in range(1, 7):
         for suf, k in (('a', 1), ('b', -1)):    # a: the valve of the pair nearer the cylinder-1 end (+Y)
             vy = y + k * VALVE_DY
             seat = Vector((side * VALVE_X, vy, SEAT_Z)); c = seat - lv * u
-            top = c + (dist - CAM_BASE - 0.0003) * u          # bucket top: 0.3 mm valve clearance under the base circle
+            top = c + (dist - CAM_BASE - VALVE_LASH) * u      # bucket top: VALVE_LASH under the base circle
             hd = cyl('vh', c, c + 0.003 * u, hr, m, 24)
             st = cyl('vs', c + 0.003 * u, top - 0.010 * u, 0.0035, m, 12)
-            bk = cyl('vb', top - 0.012 * u, top, 0.0135, m, 20)   # bucket tappet
+            bk = cyl('vb', top - 0.012 * u, top, BUCKET_R, m, 20)   # bucket tappet
             name = f'valve_{kind}_{i}_{suf}'
             node(name, [hd, st, bk], c, f'valve_{kind}',
                  {'drive': 'valve', 'cyl': i, 'kind': kind, 'offset_deg': TDC_OFF[i], 'open_deg': open_, 'duration_deg': dur,
@@ -446,7 +495,7 @@ for name, ty in TURBO_Y.items():
     c = Vector((TX, ty + 0.106, TZ))
     parts = [cyl(f'chub_{name}', (c.x, c.y - 0.006, c.z), (c.x, c.y + 0.006, c.z), 0.008, M['wheel'], 16)]
     for b in range(8):
-        bl = box(f'blade_{name}{b}', -0.0015, 0.0015, -0.006, 0.006, 0.0, 0.031, M['wheel'])
+        bl = box(f'blade_{name}{b}', -0.0015, 0.0015, -0.006, 0.006, 0.006, 0.031, M['wheel'])   # from inside the hub (r 8 mm): no shared edges at the axis
         bl.data.transform(Matrix.Translation(c) @ Matrix.Rotation(math.radians(45 * b + 10), 4, 'Y'))
         parts.append(bl)
     node(f'turbo_wheel_{name}', parts, c, 'wheel',
@@ -613,7 +662,7 @@ def build_covers(sfx):
     poly += [(CAM_X + r * math.cos(math.radians(a)), zc + r * math.sin(math.radians(a)))
              for a in [180 - a_j - (180 - a_j) * k / n for k in range(n + 1)][::-1]]
     poly += [(-CAM_X + r * math.cos(math.radians(a)), zc + r * math.sin(math.radians(a)))
-             for a in [a_j + (180 - a_j) * k / n for k in range(n + 1)]]
+             for a in [a_j + (180 - a_j) * k / n for k in range(1, n + 1)]]   # k from 1: the arcs meet at x = 0 (R32 L-A2)
     P.append(prism('belt_cover_upper', poly, 0.306, 0.385, C))
     if FINE():
         rot = Matrix(((-1, 0, 0, 0), (0, 0, 1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
@@ -897,8 +946,8 @@ assert not TMP, f'unparented parts left: {[o.name for o in TMP]}'
 # Checks
 # ======================================================================================================
 bpy.context.view_layer.update()
-report = {'task': 'ENG-001-M6 (ART2b)', 'nodes': {}, 'checks': {}}
-tris = {0: 0, 1: 0}; nonmanifold = {}
+report = {'task': 'ENG-001-ART5 (M6 detailed model: published valve angle and cam base circle, on ART4)', 'nodes': {}, 'checks': {}}
+tris = {0: 0, 1: 0}; nonmanifold = {}; degenerate = {}; dup_edges = {}
 for o in sorted(ROOT.children, key=lambda o: o.name):
     info = json.loads(o['vss'])
     entry = {'type': o.type, 'class': info.get('class', info.get('role')), 'lod': info.get('lod')}
@@ -907,9 +956,20 @@ for o in sorted(ROOT.children, key=lambda o: o.name):
         for L in (0, 1):
             if info['lod'] in ('both', L): tris[L] += t
         bm = bmesh.new(); bm.from_mesh(me)
-        nm = sum(1 for e in bm.edges if not e.is_manifold); bm.free()
-        entry.update(tris=t, nonmanifold_edges=nm, materials=[m.name for m in me.materials])
+        nm = sum(1 for e in bm.edges if not e.is_manifold)
+        # R32 L-A2: zero-area triangles and same-direction duplicate edges (two edges joining the same two positions)
+        dg = sum(1 for lt in me.loop_triangles if lt.area < 1e-12)
+        seen = {}
+        for e in bm.edges:
+            a, b = (tuple(round(c, 7) for c in v.co) for v in e.verts)
+            key = (a, b) if a <= b else (b, a)
+            seen[key] = seen.get(key, 0) + 1
+        de = sum(c - 1 for c in seen.values() if c > 1)
+        bm.free()
+        entry.update(tris=t, nonmanifold_edges=nm, degenerate_tris=dg, duplicate_edges=de, materials=[m.name for m in me.materials])
         if nm: nonmanifold[o.name] = nm
+        if dg: degenerate[o.name] = dg
+        if de: dup_edges[o.name] = de
     report['nodes'][o.name] = entry
 required = (['engine_origin', 'crank', 'cam_intake', 'cam_exhaust', 'turbo_wheel_front', 'turbo_wheel_rear', 'plenum', 'charge_pipe']
             + [f'{p}_{i}' for p in ('piston', 'rod', 'spark', 'port_in') for i in range(1, 7)]
@@ -920,6 +980,8 @@ report['checks']['triangles_lod0'] = tris[0]
 report['checks']['triangles_lod1'] = tris[1]
 report['checks']['budget_ok'] = tris[0] <= 150000 and tris[1] <= 40000
 report['checks']['nonmanifold_edges'] = nonmanifold
+report['checks']['degenerate_tris'] = degenerate
+report['checks']['duplicate_edges'] = dup_edges
 report['checks']['materials_per_node_max'] = max(len(e.get('materials', [])) for e in report['nodes'].values())
 
 # --- coincident opposite faces (R26 M-2): axis-aligned faces on the same plane, facing opposite ways, overlapping ---
@@ -979,7 +1041,7 @@ def ring_centre_world(o, centre_local, axis_idx, radius, band):
 
 THETAS = (0.0, 17.3, 90.0, 121.0, 250.0, 357.0, 433.5, 539.9, 700.0, 719.99)
 worst = {'piston_m': 0.0, 'rod_bigend_mesh_vs_crankpin_mesh_m': 0.0, 'rod_smallend_mesh_vs_pin_m': 0.0,
-         'valve_m': 0.0, 'crankpin_mesh_vs_oracle_m': 0.0, 'cam_nose_deg': 0.0}
+         'valve_m': 0.0, 'valve_axis_deg': 0.0, 'crankpin_mesh_vs_oracle_m': 0.0, 'cam_nose_deg': 0.0}
 crank_o = bpy.data.objects['crank']
 for theta in THETAS:
     pose(theta)
@@ -997,8 +1059,23 @@ for theta in THETAS:
                          ('piston_m', abs(bpy.data.objects[f'piston_{i}'].matrix_world.translation.z - pin_z(phi)))):
             worst[key] = max(worst[key], val)
     for name, (seat, u, open_, dur, lmax, hr, i) in VALVES.items():
+        # R32 L-A3: on the mesh: the head-face ring centroid against the rule, and the stem axis (head ring to bucket-top
+        # ring) against the extras axis.
         want = seat - lift(phi_of(theta, i), open_, dur, lmax) * u
-        worst['valve_m'] = max(worst['valve_m'], (bpy.data.objects[name].matrix_world.translation - want).length)
+        vo = bpy.data.objects[name]; mw = vo.matrix_world
+        _, dist = valve_axis(1 if '_in_' in name else -1)
+        a_top = dist - CAM_BASE - VALVE_LASH
+        head, top = [], []
+        for v in vo.data.vertices:
+            ax = v.co.dot(u); rr = (v.co - ax * u).length
+            if abs(ax) < 1e-7 and abs(rr - hr) < 2e-5: head.append(v.co.copy())
+            if abs(ax - a_top) < 1e-7 and abs(rr - BUCKET_R) < 2e-5: top.append(v.co.copy())
+        if head and top:
+            hc = mw @ (sum(head, Vector()) / len(head)); tc = mw @ (sum(top, Vector()) / len(top))
+            worst['valve_m'] = max(worst['valve_m'], (hc - want).length)
+            worst['valve_axis_deg'] = max(worst['valve_axis_deg'], math.degrees((tc - hc).angle(u)))
+        else:
+            worst['valve_m'] = 1.0
     for cn, side, open_, dur in (('cam_intake', 1, IVO, IDUR), ('cam_exhaust', -1, EVO, EDUR)):
         peak = open_ + dur / 2
         for i in range(1, 7):
@@ -1007,7 +1084,7 @@ for theta in THETAS:
             got = math.degrees(math.atan2(-n.x, -n.z)); want = math.degrees(nose_angle(phi_of(theta, i), peak, side))
             worst['cam_nose_deg'] = max(worst['cam_nose_deg'], abs(((got - want) + 180) % 360 - 180))
 report['checks']['drive_rule_max_error'] = worst
-report['checks']['drive_rule_within_v17'] = all(v <= 1e-5 for k, v in worst.items() if k.endswith('_m')) and worst['cam_nose_deg'] <= 1e-4
+report['checks']['drive_rule_within_v17'] = all(v <= 1e-5 for k, v in worst.items() if k.endswith('_m')) and worst['cam_nose_deg'] <= 1e-4 and worst['valve_axis_deg'] <= 1e-4
 
 # rotation sense (R26 M-1): at theta = 17.3 deg the cylinder-1 crank pin, measured on the crank mesh, is on -X
 pose(17.3)
@@ -1015,13 +1092,73 @@ cp1 = ring_centre_world(crank_o, crankpin(0.0, ycyl(1)), 1, 0.0225, 0.0125)
 report['checks']['crankpin1_x_at_17p3deg_m'] = round(cp1.x, 6)
 report['checks']['rotation_clockwise_seen_from_front'] = cp1.x < 0
 # lobe over its valve (R26 L-3): at peak lift the nose direction equals -valve axis
-lobe = 0.0
+lobe_err = 0.0
 for side, open_, dur in ((1, IVO, IDUR), (-1, EVO, EDUR)):
     u, _ = valve_axis(side); want = Vector((-u.x, 0, -u.z))
     b = nose_angle(open_ + dur / 2, open_ + dur / 2, side); got = Vector((-math.sin(b), 0, -math.cos(b)))
-    lobe = max(lobe, math.degrees(got.angle(want)))
-report['checks']['lobe_vs_valve_axis_at_peak_deg'] = round(lobe, 9)
-report['checks']['valve_inclination_deg'] = round(math.degrees(PSI), 3)
+    lobe_err = max(lobe_err, math.degrees(got.angle(want)))
+report['checks']['lobe_vs_valve_axis_at_peak_deg'] = round(lobe_err, 9)
+# R32 L-A1: lobe-to-bucket gap on the meshes, all 24 valves, 2 deg steps over 720 deg. Rays along the valve axis from
+# the bucket top toward the cam, inside the bucket footprint (every 0.25 mm across the lobe, in the cam plane); the gap
+# is the nearest lobe hit. ART5: with the OEM 16 mm base radius a flat follower cannot follow the lift law exactly
+# (that needs base + h'' > 0, about 30 mm), so the largest convex lobe falls short near the nose; the user accepted a
+# gap up to about 1.3 mm (2026-12-31) and the lead's stop line is 1.5 mm. Wanted: 0 <= gap <= 1.5 mm everywhere.
+from mathutils.bvhtree import BVHTree
+bvh = {}
+for cn in ('cam_intake', 'cam_exhaust'):
+    co_ = bpy.data.objects[cn]; bm = bmesh.new(); bm.from_mesh(co_.data)
+    bvh[cn] = BVHTree.FromBMesh(bm); bm.free()
+gap_lo, gap_hi, gap_where, misses = 1.0, -1.0, None, 0
+per_valve = {}
+# ART5 (R38): the authoritative gap is the lobe mesh's support along the valve axis: min over the lobe's vertices of
+# (v - bucket top) . u, for vertices over the bucket face. Exact for a convex prism; the rays below miss the sharp nose
+# corner and overestimate, so they are kept only as an upper-bound cross-check (ray_max).
+lobe_verts = {}
+for name, (seat, u, open_, dur, lmax, hr, i) in VALVES.items():
+    cn = 'cam_intake' if '_in_' in name else 'cam_exhaust'
+    vy = seat.y
+    lobe_verts[name] = [v.co.copy() for v in bpy.data.objects[cn].data.vertices
+                        if abs(v.co.y - vy) <= 0.0072 and (v.co.x ** 2 + v.co.z ** 2) ** 0.5 > 0.0125]
+sup_lo, sup_hi, sup_where, ray_hi = 1.0, -1.0, None, -1.0
+sup_valve = {}
+for k in range(360):
+    th = 2.0 * k
+    pose(th)
+    for name, (seat, u, open_, dur, lmax, hr, i) in VALVES.items():
+        cn = 'cam_intake' if '_in_' in name else 'cam_exhaust'
+        cam_o = bpy.data.objects[cn]; inv = cam_o.matrix_world.inverted(); inv3 = inv.to_3x3()
+        _, dist = valve_axis(1 if '_in_' in name else -1)
+        c = seat - lift(phi_of(th, i), open_, dur, lmax) * u
+        top = c + (dist - CAM_BASE - VALVE_LASH) * u
+        t = Vector((u.z, 0.0, -u.x))           # across the lobe, in the cam plane
+        best = None
+        for lat in [0.00025 * j for j in range(-61, 62)]:  # 0.25 mm steps across the 15.5 mm bucket radius
+            for dy in (0.0,):                                # the lobe is a prism along the cam axis
+                o = top + lat * t + Vector((0, dy, 0)) - 0.002 * u
+                hit = bvh[cn].ray_cast(inv @ o, (inv3 @ u).normalized(), 0.03)
+                if hit[0] is not None:
+                    g = hit[3] - 0.002
+                    best = g if best is None else min(best, g)
+        mw = cam_o.matrix_world
+        sup = min((mw @ q - top).dot(u) for q in lobe_verts[name] if abs((mw @ q - top).dot(t)) <= BUCKET_R)
+        lo2, hi2 = sup_valve.get(name, (1.0, -1.0)); sup_valve[name] = (min(lo2, sup), max(hi2, sup))
+        if sup < sup_lo: sup_lo, sup_where = sup, (name, th)
+        sup_hi = max(sup_hi, sup)
+        if best is None:
+            misses += 1; continue
+        ray_hi = max(ray_hi, best)
+        lo_, hi_ = per_valve.get(name, (1.0, -1.0)); per_valve[name] = (min(lo_, best), max(hi_, best))
+        if best < gap_lo: gap_lo, gap_where = best, (name, th)
+        gap_hi = max(gap_hi, best)
+report['checks']['lobe_to_bucket_gap_m'] = {'min': round(sup_lo, 6), 'max': round(sup_hi, 6), 'min_at': sup_where,
+                                            'method': 'lobe mesh support along the valve axis (exact for a convex prism)',
+                                            'ray_min': round(gap_lo, 6), 'ray_max': round(ray_hi, 6), 'ray_misses': misses,
+                                            'cam_base_radius_m': CAM_BASE,
+                                            'per_valve': {n: [round(a, 6), round(b, 6)] for n, (a, b) in sorted(sup_valve.items())}}
+report['checks']['lobe_to_bucket_gap_ok'] = (misses == 0 and sup_lo >= -1e-6 and sup_hi <= 0.0015 and
+                                             ray_hi >= sup_hi - 1e-6)   # 1e-6: float32 mesh; rays can only overestimate
+report['checks']['valve_inclination_deg'] = round(math.degrees(PSI), 6)
+report['checks']['valve_inclination_ok'] = abs(math.degrees(PSI) - 23.0) <= 0.25   # data/ rev .10, +-0.25 deg
 # piston-to-valve clearance over 720 deg, 0.5 deg steps (valve head rim lowest point vs piston crown)
 clear = 1.0
 for k in range(1440):
@@ -1030,6 +1167,59 @@ for k in range(1440):
         phi = phi_of(th, i); c = seat - lift(phi, open_, dur, lmax) * u
         clear = min(clear, (c.z - hr * math.sin(PSI)) - (pin_z(phi) + COMP_H))
 report['checks']['piston_valve_clearance_min_m'] = round(clear, 6)
+# ART5: in-head containment on the meshes, every 5 deg over 720 deg. Valve and bucket vertices above the deck must be
+# inside the head (|x| <= head half-width, z <= head top); below the deck (an open valve head) inside the bore. Cam
+# vertices must be inside the head block's outline. Counted as vertex samples outside.
+HEAD_HW = 0.125
+out_v, out_c, worst, worst_at = 0, 0, 0.0, None
+for k in range(144):
+    th = 5.0 * k
+    pose(th)
+    for name, (seat, u, open_, dur, lmax, hr, i) in VALVES.items():
+        o = bpy.data.objects[name]; mw = o.matrix_world
+        for v in o.data.vertices:
+            w = mw @ v.co
+            if w.z < DECK:
+                e = math.hypot(w.x, w.y - ycyl(i)) - BORE / 2
+            else:
+                e = max(abs(w.x) - HEAD_HW, w.z - HT)
+            if e > 0.0:
+                out_v += 1
+                if e > worst:
+                    worst, worst_at = e, [name, th, round(w.x, 5), round(w.y - ycyl(i), 5), round(w.z - DECK, 5)]
+    if k % 36 == 0:
+        for cn in ('cam_intake', 'cam_exhaust'):
+            o = bpy.data.objects[cn]; mw = o.matrix_world
+            for v in o.data.vertices:
+                w = mw @ v.co   # the shaft ends and the pulley stand outside the head by design (belt cover, rear)
+                if abs(w.y) <= 0.315 and (abs(w.x) > HEAD_HW or w.z > HT):
+                    out_c += 1
+# ART5: adjacent valves (the pair of a cylinder, and the same side of neighbouring cylinders) never intersect, every
+# 10 deg over 720 deg: triangle overlap of their world-space meshes (BVH), counted as overlapping triangle pairs.
+vt_over, vt_worst = 0, None
+side_lists = {}
+for name, (seat, u, open_, dur, lmax, hr, i) in VALVES.items():
+    side_lists.setdefault(('_in_' in name), []).append((i, name))
+pairs = []
+for lst in side_lists.values():
+    for a_i, a_n in lst:
+        for b_i, b_n in lst:
+            if a_n < b_n and abs(a_i - b_i) <= 1:
+                pairs.append((a_n, b_n))
+for k in range(72):
+    pose(10.0 * k)
+    trees = {}
+    for name in VALVES:
+        o = bpy.data.objects[name]; mw = o.matrix_world; o.data.calc_loop_triangles()
+        trees[name] = BVHTree.FromPolygons([mw @ v.co for v in o.data.vertices], [t.vertices[:] for t in o.data.loop_triangles])
+    for a_n, b_n in pairs:
+        ov = trees[a_n].overlap(trees[b_n])
+        if ov:
+            vt_over += len(ov); vt_worst = vt_worst or [a_n, b_n, 10.0 * k]
+report['checks']['adjacent_valve_overlap'] = {'pairs': len(pairs), 'overlapping_triangle_pairs': vt_over,
+                                              'first_at': vt_worst, 'ok': vt_over == 0}
+report['checks']['in_head_containment'] = {'valve_vertex_samples_outside': out_v, 'cam_vertex_samples_outside': out_c,
+                                           'worst_m': round(worst, 6), 'worst_at_name_deg_x_ybore_zdeck': worst_at, 'ok': out_v == 0 and out_c == 0}
 pose(0.0)
 
 # ---------- save (no window-manager state, uncompressed) and export ----------

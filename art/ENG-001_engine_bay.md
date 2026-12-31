@@ -2,6 +2,7 @@
 
 - Task ENG-001-M5 (gate G-BAY), technical_artist (session vss-build), 2026-12-30. Issued as **ENG-001-ART3**, alongside ART2b.
 - The user approved the bay look (project/DECISIONS.md "Engine bay (G-BAY, task M5)").
+- **Revised in ENG-001-ART4** (2026-12-31; review R32 L-B1, L-B2, L-B3; no look change): the bay pick volume follows the hood and body skin, these notes describe the hinge parts correctly, and `art/CREDITS.md` lists the bay additions. The ART4 files are in `project/changes/manifests/ENG-001-ART4.manifest`; ART3's manifest stays as issued.
 - ART3 replaces ART1's `art/export/bnr34_body.glb`. The ART1 cleaned body `art/blender/bnr34_body.blend` stays unchanged, as the input of this step.
 - Outputs (manifest `project/changes/manifests/ENG-001-ART3.manifest`):
 
@@ -34,11 +35,12 @@ From the repository root, in Git Bash, with `B="/c/Program Files/Blender Foundat
   - the undertray at z 0.14–0.15;
   - the lower firewall;
   - the radiator support at y 1.95–1.97.
-- **`hood_hinge_arm`** (each LOD; 24 triangles) is a child of `hood` with an identity basis at the hood origin, so it moves with the hood. It has two parts:
-  - the arm, in hood-local x ±0.59–0.61, y 0.225–0.370, z −0.034 to −0.024;
-  - the fixed bracket at the hood pivot (y +0.200 to +0.225).
+- **Hood hinge (display only, not a linkage).** The hood turns about its own origin, the hinge axis; nothing in the hinge drives it. The parts live in two places:
+  - **`hood_hinge_arm`** (each LOD; 24 triangles: two boxes, one per side) is a child of `hood` with an identity basis at the hood origin, so it moves with the hood. The arms are in hood-local x ±0.59–0.61, y 0.225–0.370, z −0.034 to −0.024.
+  - The **fixed bracket** is part of **`bay_liner`**: one box per side at |x| 0.585–0.615, y = hood pivot + 0.200 … + 0.225, under the cowl.
+  - With the hood open, the arm's rear end lifts about 0.2 m clear of the bracket. They are shown together only with the hood shut (R32 L-B2).
 - **Pick root `bnr34_pick`:**
-  - `pick_engine_bay`: a box x ±0.585, y 0.97–1.95, z 0.15–0.93; 12 triangles;
+  - `pick_engine_bay` (ART4, R32 L-B1): a closed grid volume over x ±0.585, y 0.97–1.95, from z 0.15 up to the first skin above (shut hood underside, body, grille, front lights, glass; upward rays at 13 × 21 grid points) minus 15 mm, capped at z 0.93; 1,088 triangles. It never stands above the outer skin, so a ray over the hood does not hit the bay in mid air. (ART3's flat box, top z 0.93, stood up to 164 mm above the skin at the front corners.)
   - `pick_body`: the convex hull of the LOD2 body; 778 triangles.
 - **`engine_mount`**: a top-level empty at Blender **(0, 1.005, 0.400)**, which is Godot (0, 0.40, −1.005), with identity rotation. The app puts the engine's `engine_origin` here.
   - The height is the D5 concept's crank height.
@@ -47,11 +49,11 @@ From the repository root, in Git Bash, with `B="/c/Program Files/Blender Foundat
 
 ## 3. Checks
 - **Export** (`bnr34_body_verify.json`):
-  - triangles: LOD0 254,973, LOD1 60,363, LOD2 15,224, pick 790;
+  - triangles: LOD0 254,973, LOD1 60,363, LOD2 15,224, pick 1,866 (ART4; 790 in ART3);
   - no images, textures or cameras; Principled-only materials;
   - frame check passes: front −Z, up +Y, wheel FL on −X;
   - `engine_mount` in the glb at (0, 0.40, −1.005).
-- **Clearance with the ART2b engine** (`bnr34_bay_clearance_report.json`, hero LOD):
+- **Clearance with the ART5b engine** (`bnr34_bay_clearance_report.json`, rerun in ENG-001-ART5 and ART5b for the wider upper timing cover; hero LOD; the same values as with ART2b and ART4):
 
   | Check | Result |
   |---|---|
@@ -60,6 +62,7 @@ From the repository root, in Git Bash, with `B="/c/Program Files/Blender Foundat
   | nearest: bay liner / interior / grille / glass / body | 24.7 / 16.7 / 150.6 / 170.7 / 178.9 mm |
   | triangle overlaps: engine vs liner, interior, body, grille, glass, shut hood | 0 each |
   | hood sweep 0–58° in 2° steps (hood and hinge arm vs body, glass, liner, grille, engine) | no contact from 8° to 58°; hood vs body and glass touch only at 0–6°, the shut line, as in ART1 (M3); never vs the engine |
+| pick volume vs outer skin (59 × 50 vertical rays over the bay, the sampling of R32's pick_check.py, against the actual pick top) | **0 of 2,950** samples above the skin (ART4) |
 
 - **Privacy:** `art/scripts/privacy_check.py` finds nothing in the blend, the glb, the reports or the PNG.
 

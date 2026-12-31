@@ -134,10 +134,45 @@ for sfx, segs in (("", 24), ("_LOD1", 16), ("_LOD2", 8)):
 
 # ---- pick proxies (one set; the app uses them for picking and zoom-to-pointer rays, never draws them) ----
 pick = bpy.data.objects.new("bnr34_pick", None); bpy.context.scene.collection.objects.link(pick)
+# pick_engine_bay (ART4, R32 L-B1): a closed grid volume over the bay footprint whose top follows the first skin above
+# (shut hood underside, body, grille, lights, glass; hero LOD) minus PICK_MARGIN, capped at PICK_TOP_MAX, so it never
+# stands above the outer skin. Measured by upward rays from PICK_RAY_Z at every grid point.
+from mathutils.bvhtree import BVHTree
+PICK_NX, PICK_NY, PICK_MARGIN, PICK_TOP_MAX, PICK_RAY_Z = 13, 21, 0.015, 0.930, 0.45
+_dg = bpy.context.evaluated_depsgraph_get()
+_V, _F = [], []
+for _n in ("hood", "body", "grille", "lights_front", "glass"):
+    _o = bpy.data.objects.get(_n)
+    if _o is None or _o.type != "MESH":
+        continue
+    _me = _o.evaluated_get(_dg).to_mesh(); _me.calc_loop_triangles(); _b = len(_V)
+    _V += [_o.matrix_world @ v.co for v in _me.vertices]; _F += [tuple(_b + i for i in t.vertices) for t in _me.loop_triangles]
+_skin = BVHTree.FromPolygons(_V, _F)
 bm = bmesh.new()
-add_box(bm, -APRON_X0, APRON_X0, BAY_Y0, RAD_Y0, FLOOR_Z1, 0.930, 0)
+T, Bt = {}, {}
+pick_no_hit = 0
+for i in range(PICK_NX):
+    for j in range(PICK_NY):
+        x = -APRON_X0 + 2 * APRON_X0 * i / (PICK_NX - 1); y = BAY_Y0 + (RAD_Y0 - BAY_Y0) * j / (PICK_NY - 1)
+        h = _skin.ray_cast(Vector((x, y, PICK_RAY_Z)), Vector((0, 0, 1)), 2.0)
+        if h[0] is None:
+            pick_no_hit += 1
+        z = PICK_TOP_MAX if h[0] is None else min(PICK_TOP_MAX, h[0].z - PICK_MARGIN)
+        T[i, j] = bm.verts.new((x, y, max(z, FLOOR_Z1 + 0.05)))
+        Bt[i, j] = bm.verts.new((x, y, FLOOR_Z1))
+for i in range(PICK_NX - 1):
+    for j in range(PICK_NY - 1):
+        bm.faces.new([T[i, j], T[i + 1, j], T[i + 1, j + 1], T[i, j + 1]])
+        bm.faces.new([Bt[i, j], Bt[i, j + 1], Bt[i + 1, j + 1], Bt[i + 1, j]])
+ring = ([(i, 0) for i in range(PICK_NX - 1)] + [(PICK_NX - 1, j) for j in range(PICK_NY - 1)] +
+        [(i, PICK_NY - 1) for i in range(PICK_NX - 1, 0, -1)] + [(0, j) for j in range(PICK_NY - 1, 0, -1)])
+for k in range(len(ring)):
+    a_, b_ = ring[k], ring[(k + 1) % len(ring)]
+    bm.faces.new([Bt[a_], Bt[b_], T[b_], T[a_]])
+bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
 me = bpy.data.meshes.new("pick_engine_bay"); bm.to_mesh(me); bm.free()
 link("pick_engine_bay", me, pick)
+report["pick_engine_bay"] = {"grid": [PICK_NX, PICK_NY], "margin_m": PICK_MARGIN, "no_hit_points": pick_no_hit}
 pts = []
 for o in bpy.data.objects["bnr34_LOD2"].children_recursive:
     if o.type == "MESH" and not o.name.startswith("bay_liner") and not o.name.startswith("hood_hinge"):

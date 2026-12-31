@@ -90,6 +90,26 @@ rep["hood_sweep_overlap_pairs"] = sweep
 rep["hood_open_direction_check_front_edge_z_at_58"] = round(
     (Matrix.Translation(piv) @ Matrix.Rotation(math.radians(58), 4, "X") @ Matrix.Translation(-piv) @ Vector((0, 2.18, 0.70))).z, 3)
 
+# pick proxy vs the outer skin (ART4, R32 L-B1; the sampling of the reviewer's pick_check.py): 59 x 50 vertical rays
+# over the bay footprint; at each, the pick top (first hit from above on pick_engine_bay) must not stand above the
+# outer skin (first hit from above on hood, body, grille, front lights, glass), shut hood.
+skin_tree = tree([O[n] for n in ("hood", "body", "grille", "lights_front", "glass") if n in O])
+pick_tree = tree([O["pick_engine_bay"]])
+prot, worst_p, nohit_skin, samples = 0, (0.0, None), 0, 0
+for i in range(59):
+    for j in range(50):
+        x = -0.585 + 1.17 * i / 58; y = 0.97 + 0.98 * j / 49
+        samples += 1
+        hs = skin_tree.ray_cast(Vector((x, y, 3.0)), Vector((0, 0, -1)), 5.0)
+        hp = pick_tree.ray_cast(Vector((x, y, 3.0)), Vector((0, 0, -1)), 5.0)
+        if hs[0] is None:
+            nohit_skin += 1; continue
+        if hp[0] is not None and hp[0].z > hs[0].z:
+            prot += 1
+            if hp[0].z - hs[0].z > worst_p[0]:
+                worst_p = (hp[0].z - hs[0].z, (round(x, 3), round(y, 3)))
+rep["pick_engine_bay_vs_skin"] = {"samples": samples, "pick_top_above_outer_skin": prot, "skin_no_hit": nohit_skin,
+                                  "max_protrusion_m": round(worst_p[0], 4), "max_at_car_xy": worst_p[1]}
 json.dump(rep, open(OUT, "w", newline="\n"), indent=1, sort_keys=True)
 print("CLEARANCE " + json.dumps({k: v for k, v in rep.items() if k != "hood_sweep_overlap_pairs"}, sort_keys=True))
 

@@ -1,6 +1,6 @@
 {
  "file": "bnr34_body.glb",
- "bytes": 8395348,
+ "bytes": 8431504,
  "images": 0,
  "textures": 0,
  "cameras": 0,
@@ -1108,7 +1108,7 @@
     0,
     0
    ],
-   "triangles": 12
+   "triangles": 1088
   },
   "bnr34_pick": {
    "parent": null,
@@ -1131,7 +1131,7 @@
   "bnr34": 254973,
   "bnr34_LOD1": 60363,
   "bnr34_LOD2": 15224,
-  "bnr34_pick": 790
+  "bnr34_pick": 1866
  },
  "hero_bounds_by_part_godot": {
   "bay": {

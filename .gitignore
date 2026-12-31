@@ -42,4 +42,5 @@ app/.godot/
 app/assets/art/
 app/about/credits.txt
 *.pck
-export/
+/export/
+app/export/

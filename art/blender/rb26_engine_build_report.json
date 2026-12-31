@@ -1,39 +1,170 @@
 {
   "checks": {
+    "adjacent_valve_overlap": {
+      "first_at": null,
+      "ok": true,
+      "overlapping_triangle_pairs": 0,
+      "pairs": 52
+    },
     "budget_ok": true,
     "coplanar_opposite_examples_lod0": [],
     "coplanar_opposite_examples_lod1": [],
     "coplanar_opposite_faces_lod0": 0,
     "coplanar_opposite_faces_lod1": 0,
     "crankpin1_x_at_17p3deg_m": -0.010958,
+    "degenerate_tris": {},
     "drive_rule_max_error": {
-      "cam_nose_deg": 1.4236274068935018e-05,
+      "cam_nose_deg": 1.5855718714874456e-05,
       "crankpin_mesh_vs_oracle_m": 6.17839704849645e-08,
       "piston_m": 6.774994454339378e-09,
       "rod_bigend_mesh_vs_crankpin_mesh_m": 6.799876925421066e-08,
       "rod_smallend_mesh_vs_pin_m": 1.1641532182693481e-10,
-      "valve_m": 0.0
+      "valve_axis_deg": 0.0,
+      "valve_m": 1.862645149230957e-09
     },
     "drive_rule_within_v17": true,
-    "glb_bytes": 4412304,
+    "duplicate_edges": {},
+    "glb_bytes": 4498136,
     "glb_extras_on_piston_1": true,
     "glb_reimport_names_match": true,
     "glb_root_present": true,
+    "in_head_containment": {
+      "cam_vertex_samples_outside": 0,
+      "ok": true,
+      "valve_vertex_samples_outside": 0,
+      "worst_at_name_deg_x_ybore_zdeck": null,
+      "worst_m": 0.0
+    },
+    "lobe_to_bucket_gap_m": {
+      "cam_base_radius_m": 0.016,
+      "max": 0.001195,
+      "method": "lobe mesh support along the valve axis (exact for a convex prism)",
+      "min": -0.0,
+      "min_at": [
+        "valve_ex_5_a",
+        278.0
+      ],
+      "per_valve": {
+        "valve_ex_1_a": [
+          -0.0,
+          0.001187
+        ],
+        "valve_ex_1_b": [
+          -0.0,
+          0.001187
+        ],
+        "valve_ex_2_a": [
+          -0.0,
+          0.001187
+        ],
+        "valve_ex_2_b": [
+          -0.0,
+          0.001187
+        ],
+        "valve_ex_3_a": [
+          -0.0,
+          0.001187
+        ],
+        "valve_ex_3_b": [
+          -0.0,
+          0.001187
+        ],
+        "valve_ex_4_a": [
+          -0.0,
+          0.001187
+        ],
+        "valve_ex_4_b": [
+          -0.0,
+          0.001187
+        ],
+        "valve_ex_5_a": [
+          -0.0,
+          0.001187
+        ],
+        "valve_ex_5_b": [
+          -0.0,
+          0.001187
+        ],
+        "valve_ex_6_a": [
+          -0.0,
+          0.001187
+        ],
+        "valve_ex_6_b": [
+          -0.0,
+          0.001187
+        ],
+        "valve_in_1_a": [
+          -0.0,
+          0.001195
+        ],
+        "valve_in_1_b": [
+          -0.0,
+          0.001195
+        ],
+        "valve_in_2_a": [
+          -0.0,
+          0.001195
+        ],
+        "valve_in_2_b": [
+          -0.0,
+          0.001195
+        ],
+        "valve_in_3_a": [
+          -0.0,
+          0.001195
+        ],
+        "valve_in_3_b": [
+          -0.0,
+          0.001195
+        ],
+        "valve_in_4_a": [
+          -0.0,
+          0.001195
+        ],
+        "valve_in_4_b": [
+          -0.0,
+          0.001195
+        ],
+        "valve_in_5_a": [
+          -0.0,
+          0.001195
+        ],
+        "valve_in_5_b": [
+          -0.0,
+          0.001195
+        ],
+        "valve_in_6_a": [
+          -0.0,
+          0.001195
+        ],
+        "valve_in_6_b": [
+          -0.0,
+          0.001195
+        ]
+      },
+      "ray_max": 0.001273,
+      "ray_min": 0.0,
+      "ray_misses": 0
+    },
+    "lobe_to_bucket_gap_ok": true,
     "lobe_vs_valve_axis_at_peak_deg": 0.0,
     "lod1_pairs_missing": [],
     "materials_per_node_max": 1,
     "nonmanifold_edges": {},
-    "piston_valve_clearance_min_m": 0.005501,
+    "piston_valve_clearance_min_m": 0.003538,
     "privacy_failures": {},
     "required_nodes_missing": [],
     "rotation_clockwise_seen_from_front": true,
-    "triangles_lod0": 127846,
-    "triangles_lod1": 29286,
-    "valve_inclination_deg": 15.767
+    "triangles_lod0": 130242,
+    "triangles_lod1": 31682,
+    "valve_inclination_deg": 23.0,
+    "valve_inclination_ok": true
   },
   "nodes": {
     "block": {
       "class": "block",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": 0,
       "materials": [
         "mat_block"
@@ -44,6 +175,8 @@
     },
     "block_LOD1": {
       "class": "block",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": 1,
       "materials": [
         "mat_block"
@@ -54,26 +187,32 @@
     },
     "cam_exhaust": {
       "class": "cam",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": "both",
       "materials": [
         "mat_cam"
       ],
       "nonmanifold_edges": 0,
-      "tris": 2488,
+      "tris": 3688,
       "type": "MESH"
     },
     "cam_intake": {
       "class": "cam",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": "both",
       "materials": [
         "mat_cam"
       ],
       "nonmanifold_edges": 0,
-      "tris": 2488,
+      "tris": 3688,
       "type": "MESH"
     },
     "charge_pipe": {
       "class": "charge_pipe",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": 0,
       "materials": [
         "mat_intake"
@@ -84,6 +223,8 @@
     },
     "charge_pipe_LOD1": {
       "class": "charge_pipe",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": 1,
       "materials": [
         "mat_intake"
@@ -94,6 +235,8 @@
     },
     "coil_cover": {
       "class": "coil_cover",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": 0,
       "materials": [
         "mat_coil_cover"
@@ -104,6 +247,8 @@
     },
     "coil_cover_LOD1": {
       "class": "coil_cover",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": 1,
       "materials": [
         "mat_coil_cover"
@@ -114,26 +259,32 @@
     },
     "covers": {
       "class": "cover",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": 0,
       "materials": [
         "mat_cover"
       ],
       "nonmanifold_edges": 0,
-      "tris": 6340,
+      "tris": 6336,
       "type": "MESH"
     },
     "covers_LOD1": {
       "class": "cover",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": 1,
       "materials": [
         "mat_cover"
       ],
       "nonmanifold_edges": 0,
-      "tris": 236,
+      "tris": 232,
       "type": "MESH"
     },
     "crank": {
       "class": "crank",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": "both",
       "materials": [
         "mat_crank"
@@ -149,6 +300,8 @@
     },
     "exhaust_manifold": {
       "class": "exhaust",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": 0,
       "materials": [
         "mat_exhaust"
@@ -159,6 +312,8 @@
     },
     "exhaust_manifold_LOD1": {
       "class": "exhaust",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": 1,
       "materials": [
         "mat_exhaust"
@@ -169,6 +324,8 @@
     },
     "front_drive": {
       "class": "drive",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": 0,
       "materials": [
         "mat_drive"
@@ -179,6 +336,8 @@
     },
     "front_drive_LOD1": {
       "class": "drive",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": 1,
       "materials": [
         "mat_drive"
@@ -189,6 +348,8 @@
     },
     "head": {
       "class": "head",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": 0,
       "materials": [
         "mat_head"
@@ -199,6 +360,8 @@
     },
     "head_LOD1": {
       "class": "head",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": 1,
       "materials": [
         "mat_head"
@@ -209,6 +372,8 @@
     },
     "hoses": {
       "class": "hose",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": 0,
       "materials": [
         "mat_hose"
@@ -219,6 +384,8 @@
     },
     "hoses_LOD1": {
       "class": "hose",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": 1,
       "materials": [
         "mat_hose"
@@ -229,6 +396,8 @@
     },
     "intake_runners": {
       "class": "intake",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": 0,
       "materials": [
         "mat_intake"
@@ -239,6 +408,8 @@
     },
     "intake_runners_LOD1": {
       "class": "intake",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": 1,
       "materials": [
         "mat_intake"
@@ -249,6 +420,8 @@
     },
     "piston_1": {
       "class": "piston",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": "both",
       "materials": [
         "mat_piston"
@@ -259,6 +432,8 @@
     },
     "piston_2": {
       "class": "piston",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": "both",
       "materials": [
         "mat_piston"
@@ -269,6 +444,8 @@
     },
     "piston_3": {
       "class": "piston",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": "both",
       "materials": [
         "mat_piston"
@@ -279,6 +456,8 @@
     },
     "piston_4": {
       "class": "piston",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": "both",
       "materials": [
         "mat_piston"
@@ -289,6 +468,8 @@
     },
     "piston_5": {
       "class": "piston",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": "both",
       "materials": [
         "mat_piston"
@@ -299,6 +480,8 @@
     },
     "piston_6": {
       "class": "piston",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": "both",
       "materials": [
         "mat_piston"
@@ -309,6 +492,8 @@
     },
     "plenum": {
       "class": "plenum",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": 0,
       "materials": [
         "mat_intake"
@@ -319,6 +504,8 @@
     },
     "plenum_LOD1": {
       "class": "plenum",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": 1,
       "materials": [
         "mat_intake"
@@ -329,6 +516,8 @@
     },
     "port_ex_1": {
       "class": "port_ex",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": "both",
       "materials": [
         "mat_exhaust"
@@ -339,6 +528,8 @@
     },
     "port_ex_2": {
       "class": "port_ex",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": "both",
       "materials": [
         "mat_exhaust"
@@ -349,6 +540,8 @@
     },
     "port_ex_3": {
       "class": "port_ex",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": "both",
       "materials": [
         "mat_exhaust"
@@ -359,6 +552,8 @@
     },
     "port_ex_4": {
       "class": "port_ex",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": "both",
       "materials": [
         "mat_exhaust"
@@ -369,6 +564,8 @@
     },
     "port_ex_5": {
       "class": "port_ex",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": "both",
       "materials": [
         "mat_exhaust"
@@ -379,6 +576,8 @@
     },
     "port_ex_6": {
       "class": "port_ex",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": "both",
       "materials": [
         "mat_exhaust"
@@ -389,6 +588,8 @@
     },
     "port_in_1": {
       "class": "port_in",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": "both",
       "materials": [
         "mat_intake"
@@ -399,6 +600,8 @@
     },
     "port_in_2": {
       "class": "port_in",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": "both",
       "materials": [
         "mat_intake"
@@ -409,6 +612,8 @@
     },
     "port_in_3": {
       "class": "port_in",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": "both",
       "materials": [
         "mat_intake"
@@ -419,6 +624,8 @@
     },
     "port_in_4": {
       "class": "port_in",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": "both",
       "materials": [
         "mat_intake"
@@ -429,6 +636,8 @@
     },
     "port_in_5": {
       "class": "port_in",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": "both",
       "materials": [
         "mat_intake"
@@ -439,6 +648,8 @@
     },
     "port_in_6": {
       "class": "port_in",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": "both",
       "materials": [
         "mat_intake"
@@ -449,6 +660,8 @@
     },
     "rod_1": {
       "class": "rod",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": "both",
       "materials": [
         "mat_rod"
@@ -459,6 +672,8 @@
     },
     "rod_2": {
       "class": "rod",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": "both",
       "materials": [
         "mat_rod"
@@ -469,6 +684,8 @@
     },
     "rod_3": {
       "class": "rod",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": "both",
       "materials": [
         "mat_rod"
@@ -479,6 +696,8 @@
     },
     "rod_4": {
       "class": "rod",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": "both",
       "materials": [
         "mat_rod"
@@ -489,6 +708,8 @@
     },
     "rod_5": {
       "class": "rod",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": "both",
       "materials": [
         "mat_rod"
@@ -499,6 +720,8 @@
     },
     "rod_6": {
       "class": "rod",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": "both",
       "materials": [
         "mat_rod"
@@ -509,6 +732,8 @@
     },
     "spark_1": {
       "class": "spark",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": "both",
       "materials": [
         "mat_spark"
@@ -519,6 +744,8 @@
     },
     "spark_2": {
       "class": "spark",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": "both",
       "materials": [
         "mat_spark"
@@ -529,6 +756,8 @@
     },
     "spark_3": {
       "class": "spark",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": "both",
       "materials": [
         "mat_spark"
@@ -539,6 +768,8 @@
     },
     "spark_4": {
       "class": "spark",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": "both",
       "materials": [
         "mat_spark"
@@ -549,6 +780,8 @@
     },
     "spark_5": {
       "class": "spark",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": "both",
       "materials": [
         "mat_spark"
@@ -559,6 +792,8 @@
     },
     "spark_6": {
       "class": "spark",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": "both",
       "materials": [
         "mat_spark"
@@ -569,6 +804,8 @@
     },
     "turbo_housings": {
       "class": "turbo",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": 0,
       "materials": [
         "mat_turbo"
@@ -579,6 +816,8 @@
     },
     "turbo_housings_LOD1": {
       "class": "turbo",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": 1,
       "materials": [
         "mat_turbo"
@@ -589,6 +828,8 @@
     },
     "turbo_wheel_front": {
       "class": "wheel",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": "both",
       "materials": [
         "mat_wheel"
@@ -599,6 +840,8 @@
     },
     "turbo_wheel_rear": {
       "class": "wheel",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": "both",
       "materials": [
         "mat_wheel"
@@ -609,6 +852,8 @@
     },
     "valve_ex_1_a": {
       "class": "valve_ex",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": "both",
       "materials": [
         "mat_valve_ex"
@@ -619,6 +864,8 @@
     },
     "valve_ex_1_b": {
       "class": "valve_ex",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": "both",
       "materials": [
         "mat_valve_ex"
@@ -629,6 +876,8 @@
     },
     "valve_ex_2_a": {
       "class": "valve_ex",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": "both",
       "materials": [
         "mat_valve_ex"
@@ -639,6 +888,8 @@
     },
     "valve_ex_2_b": {
       "class": "valve_ex",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": "both",
       "materials": [
         "mat_valve_ex"
@@ -649,6 +900,8 @@
     },
     "valve_ex_3_a": {
       "class": "valve_ex",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": "both",
       "materials": [
         "mat_valve_ex"
@@ -659,6 +912,8 @@
     },
     "valve_ex_3_b": {
       "class": "valve_ex",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": "both",
       "materials": [
         "mat_valve_ex"
@@ -669,6 +924,8 @@
     },
     "valve_ex_4_a": {
       "class": "valve_ex",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": "both",
       "materials": [
         "mat_valve_ex"
@@ -679,6 +936,8 @@
     },
     "valve_ex_4_b": {
       "class": "valve_ex",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": "both",
       "materials": [
         "mat_valve_ex"
@@ -689,6 +948,8 @@
     },
     "valve_ex_5_a": {
       "class": "valve_ex",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": "both",
       "materials": [
         "mat_valve_ex"
@@ -699,6 +960,8 @@
     },
     "valve_ex_5_b": {
       "class": "valve_ex",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": "both",
       "materials": [
         "mat_valve_ex"
@@ -709,6 +972,8 @@
     },
     "valve_ex_6_a": {
       "class": "valve_ex",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": "both",
       "materials": [
         "mat_valve_ex"
@@ -719,6 +984,8 @@
     },
     "valve_ex_6_b": {
       "class": "valve_ex",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": "both",
       "materials": [
         "mat_valve_ex"
@@ -729,6 +996,8 @@
     },
     "valve_in_1_a": {
       "class": "valve_in",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": "both",
       "materials": [
         "mat_valve_in"
@@ -739,6 +1008,8 @@
     },
     "valve_in_1_b": {
       "class": "valve_in",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": "both",
       "materials": [
         "mat_valve_in"
@@ -749,6 +1020,8 @@
     },
     "valve_in_2_a": {
       "class": "valve_in",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": "both",
       "materials": [
         "mat_valve_in"
@@ -759,6 +1032,8 @@
     },
     "valve_in_2_b": {
       "class": "valve_in",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": "both",
       "materials": [
         "mat_valve_in"
@@ -769,6 +1044,8 @@
     },
     "valve_in_3_a": {
       "class": "valve_in",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": "both",
       "materials": [
         "mat_valve_in"
@@ -779,6 +1056,8 @@
     },
     "valve_in_3_b": {
       "class": "valve_in",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": "both",
       "materials": [
         "mat_valve_in"
@@ -789,6 +1068,8 @@
     },
     "valve_in_4_a": {
       "class": "valve_in",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": "both",
       "materials": [
         "mat_valve_in"
@@ -799,6 +1080,8 @@
     },
     "valve_in_4_b": {
       "class": "valve_in",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": "both",
       "materials": [
         "mat_valve_in"
@@ -809,6 +1092,8 @@
     },
     "valve_in_5_a": {
       "class": "valve_in",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": "both",
       "materials": [
         "mat_valve_in"
@@ -819,6 +1104,8 @@
     },
     "valve_in_5_b": {
       "class": "valve_in",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": "both",
       "materials": [
         "mat_valve_in"
@@ -829,6 +1116,8 @@
     },
     "valve_in_6_a": {
       "class": "valve_in",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": "both",
       "materials": [
         "mat_valve_in"
@@ -839,6 +1128,8 @@
     },
     "valve_in_6_b": {
       "class": "valve_in",
+      "degenerate_tris": 0,
+      "duplicate_edges": 0,
       "lod": "both",
       "materials": [
         "mat_valve_in"
@@ -848,5 +1139,5 @@
       "type": "MESH"
     }
   },
-  "task": "ENG-001-M6 (ART2b)"
+  "task": "ENG-001-ART5 (M6 detailed model: published valve angle and cam base circle, on ART4)"
 }

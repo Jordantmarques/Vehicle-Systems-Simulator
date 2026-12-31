@@ -17,7 +17,7 @@
   1.005,
   0.4
  ],
- "engine_vertices": 121884,
+ "engine_vertices": 124228,
  "hood_gap_min_at_car": [
   0.238,
   1.687,
@@ -77,5 +77,12 @@
  "overlap_pairs_glass": 0,
  "overlap_pairs_grille": 0,
  "overlap_pairs_hood_shut": 0,
- "overlap_pairs_interior": 0
+ "overlap_pairs_interior": 0,
+ "pick_engine_bay_vs_skin": {
+  "max_at_car_xy": null,
+  "max_protrusion_m": 0.0,
+  "pick_top_above_outer_skin": 0,
+  "samples": 2950,
+  "skin_no_hit": 0
+ }
 }

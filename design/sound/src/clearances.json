@@ -1,0 +1,38 @@
+{
+ "note": "ENG-001-D8 sound source clearances (tracked; vehicle_engineer). prepare_grains.py refuses any source that is not listed here with the same id, sha256 and licence, and any segment or one-shot outside a cleared span. check_clips.py refuses any file not listed here. A YouTube-origin source needs user_confirmed_cc_by true and a DECISIONS entry. cleared_spans: list of [start_s, end_s] the user cleared, or \"all\" for a whole CC0 file. Changing this file is a reviewed change.",
+ "sources": [
+  {
+   "id": "A1",
+   "sha256": "bc718ee16f4c967cb506d22f3772c26ca71eda09d10d5fa1ab654baad84f1413",
+   "licence": "CC BY 3.0",
+   "youtube_origin": true,
+   "user_confirmed_cc_by": true,
+   "decisions": ["RB26 recording licences checked by the user (2026-12-30)", "Sound source A1 listening check (2026-12-30)"],
+   "cleared_spans": [[1.5, 13.5]]
+  },
+  {
+   "id": "B1",
+   "sha256": "bc43cc50c39d66a545a088271eaf9de9b36569d704654cb238f661349ec4dd16",
+   "licence": "CC0",
+   "youtube_origin": false,
+   "decisions": ["Engine sound: recorded samples allowed (2026-12-30); CC0 checked by the user on the Freesound page"],
+   "cleared_spans": "all"
+  },
+  {
+   "id": "B3",
+   "sha256": "bccad3b6554ee7e6cb6018874b8e1adf93da1793e89efb2b3978269440d5b47b",
+   "licence": "CC0",
+   "youtube_origin": false,
+   "decisions": ["Engine sound: recorded samples allowed (2026-12-30); CC0 checked by the user on the Freesound page"],
+   "cleared_spans": "all"
+  },
+  {
+   "id": "B6",
+   "sha256": "e771206e6ff2c0dd3a4e2f1c7442628c7e0fc4acc6c1d8fb93a5054d72f4a45a",
+   "licence": "CC0",
+   "youtube_origin": false,
+   "decisions": ["Engine sound: recorded samples allowed (2026-12-30); CC0 checked by the user on the Freesound page"],
+   "cleared_spans": "all"
+  }
+ ]
+}

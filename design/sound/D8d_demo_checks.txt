@@ -1,0 +1,52 @@
+D8d_demo: run run, bank of 111 grains; turbo/BOV level full
+grain bank clearance list: clearances.json sha256 b0c0b55f14641e1176127f1ffc9ee96a701edcea131ead3676289f78aaf3e495 (tracked)
+sources used: [('A1', 1361)] (slice reads)
+cycles started 325; EVO slices 1951; sequence breaks 0; load-group fallbacks 29; same grain as in the previous cycle, same bin: 0 of 264 consecutive same-bin pairs (bins with one grain, unavoidable: 74 pairs); ducked (unfired) slices 390
+slice classes (per-piece stretch = |predicted read rate - 1|, worst grain in the slice; R21 M4):
+  in_rule     226 slices,   1.29 s ( 9.8 %), worst 4.0 %
+  stretched   319 slices,   2.14 s (16.3 %), worst 15.0 %
+  crossfade   156 slices,   1.03 s ( 7.9 %), worst 24.9 %
+  synth      1250 slices,   8.66 s (66.0 %)
+  [in_rule <= 4.04 %, stretched <= 15 %, crossfade <= 25 %, synth beyond, no grain, or broken sequence]
+causal EVO prediction error (predicted - actual, crank deg, 1909 slices at >= 400 rpm with ignition on): median -0.02, |err| p50 0.05, p90 0.14, p99 0.36, max 3.67
+  below 400 rpm (cranking, first fires; all synthesized): 1 slices, |err| p90 268.81, max 268.81 deg
+  in_rule   |err| p90 0.07, max 0.36 deg
+  stretched |err| p90 0.18, max 0.54 deg
+  crossfade |err| p90 0.19, max 0.53 deg
+  synth     |err| p90 0.14, max 3.67 deg
+playback rate measured from the read pointer vs planned (V-16 c condition 2, gate +-1 %): 1361 grain reads, |dev| max 0.0000 %
+slice jump at the actual EVO (actual read pointer - next onset, grain deg; V-16 c condition 1): |jump| p50 0.20, p90 0.43, max 0.74
+levels (frozen): K_SYN 0.452, G_BED 2.397, E_REF 0.1; engine bus RMS over the running part -20.0 dBFS (E_REF -20.0); master gains outside 0.846, in-car 0.853; output peaks -1.01 / -1.00 dBFS, clipped samples 0 / 0
+decoration re E_REF: peak +11.8 dB, active RMS -13.5 dB; pops 40 (p = 0.08); blow-off triggers ['6.001 s', '9.830 s']
+firing frequency (autocorrelation of |x|; expected = EVO rate from mean sim rpm). V-16 c bus = ENGINE BUS (bed + synthesized bed + transient, no decoration).
+  V-16 c GATE (R25 MODIFIED, lead ruling): no grain in the window: engine bus within 2 %. With grains: transient layer within 2 %,
+  every slice jump in the window (actual read pointer) <= 1.0 grain deg, and every playback rate in the window within 1 % of plan.
+  The engine-bus autocorrelation in grain windows is printed only (the old rule, not a gate), beside the grain self-test.
+  grain self-test (each grain looped at its own rate, autocorrelation error): off 25 grains, median -0.00 %, 5 beyond 2 %, range -19.1..+40.5 %; on 86 grains, median -0.04 %, 17 beyond 2 %, range -27.0..+50.3 %
+  idle 2.50-3.90 s: 0 of 67 slices with a grain, synthesized-bed share 100 %
+    engine bus           expected   47.55 Hz: -0.01 %
+      recorded bed       expected   47.55 Hz: no signal
+      synth bed          expected   47.55 Hz: -0.01 %
+      transient          expected   47.55 Hz: -0.01 %
+    outside mix (info)   expected   47.55 Hz: -0.01 %
+    gate (no grain: engine bus <= 2 %) PASS
+  lift-off 10.10-10.22 s: 0 of 37 slices with a grain, synthesized-bed share 100 %
+    engine bus           expected  298.40 Hz: -0.18 %
+      recorded bed       expected  298.40 Hz: no signal
+      synth bed          expected  298.40 Hz: -0.18 %
+      transient          expected  298.40 Hz: -0.18 %
+    outside mix (info)   expected  298.40 Hz: -0.22 %
+    gate (no grain: engine bus <= 2 %) PASS
+  coast 11.20-11.32 s: 19 of 19 slices with a grain, synthesized-bed share 0 %
+    engine bus           expected  143.68 Hz: -3.59 %
+      recorded bed       expected  143.68 Hz: -3.35 %
+      synth bed          expected  143.68 Hz: +1.16 %
+      transient          expected  143.68 Hz: +0.04 %
+    outside mix (info)   expected  143.68 Hz: -4.30 %
+    engine bus autocorrelation (info only) beyond 2 %; gate: transient, slice jump max in window 0.38 deg (24 reads), rate dev max in window 0.0000 % (24 reads): PASS
+firing-frequency check (V-16 c gate, R25 modified): PASS; old engine-bus-everywhere rule (info) beyond 2 %
+rpm read-back (R21; lead ruling (a)+(c)): gated on STEADY frames of the engine bus (>= 95 % correct, 0 octave errors); ramp and limiter frames reported against the synth-only reference
+  synth only (reference): steady 42/42 (100 %), 0 octave; ramp 93/127 (73 %), 1 octave; limiter 6/35 (17 %), 1 octave
+  engine bus: steady 42/42 (100 %), 0 octave; ramp 77/127 (61 %), 11 octave; limiter 6/35 (17 %), 0 octave
+read-back gate (steady, engine bus): PASS
+  V-16 c condition 4: this scenario's steady frames are at idle (synthesized); a steady stretch inside grain coverage is L7 (validation_engineer), not in this run

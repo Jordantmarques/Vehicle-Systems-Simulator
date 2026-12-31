@@ -1,0 +1,17 @@
+grains from build/d8/grains: sources [('A1', 224)]
+cycles 324; cycles with no usable grain 195; immediate repeats 100
+cycle classes (worst grain stretch in the cycle): in_rule 50 cycles, 1.81 s; stretched 43 cycles, 1.70 s; crossfade 24 cycles, 0.98 s; synth 207 cycles, 7.78 s  [in_rule <= 4.04 %, stretched <= 15 %, crossfade <= 25 %, synth beyond or no grain]
+synthesized bed level match k = 0.4728 (RMS of grain bed / synth over 4.22 s of grain-only cycles)
+ducked slices 384 (unfired EVOs inside complete cycles); unfired EVOs in the run 391
+autocorrelation firing check (weak for recorded material, kept for comparison with D7):
+bed       idle     window 2.50-3.90 s: mean 950.9 rpm, expected 47.55 Hz, measured 71.32 Hz (+50.01 %)
+bed       lift-off window 10.10-10.22 s: mean 5968.0 rpm, expected 298.40 Hz, measured 448.60 Hz (+50.33 %)
+bed       coast    window 11.20-11.32 s: mean 2873.6 rpm, expected 143.68 Hz, measured 138.36 Hz (-3.70 %)
+outside   idle     window 2.50-3.90 s: mean 950.9 rpm, expected 47.55 Hz, measured 47.55 Hz (-0.00 %)
+outside   lift-off window 10.10-10.22 s: mean 5968.0 rpm, expected 298.40 Hz, measured 268.77 Hz (-9.93 %)
+outside   coast    window 11.20-11.32 s: mean 2873.6 rpm, expected 143.68 Hz, measured 144.28 Hz (+0.42 %)
+load-group fallbacks 33
+rpm from the rendered bed (order tracker, 202 frames of 50 ms with clear order pattern, of 275): median |error| 1.29 %, 90th percentile 88.56 %, within 2 %: 58.9 % of frames, octave errors (|ratio - 2| or |ratio - 0.5| < 5 %): 3
+rpm from the rendered outside (order tracker, 202 frames of 50 ms with clear order pattern, of 275): median |error| 1.38 %, 90th percentile 88.60 %, within 2 %: 59.4 % of frames, octave errors (|ratio - 2| or |ratio - 0.5| < 5 %): 5
+pops 33 (p = 0.08); blow-off triggers ['6.000 s', '9.829 s']; one-shots available ['bov', 'pop1', 'pop2', 'pop3', 'pop4', 'pop5', 'pop6', 'whistle']
+turbo level full; transient layer -10 dB re bed RMS; gains outside 0.0359, in-car 0.0687

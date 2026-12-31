@@ -1,0 +1,49 @@
+D8c_demo: run run, bank of 111 grains; turbo/BOV level full
+sources used: [('A1', 1361)] (slice reads)
+cycles started 325; EVO slices 1951; sequence breaks 0; load-group fallbacks 29; same grain as the previous cycle in a bin 0; ducked (unfired) slices 390
+slice classes (per-piece stretch = |predicted read rate - 1|, worst grain in the slice; R21 M4):
+  in_rule     227 slices,   1.32 s (10.1 %), worst 4.0 %
+  stretched   317 slices,   2.10 s (16.0 %), worst 15.0 %
+  crossfade   157 slices,   1.04 s ( 7.9 %), worst 24.9 %
+  synth      1250 slices,   8.66 s (66.0 %)
+  [in_rule <= 4.04 %, stretched <= 15 %, crossfade <= 25 %, synth beyond, no grain, or broken sequence]
+causal EVO prediction error (predicted - actual, crank deg, 1909 slices at >= 400 rpm with ignition on): median -0.02, |err| p50 0.05, p90 0.14, p99 0.36, max 3.67
+  below 400 rpm (cranking, first fires; all synthesized): 1 slices, |err| p90 268.81, max 268.81 deg
+  in_rule   |err| p90 0.07, max 0.36 deg
+  stretched |err| p90 0.19, max 0.54 deg
+  crossfade |err| p90 0.19, max 0.53 deg
+  synth     |err| p90 0.14, max 3.67 deg
+slice jump at the actual EVO (read position - next onset, grain deg): |jump| p50 0.04, p90 0.12, max 0.80
+levels (frozen): K_SYN 0.452, G_BED 2.397, E_REF 0.1; engine bus RMS over the running part -20.0 dBFS (E_REF -20.0); master gains outside 0.846, in-car 0.853; output peaks -1.01 / -1.00 dBFS, clipped samples 0 / 0
+decoration re E_REF: peak +11.8 dB, active RMS -13.5 dB; pops 40 (p = 0.08); blow-off triggers ['6.001 s', '9.830 s']
+firing frequency (autocorrelation of |x|; expected = EVO rate from mean sim rpm). V-16 c bus = ENGINE BUS (bed + synthesized bed + transient, no decoration).
+  EXISTING V-16 c rule: the engine bus within 2 % in every window. PROPOSED rule (D8c, not yet accepted by validation or review): unchanged where
+  no grain is in the window; with grains, where the autocorrelation of recorded pulses is not a valid measure (grain self-test below),
+  the transient layer within 2 % AND every slice jump at the actual EVO <= 1.0 grain deg. Both results are printed.
+  grain self-test (each grain looped at its own rate, autocorrelation error): off 25 grains, median -0.00 %, 5 beyond 2 %, range -19.1..+40.5 %; on 86 grains, median -0.04 %, 17 beyond 2 %, range -27.0..+50.3 %
+  idle 2.50-3.90 s: 0 of 67 slices with a grain, synthesized-bed share 100 %
+    engine bus           expected   47.55 Hz: +0.00 %
+      recorded bed       expected   47.55 Hz: no signal
+      synth bed          expected   47.55 Hz: +0.00 %
+      transient          expected   47.55 Hz: +0.00 %
+    outside mix (info)   expected   47.55 Hz: +0.00 %
+    existing rule PASS; proposed rule (no grain: engine bus <= 2 %) PASS
+  lift-off 10.10-10.22 s: 0 of 37 slices with a grain, synthesized-bed share 100 %
+    engine bus           expected  298.40 Hz: -0.26 %
+      recorded bed       expected  298.40 Hz: no signal
+      synth bed          expected  298.40 Hz: -0.26 %
+      transient          expected  298.40 Hz: -0.26 %
+    outside mix (info)   expected  298.40 Hz: -0.19 %
+    existing rule PASS; proposed rule (no grain: engine bus <= 2 %) PASS
+  coast 11.20-11.32 s: 19 of 19 slices with a grain, synthesized-bed share 0 %
+    engine bus           expected  143.68 Hz: -3.30 %
+      recorded bed       expected  143.68 Hz: -2.58 %
+      synth bed          expected  143.68 Hz: +1.35 %
+      transient          expected  143.68 Hz: -0.03 %
+    outside mix (info)   expected  143.68 Hz: -4.09 %
+    existing rule FAIL; proposed rule (grains: transient <= 2 % and slice jump max 0.80 <= 1.0 deg) PASS
+firing-frequency check: existing V-16 c rule FAIL; proposed rule PASS
+rpm read-back (R21; lead ruling (a)+(c)): gated on STEADY frames of the engine bus (>= 95 % correct, 0 octave errors); ramp and limiter frames reported against the synth-only reference
+  synth only (reference): steady 42/42 (100 %), 0 octave; ramp 94/127 (74 %), 1 octave; limiter 5/35 (14 %), 1 octave
+  engine bus: steady 42/42 (100 %), 0 octave; ramp 81/127 (64 %), 13 octave; limiter 5/35 (14 %), 1 octave
+read-back gate (steady, engine bus): PASS

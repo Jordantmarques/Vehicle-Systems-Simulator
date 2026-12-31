@@ -1,0 +1,10 @@
+{"package": "../../../packages/bnr34_vspec2_2000", "initial_state": "engine_off", "duration_s": 14,
+ "inputs": [
+  {"t": 0.3, "channel": "in.ignition", "value": 1},
+  {"t": 1.8, "channel": "in.ignition", "value": 2},
+  {"t": 4.0, "channel": "in.accelerator_analog", "value": 1},
+  {"t": 6.0, "channel": "in.accelerator_analog", "value": 0},
+  {"t": 9.3, "channel": "in.key_w", "value": 1},
+  {"t": 9.8, "channel": "in.key_w", "value": 0},
+  {"t": 12.0, "channel": "in.ignition", "value": 0}
+ ]}

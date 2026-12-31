@@ -1,0 +1,113 @@
+{
+ "note": "ENG-001-D8 sound sources. Written by vehicle_engineer. user_confirmed_cc_by records the user's check of the original YouTube page for A-sources (DECISIONS 2026-12-30 'RB26 recording licences checked by the user'); B-sources were downloaded by the user, who checked CC0 on each Freesound page. Segments and one-shot times were chosen by analysis (spectra, band energy, transients), not by listening. This copy is tracked (design/sound/src/sources.json, R21 M6); the working copy in art/source/sound/ is git-ignored. Use is gated by the tracked clearances.json. Credits go in design/sound/README.md and art/export/sound/CREDITS-sound.md (R25 L4).",
+ "sources": [
+  {
+   "id": "A1",
+   "file": "A1_R34_VSpec_raw_sound_GWgYGT9IM4E.opus",
+   "url": "https://commons.wikimedia.org/wiki/File:Nissan_Skyline_GT-R_R34_-_engine_and_exhaust_sound_(YouTube_GWgYGT9IM4E).opus",
+   "origin": "https://www.youtube.com/watch?v=GWgYGT9IM4E",
+   "title": "Nissan Skyline GT-R R34 V-Spec - Raw Sound 4K",
+   "author": "Matteo Torrisi Officina Del Pilota",
+   "licence": "CC BY 3.0",
+   "sha256": "bc718ee16f4c967cb506d22f3772c26ca71eda09d10d5fa1ab654baad84f1413",
+   "user_confirmed_cc_by": true,
+   "segments": [
+    {
+     "start_s": 1.5,
+     "end_s": 13.5,
+     "load": "auto"
+    }
+   ],
+   "oneshots": [],
+   "excluded": {
+    "music_t_ge_s": 195.0,
+    "note": "User listened to 3:15-3:55: music (lead, 2026-12-30). Listening check of the five music-scan spans (DECISIONS \"Sound source A1 listening check\"): only 0:01.5-0:13.5 is engine-only; 15.5-18.5 s was not offered; clips 3-5 (49.5-52.5, 130.5-134.5, 147.5-149.5 s) excluded. Only 1.5-13.5 s is used."
+   }
+  },
+  {
+   "id": "B1",
+   "file": "659544__ewanpenman11__turbo-spooling-and-blow-off.wav",
+   "url": "https://freesound.org/people/EwanPenman11/sounds/659544/",
+   "title": "Turbo Spooling and Blow Off.WAV",
+   "author": "EwanPenman11",
+   "licence": "CC0",
+   "sha256": "bc43cc50c39d66a545a088271eaf9de9b36569d704654cb238f661349ec4dd16",
+   "segments": [],
+   "oneshots": [
+    {
+     "name": "bov",
+     "start_s": 1.35,
+     "end_s": 1.7,
+     "highpass_hz": 2000
+    }
+   ]
+  },
+  {
+   "id": "B3",
+   "file": "273334__ulose2piranha__wrx-exhaust-sounds.wav",
+   "url": "https://freesound.org/people/ulose2piranha/sounds/273334/",
+   "title": "WRX - Exhaust sounds",
+   "author": "ulose2piranha",
+   "licence": "CC0",
+   "sha256": "bccad3b6554ee7e6cb6018874b8e1adf93da1793e89efb2b3978269440d5b47b",
+   "segments": [],
+   "oneshots": [
+    {
+     "name": "whistle",
+     "start_s": 28.95,
+     "end_s": 29.35,
+     "highpass_hz": 1500,
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "B6",
+   "file": "828733__inspire153__wildcards-drag-race-2025.wav",
+   "url": "https://freesound.org/people/inspire153/sounds/828733/",
+   "title": "Wildcards Drag Race 2025",
+   "author": "inspire153",
+   "licence": "CC0",
+   "sha256": "e771206e6ff2c0dd3a4e2f1c7442628c7e0fc4acc6c1d8fb93a5054d72f4a45a",
+   "segments": [],
+   "oneshots": [
+    {
+     "name": "pop1",
+     "start_s": 2.261,
+     "end_s": 2.324,
+     "highpass_hz": 300
+    },
+    {
+     "name": "pop2",
+     "start_s": 2.424,
+     "end_s": 2.487,
+     "highpass_hz": 300
+    },
+    {
+     "name": "pop3",
+     "start_s": 2.866,
+     "end_s": 2.929,
+     "highpass_hz": 300
+    },
+    {
+     "name": "pop4",
+     "start_s": 3.29,
+     "end_s": 3.353,
+     "highpass_hz": 300
+    },
+    {
+     "name": "pop5",
+     "start_s": 3.589,
+     "end_s": 3.652,
+     "highpass_hz": 300
+    },
+    {
+     "name": "pop6",
+     "start_s": 4.265,
+     "end_s": 4.328,
+     "highpass_hz": 300
+    }
+   ]
+  }
+ ]
+}

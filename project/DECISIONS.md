@@ -163,3 +163,7 @@ Append the date, task ID, decision, reason, affected packages, evidence, compati
 - Scrub going forward. From the next commit, committed text uses neutral paths (repo-relative, or `<scratch>/…`, `<home>/…`). Images carry no text metadata.
 - An automatic check refuses staged files that contain the local user path.
 - Existing history is not rewritten. Sealed run evidence whose hashes depend on the old text stays as committed.
+
+## 2026-12-30 — Final RB26 engine look (G-ENG, ART2b) — User approved
+- The detailed RB26 in real R34 colours is approved for the app. Evidence: art/review/ENG-001_rb26_detail_{stand,intake,internals,lod1}_700.png and ENG-001_rb26_in_bay_hood_open.png (manifests ENG-001-ART2b, ENG-001-ART3).
+- The geometry review (R32) runs separately; a bug fix there does not need new approval unless the look changes.

@@ -1,0 +1,9 @@
+EVO events 1951, pulses 1951 (fired 1560, unfired 391); max |onset - event time| = 10.40 us (limit 1/(2 fs) = 10.42 us)
+idle      window 2.50-3.90 s: mean 950.9 rpm, expected N*3/60 = 47.55 Hz, measured 47.57 Hz (0.04 %)
+coast     window 11.20-11.32 s: mean 2873.6 rpm, expected N*3/60 = 143.68 Hz, measured 143.54 Hz (-0.10 %)
+lift-off  window 10.10-10.22 s: mean 5968.0 rpm, expected N*3/60 = 298.40 Hz, measured 298.65 Hz (0.08 %)
+limiter: 887 fuel-cut ticks with ignition run; unfired pulses during them 349
+check b: 390 sparks with fuel cut or ignition off; fired pulses after them 0; gating mismatches 0 of 1951 EVO pulses
+blow-off (turbo/BOV level full): 2 trigger(s): t 6.000 s by analog, p_b 169.3 kPa, pedal drop 1.00 in 150 ms; t 9.829 s by W key, p_b 132.6 kPa, pedal drop 0.30 in 150 ms
+silence after the crank stops: max |sample| of the outside mix after the last pulse + 0.5 s = 7.652e-03
+gains: outside 1.0378, in-car 1.5112; samples 672000 (14.000 s at 48000 Hz)

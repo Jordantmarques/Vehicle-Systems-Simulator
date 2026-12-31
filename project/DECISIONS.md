@@ -167,3 +167,19 @@ Append the date, task ID, decision, reason, affected packages, evidence, compati
 ## 2026-12-30 — Final RB26 engine look (G-ENG, ART2b) — User approved
 - The detailed RB26 in real R34 colours is approved for the app. Evidence: art/review/ENG-001_rb26_detail_{stand,intake,internals,lod1}_700.png and ENG-001_rb26_in_bay_hood_open.png (manifests ENG-001-ART2b, ENG-001-ART3).
 - The geometry review (R32) runs separately; a bug fix there does not need new approval unless the look changes.
+
+## 2026-12-31: RB26 valve-train geometry follows published sources (user decision)
+- Context: E8e research found published values that differ from the approved ART2b/ART4 geometry. DSPORT "CDS TECH: 34DD for RB26" (2025) gives a 46° included valve angle; DSPORT "RB26 Cylinder Head and Valvetrain Survival Guide: Part 1" (2022) gives a 32.0 mm OEM cam base circle. The model has 31.5° (ESTIMATED, circular: data took it from the art) and a 48–52 mm base circle (ART4).
+- Question asked: should the engine follow the published values? The difference shows only in the internals view and cutaways, plus a lobe-to-bucket display gap of up to about 1.3 mm, because the data lift law is simplified.
+- User answer: "Follow sources (Recommended)".
+- Consequences:
+  - data rev .10: valve_inclination 23°/side, sourced (secondary, DSPORT; flag single publisher);
+  - cam base radius 16 mm;
+  - the art moves the valves and slims the cams;
+  - the V-17 lobe-gap check is relaxed to the computed display gap;
+  - the user re-approves the internals render before G-ENG is re-issued.
+
+## 2026-12-31: RB26 internals with the published valve-train geometry (ART5): user approved
+- Presented: the art/review/ENG-001_rb26_detail_internals_700.png (ART5) render, next to the earlier approved ART2b internals. Changes: valves at 46° included (23°/side), cams on a 32 mm base circle, slimmer and farther apart, 31 mm buckets, a timing cover about 10 mm wider each side. Outside look and bay unchanged.
+- User answer: "Approve (Recommended)".
+- ART5b (lobe made maximal; nose 0.04 mm fuller, invisible at render scale) is covered by this approval as a bug fix inside the approved design. G-ENG stands for ART5b, subject to the art correctness review (R39).

@@ -1,14 +1,41 @@
 # ENG-001-E | RB26DETT engine: physics specification (reduced order)
 
-- Owner: vehicle_engineer (session vss-design). **Revision 10 (2026-12-30.10)**, supersedes rev 9 (E8b, not yet reviewed; its change is kept here) and rev 8 with E8 (passed review R3g; committed in 0.1.6). Rev 10 (E8c) binds to params rev 2026-12-30.8, whose only change is the strict-rule text of `idle_bypass_area_min`. Rev 9 (E8b) fixed R3g low E8-L1 (§5.3 row 13). Rev 8 (E8) made the R3f lows, contracts C2.22 and C2.23 and the V-09 A smooth-box example precise. It changes no equation, constant or model number. Rev 7 fixed I1b finding F-1. Revs 9 and 10 are not yet reviewed.
+- Owner: vehicle_engineer (session vss-design). **Revision 13 (2026-12-31.13, task E8g)**, supersedes rev 12 (E8f) and rev 11 (E8e; review R38: CHANGES REQUIRED, 3 LOW), rev 10 (E8c), rev 9 (E8b, not yet reviewed; its change is kept here) and rev 8 with E8 (passed review R3g; committed in 0.1.6). Rev 10 (E8c) binds to params rev 2026-12-30.8, whose only change is the strict-rule text of `idle_bypass_area_min`. Rev 9 (E8b) fixed R3g low E8-L1 (§5.3 row 13). Rev 8 (E8) made the R3f lows, contracts C2.22 and C2.23 and the V-09 A smooth-box example precise. It changes no equation, constant or model number. Rev 7 fixed I1b finding F-1. Revs 9 and 10 are not yet reviewed.
 - Vehicle pin: 2000 Nissan Skyline GT-R V·spec II, BNR34 road car, Japanese market, RB26DETT.
-- Parameter record: `data/BNR34.engine.params.json` rev 2026-12-30.8 (rev .7 added `idle_bypass_area_min`; rev .8 states its strict load rule, C2.23, and changes no value). Every value's status, sources, source quality and uncertainty live there. This document gives the equations.
+- Parameter record: `data/BNR34.engine.params.json` rev 2026-12-31.11 (rev .7 added `idle_bypass_area_min`; rev .8 states its strict load rule, C2.23, and changes no value; rev .9, E8d, added `valve_inclination`; rev .10, E8f, set it from DSP1 and added `cam_base_circle_diameter`; rev .11, E8g, adds `valve_included_angle` and makes `valve_inclination` derived; all are display only). Package hash 7cc4af7c04fe640ded863ffe90d4e5ee4f81ed1eaf5110d0efec4a3e6ffa1055. Every value's status, sources, source quality and uncertainty live there. This document gives the equations.
 - Calculators (independent of the implementation):
   - `engineering/calc/ENG-001_steady_state.ps1`, output in `ENG-001_steady_state.out.txt`; reproduce with `pwsh -File engineering/calc/ENG-001_steady_state.ps1 -Tune`.
   - `engineering/calc/ENG-001_dyno_pi.ps1` (rev 4: dyno PI sizing, anti-windup and setpoint steps), output in `ENG-001_dyno_pi.out.txt`, which holds four runs (default, `-J 0.10`, `-J 0.30`, `-NoAW`; the setpoint-step section always runs with anti-windup on).
   - `engineering/calc/ENG-001_idle_overrun.ps1` (rev 7: full transient model, dt = 1 ms, 8 RK4 substeps; idle PI on overrun and ignition off, rev 6 against rev 7, ablations, A_min sweep, and a tick-by-tick cross-check against the I1b build traces when they are present), output in `ENG-001_idle_overrun.out.txt`; reproduce with `pwsh -File engineering/calc/ENG-001_idle_overrun.ps1`.
 
-## 0. Changes in revision 10 (E8c: params rev .8)
+## 0. Changes in revision 13 (E8g: review R38)
+- **R38 L-2.** Binds to params rev 2026-12-31.11:
+  - new `valve_included_angle` = 46.0°, sourced, secondary (DSP1);
+  - `valve_inclination` = 23.0° per side becomes **derived** = included / 2, under a stated symmetry assumption. The asymmetry is **not bounded**;
+  - `cam_base_circle_diameter` notes GReddy as indirect support, and marks "intake and exhaust" as a reading of DSP2 (R38 I-2).
+- The package hash changes from 48a0204c… to **7cc4af7c04fe640ded863ffe90d4e5ee4f81ed1eaf5110d0efec4a3e6ffa1055**. The demo scenario still gives final H 57be533b1a6ea775 and 17,551 events.
+- **R38 L-1.** The §3.5 lobe row is corrected. The lobe is the largest convex outline that never penetrates the bucket, and its nose is **below** the valve lift by the display gap.
+- **R38 L-3.** §3.5 gives the construction, the computed gaps (1.19 mm intake, 1.18 mm exhaust at peak lift), an independent rerun and the V-17 acceptance band.
+- No model equation or number changes.
+
+## 0.12 Changes in revision 12 (E8f: params rev .10; user decision "RB26 valve-train geometry follows published sources")
+- Binds to params rev 2026-12-31.10:
+  - `valve_inclination` changes to 23.0° per side, sourced secondary (DSP1, single publisher);
+  - new `cam_base_circle_diameter` = 32.0 mm, sourced secondary (DSP2);
+  - DSP1 and DSP2 are added to the sources;
+  - both values are display only.
+- The package hash changes from b2c52a96… to **48a0204cff6469af900bf346e9aa9588ffe481261a0585f09cb25d7abf429788**. The D7b demo scenario (`design/sound/src/demo_scenario.json`, vss_cli build i2-1a) still gives final H **57be533b1a6ea775** and 17,551 events, as on params rev .9.
+- §3.5 is rewritten to the sourced values, with the precision of each and the display-gap rule.
+- No model equation or number changes. The physics needs no reimplementation and no revalidation.
+
+## 0.11 Changes in revision 11 (E8e: params rev .9; R32 I-A1 and L-A1)
+- Binds to params rev 2026-12-30.9 (E8d). Its only change is the new display-only parameter `valve_inclination` = 15.8° per side, ESTIMATED. No equation, event angle or hashed value uses it. The package hash is b2c52a96… (was 945f606b…). The D7b demo scenario's final H, 57be533b1a6ea775, is unchanged.
+- New §3.5, valve-train display geometry. It records:
+  - the R32 L-A1 outcome (cam base radius 24 mm, a convex lobe that follows the §3.4 lift law with nose lift = valve lift, 0.3 mm tappet clearance), as ESTIMATED display geometry;
+  - two published values that **disagree** with the display geometry (R32 I-A1): an included valve angle of **46°** and a stock cam **base circle of 32.0 mm** diameter. Both come from one publisher, DSPORT.
+- No model equation or number changes. Nothing to implement or validate differently in the physics.
+
+## 0.10 Changes in revision 10 (E8c: params rev .8)
 - Binds to params rev 2026-12-30.8. That revision changes only the uncertainty text of `idle_bypass_area_min` to the strict rule 0 < A_min < A0 < A_idle,max (C2.23); no value changes. The BNR34 package hash changes from 22d0ed44… (the validated I1b package, kept on record) to 945f606b9dc46959a66782ade7175082bd6f8359895c3be3cb6bf95b237c9f5b. The D7b demo scenario gives the same final hash, 57be533b1a6ea775, with byte-identical events and trace (i1b-clean build).
 
 ## 0.9 Changes in revision 9 (E8b: R3g low E8-L1)
@@ -150,6 +177,25 @@ Firing TDC offsets 1: 0°, 5: 120°, 3: 240°, 6: 360°, 2: 480°, 4: 600°. Thr
 - **IVO = EVC = 357° is correct for the BNR34** (R2v b): 360° + 117° − 240°/2 = 357° and 360° − 121° + 236°/2 = 357°. Rev 1 had 353°, which came from the BNR32 centrelines (113°/125°). The spec and data/ now agree at 357°.
 - Overlap is 0° at advertised duration. The lift threshold behind "duration", the ramps and the lash (cold clearance IN 0.45, EX 0.38 mm per MEK1) are not modeled. UI label: "valve events: Tomei factory table, BNR34; profile provisional".
 - Events for the log: TDC, BDC, IVO, IVC, EVO, EVC, spark. Spark at φ = 700° (20° BTDC firing TDC, base timing). Advance at other loads is unknown; the marker uses 20° everywhere, labelled provisional.
+
+### 3.5 Valve-train display geometry (rev 11; rev 12 follows the published sources)
+This geometry is not part of the model. No equation, event angle or hashed value uses it. Rev 12 applies the user's decision of 2026-12-31 ("RB26 valve-train geometry follows published sources"): data/ and the display follow DSP1 and DSP2.
+
+| Item | Value (params rev .10) | Status and precision | Source |
+|---|---|---|---|
+| Valve included angle (`valve_included_angle`) | **46.0°** between the intake and exhaust valve axes | sourced, secondary, **single publisher**; published to the whole degree: ±0.5° | DSP1 |
+| Valve inclination (`valve_inclination`) | **23.0° per side** from the cylinder axis | **derived** = included / 2, assuming a symmetric head (DSP1 does not state this). ±0.25° from rounding only; the **asymmetry is not bounded** | DSP1, via the formula |
+| Cam base circle (`cam_base_circle_diameter`) | **32.0 mm** diameter (base radius 16.0 mm), stock | sourced, secondary, the same publisher as DSP1. Published to 0.1 mm: ±0.05 mm. "Intake and exhaust" is a reading of DSP2; GReddy's stock-replacement cams (32 mm base circle, intake and R34 exhaust) are indirect support | DSP2 (GReddy indirect) |
+| Lobe | the **largest convex outline that never penetrates the bucket**, with base radius 16.0 mm. The bucket follows the §3.4 law L(φ) along the valve axis; the lobe follows it below the nose. The **lobe nose lift is below the valve lift by the display gap**: 7.39 mm intake (valve 8.58 mm), 7.10 mm exhaust (valve 8.28 mm) | the lift and timing are sourced; the profile is the provisional sin² law; the lobe shape is a display construction (R38 L-1) | TOM1, W1, MEK1 (lift); construction below |
+| Tappet clearance | display value set by technical_artist | published cold lash IN 0.45 mm, EX 0.38 mm | MEK1 |
+
+- Rev 11 had 15.8° per side (ESTIMATED, derived from the ART2b art, which was circular: R32 I-A1) and a 24 mm base radius (ESTIMATED, R32 L-A1). Both are replaced.
+- **Display gap** (rev 13, R38 L-1 and L-3). On a 16 mm base radius the sin² law cannot be followed exactly by a convex cam: the nose curvature radius r_b + L + L″ is negative (−14.0 mm intake, −14.3 mm exhaust).
+  - **Construction.** Use a flat-faced bucket. The cam angle is ψ = crank angle / 2, and the lift is L(ψ) = h·sin²(π·u/D) over D crank degrees. The lobe is the intersection of the half-planes x·n(ψ) ≤ r_b + L(ψ) over all ψ: the largest convex set that never penetrates the bucket. Its support function h_K(ψ) is the lobe lift actually reached, and the gap is g(ψ) = r_b + L(ψ) − h_K(ψ) ≥ 0.
+  - **Result.** The computed minimum peak gap, at peak lift, is **1.19 mm intake** (lobe lift 7.39 mm) and **1.18 mm exhaust** (7.10 mm). The gap is largest at the peak and zero on the base circle and the flanks. For comparison, rev 11's 24 mm radius gives 0.19 / 0.20 mm.
+  - **Checked twice.** The reviewer's calculation (R38 §6) agrees with my independent rerun: Sutherland–Hodgman clipping with N = 3,600 and 7,200 directions, which agree to 0.001 mm. The script is kept in scratch and not committed.
+  - **V-17 band** (validation_engineer). The measured lobe-to-bucket gap along the valve axis, over 720° for every valve, must satisfy −0.05 mm ≤ g_meas(ψ) − (g(ψ) + lash) ≤ +0.10 mm, where lash is the display tappet clearance technical_artist sets. At peak lift that is 1.19 + lash to 1.29 + lash mm (intake) and 1.18 + lash to 1.28 + lash mm (exhaust). A practical lobe, for example one with a circular nose, may need the upper limit raised; technical_artist and validation_engineer agree that in V-17.
+- **Precision for the art.** Place the valves to ±0.25° per side and the base circle to ±0.05 mm. Both are below display resolution. An asymmetric head is possible, but no source bounds it, so the art uses the symmetric split.
 
 ## 4. Dynamics (mean-value model)
 
@@ -456,6 +502,12 @@ Calibration cases (C1, C2) use the data the model was fitted to: they show the f
 
 ## 8. Research log (M6, user request 2026-12-29)
 
+Rev 11 additions (accessed 2026-12-31, read through a web-fetch tool, text only):
+- **DSP1**: DSPORT, "CDS TECH: 34DD for RB26", Michael Ferrara, 30 Jan 2025, https://dsportmag.com/the-tech/cds-tech-34dd-for-rb26-club-dsports-34mm-diameter-dlc-valvetrain-welcomes-ultra-high-lift-cams-to-rb26/ . It says: "The included valve angle of 46-degrees is still on par with more modern 4-valve engines like the 4B11 (47 degrees)". The context is the original RB26 head, but the page does not say "stock". It also gives an OEM bucket diameter of 31 mm.
+- **DSP2**: DSPORT, "Quick Tech | RB26 Cylinder Head and Valvetrain Survival Guide: Part 1", Michael Ferrara, 20 Jan 2022 (issue #232), https://dsportmag.com/the-tech/education/quick-tech-rb26-cylinder-head-and-valvetrain-survival-guide-part-1/ . It says: "The OEM RB26 camshafts run a base circle of 32.0mm"; nearly all high-lift aftermarket cams use 30.0 mm.
+- **RBP1**: rbparts.com, "Nissan RB26DETT Camshaft Guide". A search snippet agrees on a 32 mm factory base circle, but the fetched page was empty, so it is not counted.
+- DSP1 and DSP2 have the same publisher and author, so they count as one independent publisher. A web search found no other included-angle figure; only seat and underhead angles were found (MEK1 30°/45°/67°), which are different measures.
+
 Method: every source was opened. Pages were read through a web-fetch tool (text only). The Tomei table's raw HTML was downloaded and its rowspans decoded by hand. All accessed 2026-12-29.
 
 - **Read in full**:
@@ -476,6 +528,18 @@ Method: every source was opened. Pages were read through a web-fetch tool (text 
 4. New: should the dyno PI constants (§4.5) become package parameters, so that a future heavier engine can retune them? For ENG-001 they are core constants of `dyno.absorber@1`.
 
 ## 10. Handoff
+- **Rev 13 (E8g)**: params rev .11, package hash 7cc4af7c…, demo H unchanged.
+  - technical_artist: the lobe rebuild can go ahead (R38 L-1 is fixed): the largest convex non-penetrating lobe, r_b 16.0 mm, nose lift 7.39 / 7.10 mm.
+  - validation_engineer: V-17 lobe-gap band in §3.5.
+  - systems_architect and product_designer: rebind to params rev .11 (R38 I-3).
+- **Rev 12 (E8f)**: params rev .10, package hash 48a0204c…, demo H unchanged.
+  - technical_artist: move the valves to 23.0° per side and slim the cams to a 16.0 mm base radius (§3.5).
+  - validation_engineer: the V-17 lobe-gap check uses the computed display gap (§3.5). No physics rerun; I2 freezes bind to the new hash.
+  - lead: data changed at the calm point you confirmed with this task (C2.24).
+- **Rev 11 (E8e)**: binds params rev .9 (hash b2c52a96…, H unchanged) and adds §3.5, no model change.
+  - lead: the published RB26 valve angle (46° included, DSP1) and the stock base circle (32.0 mm, DSP2) disagree with the approved display geometry (31.5°, 48 mm). Rule whether the look follows them (§3.5 recommendation). That would need a data rev .10 at a calm point, an art fix and user approval.
+  - technical_artist: §3.5 records the R32 L-A1 lobe as ESTIMATED display geometry.
+  - validation_engineer: nothing to rerun.
 - **Rev 10 (E8c)**: params rev .8 (text only). The package hash is now 945f606b…; I1b evidence stays bound to 22d0ed44…, and I2 freezes bind to the new hash. validation_engineer: no rerun needed (identical H, events and trace on the demo scenario).
 - **Rev 9 (E8b)**: text fix in §5.3 row 13 only (R3g E8-L1). Nothing to implement or validate differently.
 - **Rev 8 (E8), for all recipients**: no equation or number of the model changes.

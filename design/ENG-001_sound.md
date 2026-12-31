@@ -1,6 +1,6 @@
 # ENG-001 — RB26DETT engine sound concept (I2)
 
-- Task: ENG-001-D7b (product_designer with vehicle_engineer; systems_architect wrote §2.3, §3.1 and appendix A). Rev 2026-12-30.2, supersedes rev .1 (D7, review R12: CHANGES REQUIRED, 3 MEDIUM, 6 LOW).
+- Task: ENG-001-D7b (product_designer with vehicle_engineer; systems_architect wrote §2.3, §3.1 and appendix A). Rev 2026-12-31.4 (D8h: §2.3 only, ADR rev 14.3 R35-N2, N3, N6), supersedes rev .3 (D8f: §2.3 StepRecord event fields, ADR rev 14.2 R34-L1), rev .2 (D7b), rev .1 (D7, review R12: CHANGES REQUIRED, 3 MEDIUM, 6 LOW).
 - Status: **partly user decided** (project/DECISIONS.md, 2026-12-30, "Engine sound concept D7: partial answers"):
   - character Balanced;
   - turbo whistle and blow-off **Full by default**;
@@ -89,6 +89,7 @@ The model has no exhaust pressure or temperature (G4), so `engine.p_boost` is ne
 - tick (int64), `sim.rate`;
 - ω, p_manifold, p_boost, mdot_air, T_indicated, T_start, turbo_speed[2];
 - fuel_cut, ignition, accelerator;
+- `paused` (bool; rev .4, ADR rev 14.3 R35-N2): set for every frame of a tick run by a step or advance while paused. The consumer starts no slice and plays no event from a `paused` frame, also when the frame survives a resume resync. Stepping sounds come only from the StepRecord;
 - up to 16 events {angle_rev, angle_frac, frac, cyl, kind}, plus an overflow count. At 8,000 rpm a tick crosses about 48°, which is about 3 events, or 6 with ties.
 
 **Ring A (AudioFrames)**:
@@ -105,8 +106,8 @@ The model has no exhaust pressure or temperature (G4), so `engine.p_boost` is ne
   - step_seq, the call kind;
   - **θ\*_prev and θ\*** (absolute: rev + frac);
   - ticks_run, status (hook 3);
-  - **every event with θ\*_prev < angle ≤ θ\***, taken from `event_log`, each with angle_rev, angle_frac, cyl, kind and a `fired` flag;
-  - n_events and an overflow count (cap 64).
+  - **every event with θ\*_prev < angle ≤ θ\***, taken from `event_log`, each with angle_rev, angle_frac, cyl, kind and a `fired` flag, and (rev .3, ADR rev 14.2 R34-L1) `tick` (the tick the event lies in) and `frac` (its fraction of that tick), both from `event_log` like the rest of the event (rev .4, R35-N6), and `rpm` (the end-of-tick speed of that tick, from the render thread's AudioFrame history). Only `rpm` and `fired` need the history. If the tick has left the 4,096-frame history, `rpm` is the oldest frame's speed, `fired` is true (the spark is in the event log, and that tick's fuel-cut and ignition gating is no longer known), and the event is flagged `rpm_stale`, which covers both (rev .4, R35-N3). The audio thread then needs no history of its own;
+  - n_events and an overflow count (cap 64). On overflow the record keeps the **last** 64 events, nearest θ\*, so the fewest are stale; the overflow count says how many earlier events were dropped (rev .4, R35-N3).
 - The events come from the event log, not from the ticks run. So a **zero-tick step** (θ\* ≤ θ_core already, ADR §5.4) still carries every event it crosses.
 - `fired` uses the same gating as §1. The render thread reads it from the AudioFrame it pushed for that spark's tick; it keeps a history of the last 4,096 frames for this.
 

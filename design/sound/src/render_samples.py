@@ -1,9 +1,14 @@
-"""ENG-001-D8e sample-based sound: offline demo renderer (product_designer with vehicle_engineer).
+"""ENG-001-D8h sample-based sound: offline demo renderer (product_designer with vehicle_engineer).
 
   <blender python> -I design/sound/src/render_samples.py <run_dir> <grains_dir> <out_dir> [off|subtle|full] [prefix] [--calibrate] [--test]
 
 The bank's clearance record (grains.json `clearance_list`, written by prepare_grains) is printed in the checks.
 A bank without one, or cut under an untracked clearance list, is refused unless --test is given (R30 L3).
+The bank's recorded sha256 is compared with the tracked design/sound/src/clearances.json beside this script;
+the bank's own `tracked` flag is not trusted (R30 hardening, D8g).
+Every grain and one-shot is then re-checked against the tracked list itself: its source must be listed with the
+same sha256 and licence, and its source span must lie inside a cleared span (R30 L5, D8h). A bank that copies the
+tracked hash into its record but holds uncleared material is refused unless --test is given.
 
 Run with Blender 5.3's bundled python.exe (it has numpy), not with `blender --python`: this script reads
 sys.argv directly. Reads ONLY our own vss_cli output (trace.csv, events.jsonl) and the prepared grains
@@ -153,11 +158,58 @@ for e in events:
 # ---------- grains ----------
 gj = json.load(open(os.path.join(grains_dir, "grains.json")))
 CLR = gj.get("clearance_list")
-if not (isinstance(CLR, dict) and CLR.get("tracked") is True) and "--test" not in sys.argv:
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "clearances.json"), "rb") as _f:
+    TRACKED_SHA = hashlib.sha256(_f.read()).hexdigest()
+# tracked only when the bank's recorded hash is the tracked list's hash; the bank's own flag is not trusted
+CLR_TRACKED = isinstance(CLR, dict) and CLR.get("sha256") == TRACKED_SHA
+if not CLR_TRACKED and "--test" not in sys.argv:
     print(f"REFUSED grain bank {os.path.basename(os.path.normpath(grains_dir))}: "
-          + ("no clearance_list record" if not isinstance(CLR, dict) else f"cut under an untracked clearance list ({CLR.get('file')}, sha256 {str(CLR.get('sha256'))[:12]}...)")
-          + "; use --test only for tests (R30 L3)")
+          + ("no clearance_list record" if not isinstance(CLR, dict) else f"cut under an untracked clearance list ({CLR.get('file')}, sha256 {str(CLR.get('sha256'))[:12]}..., tracked design/sound/src/clearances.json is {TRACKED_SHA[:12]}...)")
+          + "; use --test only for tests (R30 L3, D8g)")
     sys.exit(4)
+
+# every grain and one-shot against the tracked list itself (R30 L5): the bank's record is only a claim
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import prepare_grains as pgr  # noqa: E402  (numpy only on this path; audaspace is not needed)
+TRACKED_CLR = pgr.load_clearances(os.path.join(os.path.dirname(os.path.abspath(__file__)), "clearances.json"))
+
+
+def span_problem(src_id, a, b):
+    """Reason the source span [a, b] s of src_id is not cleared by the tracked list, or None."""
+    clr = TRACKED_CLR.get(src_id)
+    if clr is None:
+        return f"source {src_id!r} is not in the tracked clearance list"
+    rec = next((s for s in gj.get("sources", []) if s.get("id") == src_id), None)
+    if rec is None or rec.get("sha256") != clr.get("sha256") or rec.get("licence") != clr.get("licence"):
+        return f"source {src_id!r}: sha256 or licence differs from the tracked clearance list"
+    if not pgr.span_cleared(clr, a, b):
+        return f"source {src_id!r} span {a:.3f}-{b:.3f} s is not inside a cleared span"
+    return None
+
+
+span_bad = []
+for _i, _g in enumerate(gj.get("grains", [])):
+    try:
+        _a = float(_g["source_start_s"])
+        _why = span_problem(_g.get("source"), _a, _a + float(_g["length"]) / float(gj["fs"]))
+    except (KeyError, TypeError, ValueError):
+        _why = "grain has no valid source, source_start_s or length"
+    if _why:
+        span_bad.append(f"grain {_i} ({_g.get('wav')}): {_why}")
+for _o in gj.get("oneshots", []):
+    try:
+        _why = span_problem(_o.get("source"), float(_o["start_s"]), float(_o["end_s"]))
+    except (KeyError, TypeError, ValueError):
+        _why = "one-shot has no valid source, start_s or end_s"
+    if _why:
+        span_bad.append(f"one-shot {_o.get('name')}: {_why}")
+if span_bad and "--test" not in sys.argv:
+    print(f"REFUSED grain bank {os.path.basename(os.path.normpath(grains_dir))}: {len(span_bad)} grain or one-shot span(s) "
+          f"not cleared by the tracked design/sound/src/clearances.json, first: {span_bad[0]}; use --test only for tests (R30 L5, D8h)")
+    sys.exit(4)
+print(f"clearance spans: {len(gj.get('grains', []))} grains and {len(gj.get('oneshots', []))} one-shots checked against the tracked list, "
+      f"{len(span_bad)} not cleared" + (" (--test run)" if span_bad else ""))
 
 
 def read_wav(path):
@@ -510,7 +562,7 @@ def window_info(t0, t1):
 
 
 lines.append(f"{PREFIX}: run {os.path.basename(os.path.normpath(run_dir))}, bank of {len(gj['grains'])} grains; turbo/BOV level {TURBO_LEVEL}")
-lines.append(f"grain bank clearance list: {CLR.get('file')} sha256 {CLR.get('sha256')} ({'tracked' if CLR.get('tracked') is True else 'NOT tracked: --test run'})" if isinstance(CLR, dict) else "grain bank clearance list: NONE (--test run)")
+lines.append(f"grain bank clearance list: {CLR.get('file')} sha256 {CLR.get('sha256')} ({'tracked' if CLR_TRACKED else 'NOT tracked: --test run'})" if isinstance(CLR, dict) else "grain bank clearance list: NONE (--test run)")
 lines.append(f"sources used: {sorted(stats['by_source'].items())} (slice reads)")
 lines.append(f"cycles started {stats['cycles']}; EVO slices {stats['slices']}; sequence breaks {stats['seq_breaks']}; "
              f"load-group fallbacks {stats['group_fallback']}; same grain as in the previous cycle, same bin: {stats['repeats']} of {stats['repeat_pairs']} consecutive same-bin pairs (bins with one grain, unavoidable: {stats['single_pairs']} pairs); ducked (unfired) slices {stats['ducked']}")
@@ -593,9 +645,6 @@ for name, t0, t1 in (("idle", 2.5, 3.9), ("lift-off", 10.10, 10.22), ("coast", 1
     gate_ok &= ok
 lines.append(f"firing-frequency check (V-16 c gate, R25 modified): {'PASS' if gate_ok else 'FAIL'}; old engine-bus-everywhere rule (info) {'within' if old_ok else 'beyond'} 2 %")
 
-sys.dont_write_bytecode = True
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import prepare_grains as pgr  # noqa: E402  (numpy only on this path; audaspace is not needed)
 WIN = 0.25
 
 

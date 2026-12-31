@@ -1,9 +1,9 @@
 # ENG-001 — Sample-based engine sound: method (D8, part 2)
 
-- Task: ENG-001-D8e (product_designer with vehicle_engineer). Rev 2026-12-31.5. Supersedes rev .4 (D8d; review R30: **PASS**, 4 LOW, 7 nits; D8d is the accepted method for I2-7), rev .3 (D8c; review R25: CHANGES REQUIRED, 2 MEDIUM, 4 LOW; the user found its levels "about right"), rev .2 (D8b; the user said "Good direction"; review R21: CHANGES REQUIRED, 1 HIGH, 6 MEDIUM, 7 LOW) and rev .1 (D8).
+- Task: ENG-001-D8h (product_designer with vehicle_engineer). Rev 2026-12-31.8. Supersedes rev .7 (D8g; R30 hardening check PASS with R30-L5), rev .6 (D8f; R30 check PASS), rev .5 (D8e; R30 closure check PASS), rev .4 (D8d; review R30: **PASS**, 4 LOW, 7 nits; D8d is the accepted method for I2-7), rev .3 (D8c; review R25: CHANGES REQUIRED, 2 MEDIUM, 4 LOW; the user found its levels "about right"), rev .2 (D8b; the user said "Good direction"; review R21: CHANGES REQUIRED, 1 HIGH, 6 MEDIUM, 7 LOW) and rev .1 (D8).
 - **Status**: the user compared the D8c demo with D8b and found the effect levels "about right" (DECISIONS "Engine sound D8c levels", 2026-12-30). D8d fixes R25's findings with the levels unchanged, so no new listening is needed (lead ruling on R25). The re-render is offered to the user for information. The V-16 c gate for windows with grains is R25's modified rule, accepted by the lead (§5).
 - Why: the user rejected the D7 character as "too smooth… it must be more crispy" and allowed recorded samples (DECISIONS.md, 2026-12-30). On D8b the user said "Good direction: keep the sample-plus-synthesis approach and refine it" (DECISIONS "Engine sound D8b demo").
-- Sources: design/ENG-001_sound_sources.md rev .3.
+- Sources: design/ENG-001_sound_sources.md rev .4.
   - Of the RB26 recordings only **A1** is used, and of A1 only **0:01.5–0:13.5**, the span the user heard as engine-only (DECISIONS "Sound source A1 listening check").
   - B1, B3 and B6 (CC0) give the one-shots.
   - Code enforces both through the tracked clearance list `design/sound/src/clearances.json` (§3).
@@ -19,6 +19,36 @@
   - They come from the same sim run as D7b and D8b: scenario `design/sound/src/demo_scenario.json`, package hash 945f606b…, final H 57be533b1a6ea775.
   - Results are in `D8d_demo_checks.txt` (re-rendered for D8e, checks only) and §5; credits are in `design/sound/README.md`.
   - D8b's and D8c's files are kept for comparison.
+
+## Changes in rev .8 (D8h; R30-L5, ADR rev 14.3)
+
+The demo WAVs and the checks file are **byte-identical** to D8g's.
+
+| Source | Change |
+|---|---|
+| R30-L5 | render_samples re-checks every grain and one-shot against the tracked clearances.json itself. Each one's source must be listed with the same sha256 and licence, and its source span must lie inside a cleared span. Otherwise the bank is refused unless `--test` is given. A bank that copies the tracked hash into its record no longer passes (§3). |
+| ADR rev 14.3 (R35) | §4 follows hook 17: the binary64 pointer recurrence and the slew segments; the fetch oracle with its tolerances; tail-fade reads are not fetches; the end causes `underrun` and `run_end`, with their precedence; the onset check by elapsed output time; the logged `rpm` and `rpm_stale`; no audio capture, so the content check is offline-only. |
+| ADR rev 14.3 (R35-N2, N3, N6) | design/ENG-001_sound.md rev .4 §2.3: the AudioFrame `paused` flag; a stale `fired`; a StepRecord keeps the last 64 events; tick and frac come from event_log. |
+
+## Changes in rev .7 (D8g; R30 hardening, lead notes)
+
+The demo WAVs and the checks file are **byte-identical** to D8f's.
+
+| Source | Change |
+|---|---|
+| R30 hardening | render_samples no longer trusts the bank's own `tracked` flag. It hashes the tracked `design/sound/src/clearances.json` and accepts a bank only when the bank's recorded `clearance_list.sha256` equals that hash, unless `--test` is given (§3). |
+| Lead note | The header cites the sources doc as rev .4. |
+| Lead note | §2 restates that AudioFrames from ticks run while paused do not start slices (ADR rev 14.2 R34-N2). |
+
+## Changes in rev .6 (D8f; ADR rev 14.2, review R34; text only)
+
+The demo WAVs and the checks file are **byte-identical** to D8e's.
+
+| Source | Change |
+|---|---|
+| R34-M1 | Condition 1 and the slow/step onset check gate only slices with hook 17 `end_cause` = `"normal"`. Slices ended by a resync, a pause fade, a step cut, a reset or load, or a fault are counted by cause and not gated (§4). |
+| R34-L1 | In step mode the event's tick, fraction and rpm come from the StepRecord event's own `tick`, `frac` and `rpm` fields (design/ENG-001_sound.md rev .3 §2.3) (§2). |
+| R34-L2 | For I2-7, condition 2 includes hook 17's fetch witness. The read-index option of rev .5 is now named (§4). |
 
 ## Changes in rev .5 (D8e; review R30 lows and nits; text and checks only)
 
@@ -142,8 +172,8 @@ Plain loop playback has no phase lock. The pulses would drift from the crank, th
 - **1×**: as in §1, causal, at the D7b delay D with no extra delay (lead ruling on R21 H1).
 - **Slow motion (decided: event rate)**: below 1×, each 120° slice plays at its normal (1×) speed, starting at its cylinder's EVO time at the slowed rate. The read rate is the 1× rate for that rpm, with no prediction. Between slices there is silence or a short tail.
 - **Pause (decided)**: a 50 ms fade to silence.
-- **Stepping (S1; R21 L6)**: each EVO crossed plays one slice.
-  - **rpm source**: the AudioFrame history at the event's tick, which is the StepRecord's state for that tick. This is the same value the 1× renderer would read.
+- **Stepping (S1; R21 L6)**: each EVO crossed plays one slice. Only the StepRecord's events start slices: the AudioFrames that D7b pushes for ticks run by a step or advance while paused do not, so no EVO plays twice (ADR rev 14.2 hook 17, R34-N2).
+  - **rpm source**: the StepRecord event's `rpm` field, the end-of-tick speed of the event's tick, which the render thread fills from its AudioFrame history (design/ENG-001_sound.md rev .3 §2.3; ADR rev 14.2 R34-L1). The event's `tick` and `frac` come from the same record. This is the same value the 1× renderer would read. If the event is flagged `rpm_stale` (its tick left the 4,096-frame history), the player uses the given speed, and hook 17 logs the slice normally.
   - **Bin and grain**: the bin comes from that rpm and the event's load. The grain comes from the hash for that event's cycle number. The slice index is the cylinder's position in the firing order.
   - **Empty bin, or stretch beyond 25 %**: a synthesized slice (§1.2) at the same level. This is the common case today: 66 % of 1× time is synthesized.
   - **Ring event overflow or a broken sequence**: the step plays synthesized slices for the events it received and does not invent missing ones. The status line already reports overflow (D7b).
@@ -188,7 +218,7 @@ The files and scripts:
   - The original checks pass: unconfirmed A-source, NC licence, sha mismatch, onset spacing ≤ 1.5°, rpm error ≤ 0.4 %.
 - **`music_scan.py`**: finds spans without note-locked tones (§4).
 - **`check_clips.py`**: writes listening-check clips. It applies the licence gate first and refuses unlisted files (R21 M2). Clips go only to the git-ignored `design/sound/check/` or outside the repository: any other folder in the repository is refused (R25 L3), and so are a missing folder and a folder on another drive (R30 nit 5). It refuses an untracked clearance list unless `--test` is given (R25 L1), and reversed spans.
-- **`render_samples.py <run dir> <grains dir> <out dir> [off|subtle|full] [prefix] [--test]`**: the offline demo renderer. It prints the bank's clearance record (`clearance_list` from grains.json: file, sha256, tracked) in the checks, and refuses a bank cut under an untracked list, or with no record, unless `--test` is given (exit 4; R30 L3). It is causal by construction (§1.1, §1.5; checked by R25's perturbation sweep, §5).
+- **`render_samples.py <run dir> <grains dir> <out dir> [off|subtle|full] [prefix] [--test]`**: the offline demo renderer. It prints the bank's clearance record (`clearance_list` from grains.json: file, sha256, tracked) in the checks, and refuses a bank cut under an untracked list, or with no record, unless `--test` is given (exit 4; R30 L3). "Tracked" means the bank's recorded sha256 equals the hash of the tracked `design/sound/src/clearances.json` beside the script; the bank's own `tracked` flag is not trusted (rev .7). The record is only a claim, so render_samples then re-checks **every grain and one-shot** against the tracked list itself (rev .8, R30-L5). Each one's source must be listed there with the same sha256 and licence, and [source_start_s, source_start_s + length/fs] (grains) or [start_s, end_s] (one-shots) must lie inside a cleared span. One uncleared item refuses the bank (exit 4) unless `--test` is given. Stdout prints the count checked. It is causal by construction (§1.1, §1.5; checked by R25's perturbation sweep, §5).
   - It reads the sim's events and trace.
   - It writes `<prefix>_outside.wav`, `<prefix>_in_car.wav` and `<prefix>_checks.txt`.
 - Prepared banks go to `art/export/sound/` (product_designer) only after user approval.
@@ -207,14 +237,14 @@ The files and scripts:
 | No cleared recording of a start | No starter in the demo. | R1 (sources doc) may give one after a listening check. |
 | Lossy Opus source (about 100–130 kbps) | Some top-end smearing. | The transient layer restores the edges. |
 
-Validation (V-16; hook 17 unchanged). These checks apply:
+Validation (V-16; hook 17 as in ADR rev 14.2 §9). These checks apply:
 - every slice starts at its actual EVO (by construction), and the jump at the next EVO is ≤ 1° of grain;
 - **V-16 c, the firing frequency (R25 modified gate, lead ruling on R25)**:
   - no grain in the window: the engine bus within 2 %;
-  - with grains: the transient layer within 2 %, **and** every slice jump in the window ≤ 1° of grain, measured from the player's **actual read pointer** at the actual EVO, never recomputed from the plan (condition 1). Offline: `pos` at the EVO sample. I2-7: hook 17 (ADR rev 14.1 §9), per grain, |`jump_deg`| on `"realtime"` slices, gated on `jump_max_deg`.
+  - with grains: the transient layer within 2 %, **and** every slice jump in the window ≤ 1° of grain, measured from the player's **actual read pointer** at the actual EVO, never recomputed from the plan (condition 1). Offline: `pos` at the EVO sample. I2-7: hook 17 (ADR rev 14.3 §9), per grain, |`jump_deg`| on `"realtime"` slices **with `end_cause` = `"normal"`**, gated on `jump_max_deg`. A slice ended by an underrun, a resync, a pause or resume, a step cut, a reset or load, a fault or the end of the run is not ended in time by its next EVO, so its jump is not a prediction error. Such slices are counted by cause, not gated (R34-M1, R35-L1). Where several causes apply, the precedence is fault > reset_load > pause_fade > step_cut > resync > underrun > run_end > normal.
     - **Rounding allowance** (R30 nit 1). The pointer jump includes the sub-sample rounding of the EVO onto the output grid: up to one output sample of read, which is up to 0.69° at ≥ 4,000 rpm. The demo's maximum is 0.74° within the 1° bound. Near the top of grain coverage this leaves little margin, so the V-16 c text for I2-7 should either allow it or measure the read discontinuity at the same output sample (validation_engineer);
-  - **and** every slice's playback rate within ±1 % of the planned rate (condition 2). Hook 17 gives it per grain in every mode, as `rate_actual` against the slewed output clock over native-rate samples. **Offline, condition 2 is an identity** (R30 L2): the renderer's pointer is linear, so its slope equals the planned rate by construction. It detects only clipping at a grain end or a change to the pointer code. R30's wrong-sample-fetch mutant (W4) passes it. So for I2-7, V-16 c must add either a content time-scale check (a fit of the rendered recorded-bed slice against the source grain) or the hook 17 read index checked against the samples the player actually consumed. Without one of these, a player that reads the wrong samples while reporting the plan would pass (validation_engineer);
-  - in slow motion and stepping (hook 17 `"slow"`, `"step"`), the pointer plays at native rate to the next onset and holds; it must end at the onset within 1 source sample;
+  - **and** every slice's playback rate within ±1 % of the planned rate (condition 2). Hook 17 gives it per grain in every mode, as `rate_actual` against the slewed output clock over native-rate samples. **Offline, condition 2 is an identity** (R30 L2): the renderer's pointer is linear, so its slope equals the planned rate by construction. It detects only clipping at a grain end or a change to the pointer code. R30's wrong-sample-fetch mutant (W4) passes it. So for I2-7, V-16 c must add either a content time-scale check (a fit of the rendered recorded-bed slice against the source grain) or the hook 17 read index checked against the samples the player actually consumed. ADR rev 14.3 provides the latter as the per-grain **fetch witness** (`fetch_first`, `fetch_last`, `fetch_count`, `fetch_sum`, logged at the fetch, independently of the pointer). The harness checks it by rerunning the player's binary64 pointer recurrence, p_{i+1} = p_i + rate_planned·(1 + s_i), from the logged `start_pos`, `rate_planned` and `slew` segments: fetch_first and fetch_count exactly, fetch_last ±1, fetch_sum ±2, end_pos within 1e-6. Tail-fade reads are not fetches (R34-L2, R35-M1). Hook 17 logs no audio, so in I2-7 the fetch witness is condition 2's only read-index evidence. The content time-scale check is offline-only, on this renderer's output (R36-M3). Without one of these, a player that reads the wrong samples while reporting the plan would pass (validation_engineer);
+  - in slow motion and stepping (hook 17 `"slow"`, `"step"`), the pointer plays at native rate to the next onset and holds. The harness computes, from `rate_planned` and `slew`, when the pointer must reach the onset. Every slow or step grain whose slice lasted past that point, whatever its end cause other than fault or reset_load, must hold at the onset within 1 source sample. A slice that ended earlier is not onset-checked (R35-L1). Slow and step `rate_planned` may also be checked against the bank's native rate at the logged `rpm`. Stale step slices (`rpm_stale`) are counted (R35-L3);
   - the engine-bus autocorrelation in grain windows is printed only, beside the grain self-test (condition 3);
   - the steady read-back gate stays (condition 4). A steady stretch inside grain coverage (L7, validation_engineer) is not in this scenario, so on this run the read-back tests only synthesized idle;
 - slice ducking only for cut cylinders;
@@ -288,7 +318,7 @@ Validation (V-16; hook 17 unchanged). These checks apply:
   - Choose the grain by hash at the cylinder-1 EVO.
   - Apply slice ducking, the stretch and synthesis fallback, and the frozen levels (§1.6).
   - Play one-shots for the pops, BOV and whistle.
-  - It uses the same rings (A: AudioFrames; B: StepRecords) as D7b and adds no delay. It writes hook 17 (ADR rev 14.1 §9) in test builds.
+  - It uses the same rings (A: AudioFrames; B: StepRecords) as D7b and adds no delay. It writes hook 17 (ADR rev 14.3 §9) in test builds, including `end_cause`, `rpm`, the `slew` segments and the fetch witness.
 - **validation_engineer:**
   - V-16 as in D7b §7, plus the class split, the 25 % stretch limit and the slice-jump bound.
   - The V-16 c bus is the engine bus. The lead accepted R25's modified gate (§4). Write it into the V-16 c text for I2-7, with the content or read-index check (condition 2) and the rounding allowance (condition 1).

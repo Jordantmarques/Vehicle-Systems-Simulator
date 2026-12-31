@@ -36,3 +36,10 @@ art/review/ENG-001_r34_blendswap_*.png
 # listening-check clips (not deliverables)
 design/sound/check/
 validation/runs/**/out_*/
+
+# Godot app (I2-1b-app)
+app/.godot/
+app/assets/art/
+app/about/credits.txt
+*.pck
+export/
